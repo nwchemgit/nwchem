@@ -1,0 +1,25 @@
+echo
+start fcidump_scf_rhf
+# FCIDUMP directly from the SCF module (no DFT HF needed): N2/STO-6G, RHF,
+# D2h, one frozen core orbital.  The header must have NORB=9, NELEC=12 and
+# Molpro-numbered ORBSYM.  The HF determinant energy recomputed from the
+# file (check_energy_pyscf.py) must equal the SCF energy.
+geometry units angstrom
+  symmetry d2h
+  N 0 0 -0.54885
+  N 0 0  0.54885
+end
+basis
+  * library sto-6g
+end
+scf
+  rhf
+  singlet
+  thresh 1e-10
+end
+fcidump
+  orbitals molecular
+  freeze 1
+end
+task scf fcidump
+task shell "cat fcidump_scf_rhf.fcidump"

@@ -1,6 +1,6 @@
 # FCIDUMP output
 
-`task dft fcidump` (and `task scf fcidump`) writes an FCIDUMP file
+`task scf fcidump` and `task dft fcidump` write an FCIDUMP file
 (Knowles & Handy, Comput. Phys. Commun. 54, 75 (1989)) named
 `<permanent_dir>/<start name>.fcidump`.
 
@@ -44,10 +44,37 @@ are set to zero.
   not reduce a non-abelian group to an abelian subgroup for this file.
   Request an abelian subgroup explicitly, e.g. `symmetry d2h` for a
   linear molecule or a D4h molecule, `symmetry c2v` for C4v.
-* Only the `dft` and `scf` theories are supported.
+* Only the `scf` and `dft` theories are supported.
+* **UHF / ODFT references are not supported** and stop with an error
+  before any file is written (the MO integral transformation only uses
+  the alpha orbitals, so the file would not describe the UHF
+  determinant).  Use RHF or ROHF.
+
+## Using the SCF module (no DFT needed)
+
+A Hartree-Fock FCIDUMP can be produced directly with the SCF module:
+
+    scf
+      rhf            # or: rohf / triplet, etc.
+      singlet
+    end
+    fcidump
+      orbitals molecular
+      freeze 1       # optional frozen core
+    end
+    task scf fcidump
+
+The orbitals are read from the SCF vectors file (`scf:output vectors`,
+so a user-specified `vectors output` name is honored).  `NELEC`, `MS2`
+and frozen-core handling are the same as for DFT; for ROHF `MS2` is the
+number of open shells.  The energy of the lowest determinant recomputed
+from the file equals the SCF energy (see
+`QA/tests/fcidump_scf_rhf/check_energy_pyscf.py`).
 
 ## Tests
 
+`QA/tests/fcidump_scf_{rhf,rohf}` run the SCF module (RHF with a frozen
+core, high-spin ROHF).
 `QA/tests/fcidump_symm_<group>` for c1, cs, ci, c2, c2v, c2h, d2 and d2h run
 N2 in each group.  `QA/tests/fcidump_symm_d2h/compare_orbsym_pyscf.py`
 compares the resulting `ORBSYM` with PySCF.
