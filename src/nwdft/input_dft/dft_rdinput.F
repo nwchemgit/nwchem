@@ -59,6 +59,8 @@ c
       External int_norm_2c
       External atom_tag_check
       logical status,exact_2c
+      logical xc_chktau,xc_chklap,xc_gothfx
+      external xc_chktau,xc_chklap,xc_gothfx
 c
       me=ga_nodeid()
 c
@@ -974,7 +976,32 @@ c
         adft=.false. 
         if (.not.rtdb_put(rtdb,'dft:adft',mt_log,1,adft))
      $    call errquit(pname//'rtdb_put failed',966, RTDB_ERR)
-      endif   
+      endif
+c     check if functionals are compatible with ADFT
+      if(adft) then
+         if(xc_chktau()) then
+            if(.not.xc_chklap()) then
+               if(ga_nodeid().eq.0) then
+                  write(luout,*) ' Current ADFT implementation '
+                  write(luout,*) ' cannot use MetaGGA functionals '
+                  write(luout,*) ' without the Laplacian term '
+               endif
+               call ga_sync
+               call errquit(' ADFT: metagga without laplacian',
+     $              0,CAPMIS_ERR)
+            endif
+            if(.not.xc_gothfx()) then
+               if(ga_nodeid().eq.0) then
+                  write(luout,*) ' Current ADFT implementation '
+                  write(luout,*) ' cannot use MetaGGA functionals '
+                  write(luout,*) ' combined with HF Exchange'
+               endif
+               call ga_sync
+               call errquit(' ADFT: metagga with HF Exchange',
+     $              0,CAPMIS_ERR)
+            endif
+         endif
+      endif
 c
 c     Unconstrained (free) CD fitting
 c
