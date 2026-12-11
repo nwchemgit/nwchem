@@ -990,7 +990,7 @@ c     check if functionals are compatible with ADFT
                call errquit(' ADFT: metagga without laplacian',
      $              0,CAPMIS_ERR)
             endif
-            if(.not.xc_gothfx()) then
+            if(xc_gothfx()) then
                if(ga_nodeid().eq.0) then
                   write(luout,*) ' Current ADFT implementation '
                   write(luout,*) ' cannot use MetaGGA functionals '
