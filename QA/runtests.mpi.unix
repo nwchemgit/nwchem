@@ -541,6 +541,20 @@ sync
       fi
     fi
    fi
+  #fcidump check
+  if [ -f ${SCRATCHDIR}/${STUB}.fcidump ]; then
+      $NWPYTHON -m venv venv
+      source venv/bin/activate
+      python -m pip install --upgrade pyscf
+      python ${CURDIR}/c2.py ${SCRATCHDIR}/${STUB}.fcidump $TESTOUTPUTS/${STUB}.out
+      if [ $? -ne 0 ]; then
+          echo "failed"
+          let "overall_status+=1"
+          continue 
+      else
+          echo "check_energy_pyscf.py completed"
+      fi
+  fi
 done
 
 cd $CURDIR

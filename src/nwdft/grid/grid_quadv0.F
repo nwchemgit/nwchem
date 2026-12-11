@@ -260,8 +260,9 @@ C AJL/End
      &       INPUT_ERR)
       endif
 
+
       if (kslap.and.((do_cpks_l .or. do_cpks_r .or.do_nmrks_r .or. 
-     &                do_gxc. or. do_xdm .or. xcfit .or.
+     &                do_gxc. or. do_xdm .or.
      &                (fde_option.ne.0)))) then
          call errquit(pname//'illegal calculation type',1,
      &       INPUT_ERR)

@@ -200,6 +200,9 @@ if [[  -z "${CC}" ]]; then
     CC=cc
 fi
 GOTMINGW64=` $CC -dM -E - </dev/null 2> /dev/null |grep MINGW64|cut -c21 `
+if [[ -d $GA_DIR/.git ]]; then
+    touch ${GA_DIR}/patched
+fi
 if [[ -d $GA_DIR ]]; then
     if [[ ! -f "${GA_DIR}/patched" ]]; then
 	echo patching

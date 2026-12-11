@@ -96,6 +96,8 @@ let "myexit+=$?"
 let "myexit+=$?"
 ./runtests.mpi.unix procs $np adft_siosi3
 let "myexit+=$?"
+./runtests.mpi.unix procs $np adft_h2o_scanl
+let "myexit+=$?"
 ./runtests.mpi.unix procs $np dft_cr2
 let "myexit+=$?"
 #./runtests.mpi.unix procs $np dft_mo3co
@@ -633,6 +635,28 @@ if [[ "$what" == "fast" ]]; then
     echo
     exit 0
 fi
+./runtests.mpi.unix procs $np fcidump_hf
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_c1
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_scf_rohf
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_c2
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_c2h
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_c2v
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_cs
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_ci
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_d2
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_scf_rhf
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_d2h
+let "myexit+=$?"
 #
 #---   long  may not run on workstations
 # new xc functionals for 7.0.0
