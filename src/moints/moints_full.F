@@ -222,6 +222,9 @@ c
       else
          call errquit('moints: bad intfmt',0, INPUT_ERR)
       end if
+c     numerical noise can exceed 1d-16 for degenerate MOs; they are
+c     projected onto the irreps by sym_movecs_adapt in any case
+      if (intfmt .eq. 'fcidump') tol_sym = max(tol_sym,1d-10)
 c
 c     Set index ranges
 c     
@@ -346,9 +349,8 @@ c     repeat projection to be sure
          if (intfmt .eq. 'fcidump') then
 ccc            
 c            call fcidump_symm(iunit,isym,norb,orbsym)
-            call fcidump_symm(moints_unit,
-     c           hi-lo+1,sym_number_ops(geom)+1,
-     c           int_mb(k_irs+lo-1))
+            call fcidump_symm(moints_unit,hi-lo+1,geom,
+     c           int_mb(k_irs+lo-1),dbl_mb(k_occ+lo-1),.true.)
          endif
          
          do i = 1, nmo(1)
@@ -357,9 +359,18 @@ c            call fcidump_symm(iunit,isym,norb,orbsym)
       else
          call ifill(nmo(1),0,int_mb(k_irs),1)
          if (intfmt .eq. 'fcidump') then
-            call fcidump_symm(moints_unit,
-     c           hi-lo+1,1,
-     c           int_mb(k_irs+lo-1))
+            if (sym_number_ops(geom).gt.0 .and. oprint .and.
+     $           ga_nodeid().eq.0) then
+               write(6,*)
+               write(6,*) ' fcidump: the point group is not abelian'
+               write(6,*) ' (e.g. D4h, C4v); ORBSYM/ISYM are written'
+               write(6,*) ' as 1 (no symmetry labels).  Use an'
+               write(6,*) ' abelian subgroup (e.g. symmetry d2h or'
+               write(6,*) ' c2v) to get symmetry labels.'
+               write(6,*)
+            endif
+            call fcidump_symm(moints_unit,hi-lo+1,geom,
+     c           int_mb(k_irs+lo-1),dbl_mb(k_occ+lo-1),.false.)
          endif
       end if
 c
@@ -601,6 +612,8 @@ c
 c
       integer i, j, k, l, ltop, ij, lo1, itype
       integer nact2, ijkl, nact
+      double precision tol_symchk
+      parameter (tol_symchk = 1.0d-10)
 #include "bitops.fh"
 c
       lo1 = lo - 1
@@ -628,11 +641,14 @@ c
                ltop = k
                if (k .eq. i) ltop = j
                do l = lo, ltop
-                  if (abs(g(l,k)) .gt. tol2e) then
-                     if (osym) then
-                        ijkl = ieor(ieor(irs(i),irs(j)),
-     $                       ieor(irs(k),irs(l)))
-                        if (ijkl .ne. 0) then
+                  if (osym .and. abs(g(l,k)) .gt. tol2e) then
+c                    symmetry-forbidden integrals are zero up to
+c                    numerical noise; only larger values are an error
+                     ijkl = ieor(ieor(irs(i),irs(j)),
+     $                    ieor(irs(k),irs(l)))
+                     if (ijkl .ne. 0) then
+                        if (abs(g(l,k)) .gt. max(tol2e,tol_symchk))
+     $                       then
                            write(6,*) i, j, k, l
                            write(6,*) irs(i), irs(j), irs(k), irs(l)
                            write(6,*) g(l,k)
@@ -640,7 +656,10 @@ c
      $                          ('moints: integral zero by symmetry',0,
      &       GEOM_ERR)
                         end if
+                        g(l,k) = 0.0d0
                      end if
+                  end if
+                  if (abs(g(l,k)) .gt. tol2e) then
                      if (itype .eq. 1) then
                         write(moints_unit,1) g(l,k), 
      $                       i-lo1, j-lo1, k-lo1, l-lo1
@@ -690,6 +709,8 @@ c
       double precision buf(1024)
       integer i, j, lo1
       integer k_buf, l_buf, nact, nacttri
+      double precision tol_symchk
+      parameter (tol_symchk = 1.0d-10)
 c
 c     First check that symmetry is obeyed
 c
@@ -698,7 +719,7 @@ c
             call ga_get(g_mofock, 1, hi, i, i, buf, 1)
             do j = lo, i
                if (irs(i).ne.irs(j)) then
-                  if (abs(buf(j)) .gt. tol_out) then
+                  if (abs(buf(j)) .gt. max(tol_out,tol_symchk)) then
                      write(6,*) i, j, irs(i), irs(j), buf(j)
                      call errquit('moints: integral zero by sym',0,
      &       GEOM_ERR)

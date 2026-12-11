@@ -19,6 +19,7 @@ c
       logical status
       double precision cputime, walltime
       character*32 theory
+      character*4 scftype
       logical molecorb
       integer occ_frozen,vir_frozen,geom
       character*255 filename
@@ -46,6 +47,25 @@ c
      &        theory(1:inp_strlen(theory)), ' not implemented yet'
          call errquit(' fcidump stop',0,0)
       end if
+
+c     UHF/ODFT reference: moints only transforms the alpha MOs, so the
+c     integrals would not describe the UHF determinant.  A UHF FCIDUMP
+c     needs separate alpha, beta and alpha-beta integrals; refuse rather
+c     than write a wrong file.
+      scftype = ' '
+      if (theory.eq.'dft') then
+         if (.not. rtdb_cget(rtdb, 'dft:scftype', 1, scftype))
+     &      scftype = ' '
+      else
+         if (.not. rtdb_cget(rtdb, 'scf:scftype', 1, scftype))
+     &      scftype = ' '
+      endif
+      if (scftype.eq.'UHF') then
+         write(luout,*) ' fcidump for a UHF/ODFT reference is not',
+     &        ' implemented; use RHF or ROHF'
+         call errquit('task_fcidump: UHF reference not supported',
+     &        0, INPUT_ERR)
+      endif
 
 c     ! Perform the task
 c
@@ -91,10 +111,6 @@ c     virtual
      $   call errquit('fcidump: rtdb failure for occ_virtual',555,
      &     RTDB_ERR)
       endif
-      if (.not. rtdb_put(rtdb,'fourindex:osym',MT_LOG,1,
-     $     .false.))
-     $   call errquit('fcidump: rtdb failure for :osym',557,
-     &     RTDB_ERR)
       call util_file_name('fcidump', .false., .false.,filename)
       iunit=1948
       if(ga_nodeid().eq.0) then

@@ -1,0 +1,24 @@
+echo
+start fcidump_scf_rohf
+# FCIDUMP from the SCF module for a high-spin ROHF reference: triplet O2,
+# STO-3G, D2h.  Header must have MS2=2 and ISYM=4 (B1g, Molpro numbering;
+# 3Sigma_g^- in D2h).  The lowest determinant energy recomputed from the
+# file (check_energy_pyscf.py) must equal the ROHF energy.
+geometry units angstrom
+  symmetry d2h
+  O 0 0 -0.6035
+  O 0 0  0.6035
+end
+basis
+  * library sto-3g
+end
+scf
+  rohf
+  triplet
+  thresh 1e-10
+end
+fcidump
+  orbitals molecular
+end
+task scf fcidump
+task shell "cat fcidump_scf_rohf.fcidump"
