@@ -729,7 +729,7 @@ $(INSTALLDIR)/lib/libga.a: $(BUILDDIR)/.libs/libga.a
 	${GA_PATH}/bin/ga-config --use_scalapack | awk ' /1/ {print "Y";exit};{print "N"}'  > $(NWCHEM_TOP)/src/ga_use_scalapack.txt
 	${GA_PATH}/bin/ga-config --use_peigs | awk ' /1/ {print "Y";exit};{print "N"}'  > $(NWCHEM_TOP)/src/ga_use_peigs.txt
 
-$(BUILDDIR)/.libs/libga.a:  $(BUILDDIR)/Makefile $(BUILDDIR)/armci/Makefile
+$(BUILDDIR)/.libs/libga.a:  $(BUILDDIR)/Makefile 
 	@echo ''
 	@echo '*** Building Parallel Tools ****'
 	@echo ''
@@ -740,10 +740,6 @@ configure_ga: $(BUILDDIR)/Makefile
 $(BUILDDIR)/Makefile: $(GA_DIR)/Makefile.in $(BUILDDIR)/config.status
 	cd $(BUILDDIR) && $(SHELL) ./config.status
 
-$(BUILDDIR)/armci/Makefile: $(GA_DIR)/armci/Makefile.in $(BUILDDIR)/armci/config.status
-	cd $(BUILDDIR)/armci && $(SHELL) ./config.status
-
-$(BUILDDIR)/armci/config.status: $(BUILDDIR)/config.status
 $(BUILDDIR)/config.status: $(GA_DIR)/configure $(STAMP_FC) $(STAMP_CC) $(STAMP_DIR)
 	@echo ''
 	@echo '*** Configuring Parallel Tools ****'
@@ -760,16 +756,6 @@ $(GA_DIR)/configure: $(GA_DIR)/Makefile.in
 	@echo "No Global Arrays found: Attempting running ./get-tools"
 	$(GET_TOOLS)
 	touch $(GA_DIR)/configure
-ifndef DONTCARE
-$(GA_DIR)/armci/Makefile.in: $(GA_DIR)/configure
-	@echo "No Global Arrays found: Attempting running ./get-tools"
-	$(GET_TOOLS)
-	touch $(GA_DIR)/armci/Makefile.in
-$(GA_DIR)/armci/configure: $(GA_DIR)/armci/Makefile.in
-	@echo "3No Global Arrays found: Attempting running ./get-tools"
-	$(GET_TOOLS)
-	touch $(GA_DIR)/armci/configure
-endif # DONTCARE
 $(STAMP_FC): 
 	rm -f ./*.FC.stamp
 	echo "" > $(STAMP_FC)
