@@ -96,6 +96,8 @@ let "myexit+=$?"
 let "myexit+=$?"
 ./runtests.mpi.unix procs $np adft_siosi3
 let "myexit+=$?"
+./runtests.mpi.unix procs $np adft_h2o_scanl
+let "myexit+=$?"
 ./runtests.mpi.unix procs $np dft_cr2
 let "myexit+=$?"
 #./runtests.mpi.unix procs $np dft_mo3co
