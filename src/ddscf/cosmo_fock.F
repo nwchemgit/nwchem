@@ -12,7 +12,8 @@
 #include "sym.fh"
 #include "geom.fh"
 #include "schwarz.fh"
-c     
+#include "moist_nw.fh"
+c
 c     Compute the desired type of integrals (kinetic, potential, overlap)
 c     and ADD them into the given global array.
 c     
@@ -54,6 +55,11 @@ c
       external nxtask
       double precision qmax
       logical ocache_save
+
+      if (moist_on) then
+         call moist_host_fock(basis, g)
+         return
+      endif
 
       call ga_sync()
 

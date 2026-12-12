@@ -354,6 +354,11 @@ c
         if (.not.(rtdb_put(rtdb,'cosmo:info',mt_byte,255,token)))
      $    call errquit('cosmo_input: rtdb put failed',0,RTDB_ERR)
 c
+c   --- moist: MOIST cavity replacing the COSMO charges
+c
+      else if(inp_compare(.false.,'moist',field)) then
+         call moist_input(rtdb)
+c
 c   --- rsolv: Used in Klamt-Schuurmann, but not in York-Karplus
 c   ---        approach
 c

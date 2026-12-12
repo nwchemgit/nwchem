@@ -22,6 +22,7 @@ c
 #include "nwc_const.fh"
 #include "stdio.fh"
 #include "prop.fh"
+#include "moist_nw.fh"
 c
       integer rtdb          !< [Input] The RTDB handle
       integer basis         !< [Input] The basis set handle
@@ -62,6 +63,14 @@ c
 c
       integer  ga_create_atom_blocked
       external ga_create_atom_blocked
+c
+      if (moist_on) then
+         call moist_host_energy(basis,ecos,ipol,g_dens_in)
+c        the ROHF/ROKS/UHF drivers read the energy back from the rtdb
+         if (.not.rtdb_put(rtdb,'cosmo:energy',mt_dbl,1,ecos))
+     &      call errquit('cosmo_charges: moist rtdb put',0,RTDB_ERR)
+         return
+      endif
 c
       dbug=.false..and.ga_nodeid().eq.0
       out =.false..and.ga_nodeid().eq.0
