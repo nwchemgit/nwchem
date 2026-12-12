@@ -1,0 +1,11 @@
+c
+c     MOIST cavities in the COSMO module: state shared by the SCF,
+c     the Fock builder and the gradient (see solvation/moist_host.F)
+c
+c     moist_on      = a MOIST cavity replaces the COSMO charges
+c     moist_checked = the AO basis exported to MOIST was verified
+c                     against the NWChem overlap matrix
+c     moist_primnorm= primitive normalisation had to be applied
+c
+      logical moist_on, moist_checked, moist_primnorm
+      common /moist_nw_c/ moist_on, moist_checked, moist_primnorm

@@ -64,6 +64,7 @@ C------------------------------------------------------------------------------
 #include "inp.fh"
 #include "xc.fh"
 #include "case.fh"
+#include "moist_nw.fh"
 c
       logical use_nwxc
 c
@@ -695,12 +696,17 @@ c
 c
 c     .....
 c
-            call grad_hnd_cos( dbl_mb(k_buf), lbuf, dbl_mb(k_scr), 
+            if (moist_on) then
+               call moist_host_gradient(basis, g_dens(1), nat,
+     $              dbl_mb(k_frc_cos_elq))
+            else
+            call grad_hnd_cos( dbl_mb(k_buf), lbuf, dbl_mb(k_scr),
      $           lscratch,
      $           dbl_mb(k_dens),dbl_mb(k_frc_cos_nucq),
-     $           dbl_mb(k_frc_cos_elq), dbl_mb(k_frc_cos_qq), 
+     $           dbl_mb(k_frc_cos_elq), dbl_mb(k_frc_cos_qq),
      $           g_dens, basis, geom, nproc, nat, max_at_bf,
      $           rtdb, oskel)
+            endif
 c
          else
             if(odbug) then
