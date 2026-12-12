@@ -725,6 +725,10 @@ c     number of charges, the atoms they are associated with, etc.
 c
       status = rtdb_delete(rtdb,'cosmo:qraw')
 c
+c     MOIST cavity instead of the COSMO charges, if requested
+c
+      call moist_host_setup(rtdb,geom,basis)
+c
       call util_print_pop
       return
  9999 format(/,10x,15(1h-),
