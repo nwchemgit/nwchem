@@ -29,6 +29,7 @@ c eri = <bra_g(ish)|ket_g(jsh)>
 c
 #include "apiP.fh"
 #include "errquit.fh"
+#include "candoP.fh"
 #include "bas.fh"
 #include "nwc_const.fh"
 #include "basP.fh"
@@ -167,6 +168,12 @@ cedo#if defined(USE_TEXAS_BROKE)
 cedo#endif
 
 c
+c     set int:prefer_simint t: try Simint before SP/texas/NW
+      if (prefer_sim .and. status_sim) then
+        status_sp  = .false.
+        status_txs = .false.
+        status_nw  = .false.
+      endif
       if (status_sp) then
         call genr70(
      &         brain,ish,coords(1,p_cent,p_geom),

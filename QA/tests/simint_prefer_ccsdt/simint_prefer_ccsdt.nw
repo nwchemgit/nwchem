@@ -1,0 +1,38 @@
+echo
+title "CCSD(T) water dimer with Simint integrals via int:prefer_simint"
+# Needs a build with USE_SIMINT=y.  Not part of doqmtests (like h2o_opt_simint).
+# int:prefer_simint t uses Simint for every shell it can do while leaving
+# Texas/NW enabled as fallbacks, so the blocked integral interface used by
+# the CCSD(T) transformation takes the Simint route.
+# Reference values with the default (Texas) integrals:
+#   SCF  -152.062544769760   CCSD(T)  -152.490553440591
+start simint_prefer_ccsdt
+
+memory total 1000 mb
+
+geometry units angstrom noautoz noprint
+ O -0.167787 1.645761 0.108747
+ H 0.613411 1.102620 0.113724
+ H -0.093821 2.209720 -0.643619
+ O 1.517569 -0.667424 -0.080674
+ H 1.989645 -1.098799 0.612047
+ H 0.668397 -1.091798 -0.139744
+end
+
+basis "ao basis" spherical noprint
+ * library cc-pvdz
+end
+
+scf
+ direct
+ noprint "final vectors analysis" "final vector symmetries"
+end
+
+ccsd
+ freeze atomic
+ thresh 1e-2
+end
+
+set int:prefer_simint t
+
+task ccsd(t) energy
