@@ -246,6 +246,8 @@ c::functions
       external int_rel_init
       logical  texas_check_basis_ok
       external texas_check_basis_ok
+      logical  nwcsim_initdone
+      external nwcsim_initdone
 c::passed
       integer rtdb        !< [Input] run time data base handle
       integer nbas        !< [Input] number of basis sets to be used
@@ -305,6 +307,7 @@ c
       def_cando_nw    = .false.
       def_cando_txs   = .false.
       def_cando_hnd   = .false.
+      prefer_sim      = .false.
 c
       if (rtdb_get(rtdb,'int:cando_sp',MT_LOG,1,status)) then
         user_cando_sp = .true.
@@ -355,6 +358,32 @@ c
      S          def_cando_sim
           call util_flush(luout)
         endif
+      endif
+c
+c
+c     set int:prefer_simint t  -> use Simint first for every shell
+c     quartet/triplet/pair it can handle; anything else (SP shells,
+c     relativistic, ...) still goes through the usual SP/texas/NW
+c     order.  Unlike cando_*, this does not switch the other codes off
+c     for the whole run.  Off by default.
+c
+      if (rtdb_get(rtdb,'int:prefer_simint',MT_LOG,1,status)) then
+        prefer_sim = status
+      endif
+      if (prefer_sim) then
+#ifdef USE_SIMINT
+        if (user_cando_sim.and.(.not.def_cando_sim)) then
+          call errquit('int_init: int:prefer_simint conflicts with '//
+     &        'int:cando_sim f',911,INT_ERR)
+        endif
+        if (ga_nodeid().eq.0 .and. oprint) then
+          write(luout,*) ' int_init: Simint preferred where possible'
+          call util_flush(luout)
+        endif
+#else
+        call errquit('int_init: int:prefer_simint needs a build with '//
+     &      'USE_SIMINT=y',911,INT_ERR)
+#endif
       endif
 c
       if (.not.user_cando_txs) then
@@ -470,6 +499,11 @@ c
       else
 c     simint as last option (e.g. set int:cando_txs f set int:cando_nw f)
          call nwcsim_init(rtdb,nbas,bases,0)
+      endif
+c     preferred Simint needs its shells set up even though the other
+c     codes stay enabled as fallbacks
+      if (prefer_sim) then
+         if (.not.nwcsim_initdone()) call nwcsim_init(rtdb,nbas,bases,0)
       endif
 c
 c See if any basis has an attached ECP

@@ -1,0 +1,617 @@
+ARMCI-MPI initialized with 2 processes, MPI v3.1
+  Open MPI version       = 4.1.6
+  PROGRESS_THREAD        = DISABLED
+  EXPLICIT_NB_PROGRESS   = ENABLED
+  SHM_LIMIT              = UNLIMITED
+  WINDOW type used       = ALLOCATE
+  STRIDED_METHOD         = IOV
+  IOV_METHOD             = BATCHED
+  IOV_BATCHED_LIMIT      = UNLIMITED
+  RMA_ATOMICITY          = FALSE
+  NO_FLUSH_LOCAL         = FALSE
+  RMA_NOCHECK            = TRUE
+  MSG_BARRIER_SYNCS      = FALSE
+  USE_REQUEST_ATOMICS    = FALSE
+  FLUSH_REQUEST_ATOMICS  = FALSE
+  USE_RMA_REQUESTS       = TRUE
+  USE_ALLOC_SHM          = TRUE
+  DISABLE_SHM_ACC        = FALSE
+  USE_SAME_OP            = FALSE
+  ACCUMULATE_GRANULARITY = 1048576
+  RMA_ORDERING           = rar,raw,war,waw
+  IOV_CHECKS             = FALSE
+  SHR_BUF_METHOD         = NOGUARD
+  NONCOLLECTIVE_GROUPS   = FALSE
+  CACHE_RANK_TRANSLATION = TRUE
+  DEBUG_ALLOC            = FALSE
+
+  Warning: MPI_Win_allocate can lead to correctness issues.
+
+ argument  1 = simint_prefer_ccsdt.nw
+  NWChem w/ OpenMP: maximum threads =    1
+
+
+
+============================== echo of input deck ==============================
+echo
+title "CCSD(T) water dimer with Simint integrals via int:prefer_simint"
+# Needs a build with USE_SIMINT=y.  Not part of doqmtests (like h2o_opt_simint).
+# int:prefer_simint t uses Simint for every shell it can do while leaving
+# Texas/NW enabled as fallbacks, so the blocked integral interface used by
+# the CCSD(T) transformation takes the Simint route.
+# Reference values with the default (Texas) integrals:
+#   SCF  -152.062544769760   CCSD(T)  -152.490553440591
+start simint_prefer_ccsdt
+
+memory total 1000 mb
+
+geometry units angstrom noautoz noprint
+ O -0.167787 1.645761 0.108747
+ H 0.613411 1.102620 0.113724
+ H -0.093821 2.209720 -0.643619
+ O 1.517569 -0.667424 -0.080674
+ H 1.989645 -1.098799 0.612047
+ H 0.668397 -1.091798 -0.139744
+end
+
+basis "ao basis" spherical noprint
+ * library cc-pvdz
+end
+
+scf
+ direct
+ noprint "final vectors analysis" "final vector symmetries"
+end
+
+ccsd
+ freeze atomic
+ thresh 1e-2
+end
+
+set int:prefer_simint t
+
+task ccsd(t) energy
+================================================================================
+
+
+                                         
+                                         
+
+
+             Northwest Computational Chemistry Package (NWChem) 7.3.1
+             --------------------------------------------------------
+
+
+                    Environmental Molecular Sciences Laboratory
+                       Pacific Northwest National Laboratory
+                                Richland, WA 99352
+
+                              Copyright (c) 1994-2025
+                       Pacific Northwest National Laboratory
+                            Battelle Memorial Institute
+
+             NWChem is an open-source computational chemistry package
+                        distributed under the terms of the
+                      Educational Community License (ECL) 2.0
+             A copy of the license is included with this distribution
+                              in the LICENSE.TXT file
+
+                                  ACKNOWLEDGMENT
+                                  --------------
+
+            This software and its documentation were developed at the
+            EMSL at Pacific Northwest National Laboratory, a multiprogram
+            national laboratory, operated for the U.S. Department of Energy
+            by Battelle under Contract Number DE-AC05-76RL01830. Support
+            for this work was provided by the Department of Energy Office
+            of Biological and Environmental Research, Office of Basic
+            Energy Sciences, and the Office of Advanced Scientific Computing.
+
+
+           Job information
+           ---------------
+
+    hostname        = oppenheimer
+    program         = /home/jehammond/NWChem/github/bin/LINUX64/nwchem
+    date            = Sat Dec 12 14:11:32 2026
+
+    compiled        = Sat_Dec_12_14:08:31_2026
+    source          = /home/jehammond/NWChem/github
+    nwchem branch   = 7.3.1
+    nwchem revision = v7.2.0-beta1-1985-gbe3ca06d84
+    ga revision     = 5.9.2
+    use scalapack   = F
+    input           = simint_prefer_ccsdt.nw
+    prefix          = simint_prefer_ccsdt.
+    data base       = ./simint_prefer_ccsdt.db
+    status          = startup
+    nproc           =        2
+    time left       =     -1s
+
+
+
+           Memory information
+           ------------------
+
+    heap     =     32767996 doubles =      250.0 Mbytes
+    stack    =     32768001 doubles =      250.0 Mbytes
+    global   =     65536000 doubles =      500.0 Mbytes (distinct from heap & stack)
+    total    =    131071997 doubles =     1000.0 Mbytes
+    verify   = yes
+    hardfail = no 
+
+
+           Directory information
+           ---------------------
+
+  0 permanent = .
+  0 scratch   = .
+
+
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+          CCSD(T) water dimer with Simint integrals via int:prefer_simint
+          ---------------------------------------------------------------
+ C1  symmetry detected
+  library name resolved from: environment
+  library file name is: </home/jehammond/NWChem/github/src/basis/libraries/>
+  
+                                 NWChem SCF Module
+                                 -----------------
+
+
+          CCSD(T) water dimer with Simint integrals via int:prefer_simint
+
+
+
+  ao basis        = "ao basis"
+  functions       =    48
+  atoms           =     6
+  closed shells   =    10
+  open shells     =     0
+  charge          =   0.00
+  wavefunction    = RHF 
+  input vectors   = atomic
+  output vectors  = ./simint_prefer_ccsdt.movecs
+  use symmetry    = F
+  symmetry adapt  = F
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                          cc-pvdz                  6       14   3s2p1d
+ H                          cc-pvdz                  3        5   2s1p
+
+
+  int_init: Simint preferred where possible
+
+  Using Simint Integral package
+  num_der                    0
+  simint: mem_2e4c                   157744
+  simint: memb_2e4c                  189288
+  simint: isz_2e4c                    1304
+  simint: iszb_2e4c                   1296
+  screen_method                     2
+  screen_tol    1.0000000000000000E-022
+
+
+ Forming initial guess at       0.0s
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:        -151.52445821
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =    -151.927650
+ 1-e energy   =    -281.016643
+ 2-e energy   =      91.923387
+ HOMO         =      -0.468902
+ LUMO         =       0.073725
+
+
+ Starting SCF solution at       0.0s
+
+
+
+ ----------------------------------------------
+         Quadratically convergent ROHF
+
+ Convergence threshold     :          1.000E-06
+ Maximum no. of iterations :           30
+ Final Fock-matrix accuracy:          1.000E-08
+ ----------------------------------------------
+
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1     -152.0003059611  1.12D+00  3.25D-01      0.1
+                 2     -152.0582143566  2.36D-01  7.44D-02      0.1
+                 3     -152.0625165175  1.88D-02  4.14D-03      0.2
+                 4     -152.0625447609  3.30D-04  8.72D-05      0.3
+                 5     -152.0625447693  9.88D-08  3.02D-08      0.4
+
+
+       Final RHF  results 
+       ------------------ 
+
+         Total SCF energy =   -152.062544769341
+      One-electron energy =   -283.806392254626
+      Two-electron energy =     94.578241822419
+ Nuclear repulsion energy =     37.165605662866
+
+        Time for solution =      0.4s
+
+
+             Final eigenvalues
+             -----------------
+
+              1      
+    1  -20.5747
+    2  -20.5209
+    3   -1.3676
+    4   -1.3160
+    5   -0.7364
+    6   -0.6876
+    7   -0.5935
+    8   -0.5445
+    9   -0.5144
+   10   -0.4693
+   11    0.1714
+   12    0.2282
+   13    0.2512
+   14    0.3590
+   15    0.7773
+   16    0.8291
+   17    0.8454
+   18    0.8676
+   19    1.1277
+   20    1.1845
+
+ center of mass
+ --------------
+ x =   0.00085923 y =   0.04001225 z =   0.00486658
+
+ moments of inertia (a.u.)
+ ------------------
+         272.181311778668           0.000000000000           0.000000000000
+           0.000000000000           7.723605331185           0.000000000000
+           0.000000000000           0.000000000000         272.641636218296
+
+  Mulliken analysis of the total density
+  --------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 O    8     8.33   2.00  0.83  0.81  2.84  1.84  0.01
+    2 H    1     0.84   0.67  0.08  0.09
+    3 H    1     0.86   0.70  0.07  0.09
+    4 O    8     8.29   2.00  0.83  0.81  2.84  1.79  0.01
+    5 H    1     0.84   0.69  0.06  0.09
+    6 H    1     0.83   0.68  0.06  0.09
+
+       Multipole analysis of the density wrt the origin
+       ------------------------------------------------
+
+     L   x y z        total         open         nuclear
+     -   - - -        -----         ----         -------
+     0   0 0 0     -0.000000      0.000000     20.000000
+
+     1   1 0 0     -0.027983      0.000000      0.000000
+     1   0 1 0     -0.848841      0.000000      0.000000
+     1   0 0 1     -0.079058      0.000000     -0.000000
+
+     2   2 0 0     -8.503995      0.000000      3.863876
+     2   1 1 0      4.164608      0.000000      4.757492
+     2   1 0 1      0.093660      0.000000      0.084179
+     2   0 2 0     -8.217334      0.000000    151.005066
+     2   0 1 1     -2.228251      0.000000     -2.054437
+     2   0 0 2     -8.551455      0.000000      3.566103
+
+  int_init: Simint preferred where possible
+
+  Using Simint Integral package
+  num_der                    0
+  simint: mem_2e4c                   157744
+  simint: memb_2e4c                  189288
+  simint: isz_2e4c                    1304
+  simint: iszb_2e4c                   1296
+  screen_method                     2
+  screen_tol    1.0000000000000000E-022
+
+
+
+                   Four-Index Transformation
+                   -------------------------
+          Number of basis functions:             48
+          Number of shells:                      24
+          Number of occupied orbitals:           10
+          Number of occ. correlated orbitals:     8
+          Block length:                          16
+          Superscript MO index range:      3 -   10
+          Subscript MO index range:        3 -   48
+          MO coefficients read from:  ./simint_prefer_ccsdt.mov
+          Number of operator matrices in core:   72
+          Half-transformed integrals produced
+
+     Pass:    1     Index range:    3  -   10     Time:      0.07
+ ------------------------------------------
+ MP2 Energy (coupled cluster initial guess)
+ ------------------------------------------
+ Reference energy:           -152.062544769340917
+ MP2 Corr. energy:             -0.404093166556719
+ Total MP2 energy:           -152.466637935897637
+
+
+ ****************************************************************************
+              the segmented parallel ccsd program:    2 nodes
+ ****************************************************************************
+
+
+
+
+ level of theory    ccsd(t)
+ number of core         2
+ number of occupied     8
+ number of virtual     38
+ number of deleted      0
+ total functions       48
+ number of shells      24
+ basis label          566
+
+
+
+   ***** ccsd parameters *****
+   iprt   =     0
+   convi  =  0.100E-01
+   maxit  =    20
+   mxvec  =     5
+ memory             65530316
+  Using  1 OpenMP thread(s) in CCSD
+ Local filesystem for scratch_dir
+  IO offset    20.000000000000000     
+  IO error message >End of File
+  file_read_ga: failing reading from ./simint_prefer_ccsdt.t2
+  Failed reading restart vector from ./simint_prefer_ccsdt.t2
+  Using MP2 initial guess vector 
+
+
+-------------------------------------------------------------------------
+ iter     correlation     delta       rms       T2     Non-T2      Main
+             energy      energy      error      ampl     ampl      Block
+                                                time     time      time
+-------------------------------------------------------------------------
+   1     -0.4138278203 -4.138D-01  2.976D-02     0.16     0.00     0.14
+   2     -0.4202357209 -6.408D-03  3.312D-02     0.04     0.00     0.02
+   3     -0.4217450209 -1.509D-03  2.521D-03     0.04     0.00     0.02
+                  *************converged*************
+-------------------------------------------------------------------------
+
+ -----------
+ CCSD Energy
+ -----------
+ Reference energy:            -152.062544769340917
+ CCSD corr. energy:             -0.421745020907414
+ Total CCSD energy:           -152.484289790248340
+
+
+ --------------------------------
+ Spin Component Scaled (SCS) CCSD
+ --------------------------------
+ Same spin contribution:                 -0.092150956757793
+ Same spin scaling factor:                1.130000000000000
+ Opposite spin contribution:             -0.329594064149620
+ Opposite spin scaling fact.:             1.270000000000000
+ SCS-CCSD correlation energy:            -0.522715042606324
+ Total SCS-CCSD energy:                -152.585259811947253
+ memory             65530316
+
+
+*********triples calculation*********
+
+nkpass=    1; nvpass=    1; memdrv=          70642; memtrn=         400058; memavail=       65529996
+ memory available/node                       65529996
+ total number of virtual orbitals        38
+ number of virtuals per integral pass    38
+ number of integral evaluations           1
+ number of occupied per triples pass      8
+ number of triples passes                 1
+
+ commencing integral evaluation        1 at           0.34
+  symmetry use  F
+task         2 out of       300 done   0%  at       0.0 secs
+task        15 out of       300 done   5%  at       0.0 secs
+task        31 out of       300 done  10%  at       0.0 secs
+task        46 out of       300 done  15%  at       0.0 secs
+task        61 out of       300 done  20%  at       0.0 secs
+task        75 out of       300 done  25%  at       0.0 secs
+task        91 out of       300 done  30%  at       0.1 secs
+task       106 out of       300 done  35%  at       0.1 secs
+task       120 out of       300 done  40%  at       0.1 secs
+task       136 out of       300 done  45%  at       0.1 secs
+task       151 out of       300 done  50%  at       0.1 secs
+task       165 out of       300 done  55%  at       0.1 secs
+task       181 out of       300 done  60%  at       0.1 secs
+task       195 out of       300 done  65%  at       0.1 secs
+task       210 out of       300 done  70%  at       0.1 secs
+task       226 out of       300 done  75%  at       0.1 secs
+task       241 out of       300 done  80%  at       0.1 secs
+task       255 out of       300 done  85%  at       0.1 secs
+task       270 out of       300 done  90%  at       0.1 secs
+task       285 out of       300 done  95%  at       0.1 secs
+task       301 out of       300 done 100%  at       0.1 secs
+ commencing triples evaluation - blocking       1
+ ccsd(t): done        1 out of       38 progress:    2.6%
+ ccsd(t): done        2 out of       38 progress:    5.3%
+ ccsd(t): done        3 out of       38 progress:    7.9%
+ ccsd(t): done        4 out of       38 progress:   10.5%
+ ccsd(t): done        5 out of       38 progress:   13.2%
+ ccsd(t): done        6 out of       38 progress:   15.8%
+ ccsd(t): done        7 out of       38 progress:   18.4%
+ ccsd(t): done        8 out of       38 progress:   21.1%
+ ccsd(t): done        9 out of       38 progress:   23.7%
+ ccsd(t): done       10 out of       38 progress:   26.3%
+ ccsd(t): done       11 out of       38 progress:   28.9%
+ ccsd(t): done       12 out of       38 progress:   31.6%
+ ccsd(t): done       13 out of       38 progress:   34.2%
+ ccsd(t): done       14 out of       38 progress:   36.8%
+ ccsd(t): done       15 out of       38 progress:   39.5%
+ ccsd(t): done       16 out of       38 progress:   42.1%
+ ccsd(t): done       17 out of       38 progress:   44.7%
+ ccsd(t): done       18 out of       38 progress:   47.4%
+ ccsd(t): done       19 out of       38 progress:   50.0%
+ ccsd(t): done       20 out of       38 progress:   52.6%
+ ccsd(t): done       21 out of       38 progress:   55.3%
+ ccsd(t): done       22 out of       38 progress:   57.9%
+ ccsd(t): done       23 out of       38 progress:   60.5%
+ ccsd(t): done       24 out of       38 progress:   63.2%
+ ccsd(t): done       25 out of       38 progress:   65.8%
+ ccsd(t): done       26 out of       38 progress:   68.4%
+ ccsd(t): done       27 out of       38 progress:   71.1%
+ ccsd(t): done       28 out of       38 progress:   73.7%
+ ccsd(t): done       29 out of       38 progress:   76.3%
+ ccsd(t): done       30 out of       38 progress:   78.9%
+ ccsd(t): done       31 out of       38 progress:   81.6%
+ ccsd(t): done       32 out of       38 progress:   84.2%
+ ccsd(t): done       33 out of       38 progress:   86.8%
+ ccsd(t): done       34 out of       38 progress:   89.5%
+ ccsd(t): done       35 out of       38 progress:   92.1%
+ ccsd(t): done       36 out of       38 progress:   94.7%
+ ccsd(t): done       37 out of       38 progress:   97.4%
+ ccsd(t): done       38 out of       38 progress:  100.0%
+ Time for integral evaluation pass     1        0.15
+ Time for triples evaluation pass      1        0.18
+
+ pseudo-e(mp4)  -0.64684286576192E-02
+ pseudo-e(mp5)   0.20477876142047E-03
+        e(t)    -0.62636498961987E-02
+
+ --------------
+ CCSD(T) Energy
+ --------------
+ Reference energy:                    -152.062544769340917
+
+ CCSD corr. energy:                     -0.421745020907414
+ T(CCSD) corr. energy:                  -0.006468428657619
+ Total CCSD+T(CCSD) energy:           -152.490758218905938
+
+ CCSD corr. energy:                     -0.421745020907414
+ (T) corr. energy:                      -0.006263649896199
+ Total CCSD(T) energy:                -152.490553440144538
+
+ routine      calls  cpu(0)   cpu-min  cpu-ave  cpu-max   i/o 
+ aoccsd          1     0.00     0.00     0.00     0.00    0.00
+ iterdrv         1     0.02     0.02     0.02     0.02    0.00
+ pampt           3     0.01     0.01     0.01     0.01    0.00
+ t2pm            3     0.01     0.01     0.01     0.01    0.00
+ sxy             3     0.00     0.00     0.01     0.01    0.00
+ ints        44688     0.10     0.10     0.10     0.10    0.00
+ f_write       300     0.00     0.00     0.00     0.00    0.00
+ t2eri         450     0.05     0.04     0.04     0.05    0.00
+ idx2          450     0.02     0.02     0.02     0.02    0.00
+ idx34           3     0.00     0.00     0.00     0.00    0.00
+ ht2pm           3     0.01     0.01     0.01     0.01    0.00
+ itm             3     0.03     0.03     0.03     0.03    0.00
+ pdiis           3     0.00     0.00     0.00     0.00    0.00
+ r_read        300     0.00     0.00     0.00     0.00    0.00
+ triples         1     0.00     0.00     0.00     0.00    0.00
+ rdtrpo          1     0.00     0.00     0.00     0.00    0.00
+ trpmos          1     0.15     0.15     0.15     0.15    0.00
+ trpdrv          1     0.02     0.02     0.02     0.02    0.00
+ dovvv       10872     0.09     0.09     0.09     0.09    0.00
+ doooo       10872     0.02     0.02     0.02     0.02    0.00
+ tengy        9664     0.04     0.04     0.04     0.04    0.00
+ Total                 0.60     0.60     0.60     0.60    0.00
+
+ Task  times  cpu:        1.1s     wall:        1.1s
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+ Summary of allocated global arrays
+-----------------------------------
+  No active global arrays
+
+
+MA_summarize_allocated_blocks: starting scan ...
+MA_summarize_allocated_blocks: scan completed: 0 heap blocks, 0 stack blocks
+MA usage statistics:
+
+	allocation statistics:
+					      heap	     stack
+					      ----	     -----
+	current number of blocks	         0	         0
+	maximum number of blocks	        16	        41
+	current total bytes		         0	         0
+	maximum total bytes		     80136	 472036264
+	maximum total K-bytes		        81	    472037
+	maximum total M-bytes		         1	       473
+
+
+                                     CITATION
+                                     --------
+                Please cite the following reference when publishing
+                           results obtained with NWChem:
+
+          E. Apra, E. J. Bylaska, W. A. de Jong, N. Govind, K. Kowalski,
+       T. P. Straatsma, M. Valiev, H. J. J. van Dam, Y. Alexeev, J. Anchell,
+       V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman,
+     J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski,
+         J. Boschen, J. Brabec, A. Bruner, E. Cauet, Y. Chen, G. N. Chuev,
+      C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning Jr., M. Dupuis,
+   K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Fruchtl, L. Gagliardi,
+      J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Gotz, J. Hammond,
+       V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen,
+   B. G. Johnson, H. Jonsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov,
+      S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield,
+      A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin del Campo,
+   D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento,
+    J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer,
+    A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack,
+   R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein,
+   D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas,
+            V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis,
+      A. Vazquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis,
+        D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Wolinski,
+        A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao,
+                                and R. J. Harrison
+                        "NWChem: Past, present, and future
+                         J. Chem. Phys. 152, 184102 (2020)
+                               doi:10.1063/5.0004997
+
+                                      AUTHORS
+                                      -------
+        E. Apra, E. J. Bylaska, N. Govind, K. Kowalski, D. Mejia-Rodriguez,
+        N. P. Bauman, A. Panyala, R. J. Harrison, M. Valiev, W. A. de Jong,
+       T. P. Straatsma, H. J. J. van Dam, D. Wang, T. L. Windus, J. Hammond,
+     J. Autschbach, R. de P. Soares, A. Kunitsa, K. Bhaskaran-Nair, J. Brabec,
+      K. Lopata, S. A. Fischer, S. Krishnamoorthy, M. Jacquelin, R. Goswami,
+       A. Woods, W. Ma, M. Klemm, O. Villa, Y. Chen, V. Anisimov, F. Aquino,
+     S. Hirata, M. T. Hackler, E. Hermes, L. Jensen, J. E. Moore, J. C. Becca,
+      V. Konjkov, T. Risthaus, M. Malagoli, A. Marenich, A. Otero-de-la-Roza,
+        J. Mullin, P. Nichols, R. Peverati, J. Pittner, Y. Zhao, P.-D. Fan,
+        A. Fonari, M. J. Williamson, J. R. Rehr, M. Dupuis, D. Silverstein,
+    D. M. A. Smith, J. Nieplocha, V. Tipparaju, M. Krishnan, B. E. Van Kuiken,
+        A. Vazquez-Mayagoitia, M. Swart, Q. Wu, T. Van Voorhis, A. A. Auer,
+     M. Nooijen, L. D. Crosby, E. Brown, G. Cisneros, G. I. Fann, H. Fruchtl,
+   J. Garza, K. Hirao, R. A. Kendall, J. A. Nichols, K. Tsemekhman, K. Wolinski,
+     J. Anchell, D. E. Bernholdt, P. Borowski, T. Clark, D. Clerc, H. Dachsel,
+   M. J. O. Deegan, K. Dyall, D. Elwood, E. Glendening, M. Gutowski, A. C. Hess,
+         J. Jaffe, B. G. Johnson, J. Ju, R. Kobayashi, R. Kutteh, Z. Lin,
+   R. Littlefield, X. Long, B. Meng, T. Nakajima, S. Niu, L. Pollack, M. Rosing,
+   K. Glaesemann, G. Sandrone, M. Stave, H. Taylor, G. Thomas, J. H. van Lenthe,
+                               A. T. Wong, Z. Zhang.
+
+ Total times  cpu:        1.1s     wall:        1.1s
+[0] ARMCI Warning: Freed 1 leaked allocations
