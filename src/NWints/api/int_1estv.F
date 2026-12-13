@@ -86,6 +86,7 @@ c:tex-\end{verbatim}
 #include "int_nbf.fh"
 #include "stdio.fh"
 #include "apiP.fh"
+#include "candoP.fh"
 #include "rel_nwc.fh"
 #include "util.fh"
 c::external subroutines used
@@ -121,6 +122,10 @@ c:tex-\begin{verbatim}
 c:tex-\end{verbatim}
 c::local
       logical ohnd_ok, onw_ok, onw1e_ok, osim_ok
+      logical osim_pref
+      integer isim, nsim
+      double precision xsim(nw_max_atom), ysim(nw_max_atom),
+     &    zsim(nw_max_atom)
       logical shells_ok, orel, oirel, ojrel, oNR, canAB
       integer i_geom, j_geom, ibas, jbas, ucont, uconts
       integer lbas, sbas, abas, isbas, jsbas
@@ -250,6 +255,9 @@ c
      &    .and. (.not.geom_any_finuc (j_geom))
       onw_ok = cando_nw(i_basis,ish,0) .and. cando_nw(j_basis,jsh,0)
       osim_ok = cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
+      osim_pref = prefer_sim .and. osim_ok
+     &    .and. (.not.geom_any_finuc(i_geom))
+     &    .and. (.not.geom_any_finuc(j_geom))
       onw1e_ok = cando_nw_1e(i_basis,ish,0)
      &    .and. cando_nw_1e(j_basis,jsh,0)
       if (orel) then
@@ -266,6 +274,20 @@ c
      &      geom_invnucexp(1,i_geom),ncenter(i_geom),
      &      S,T,V,lstv,doS,doT,doV,canAB,onw_ok,ohnd_ok,oNR,.false.,
      &      scr,lscr,rel_dbg,rel_typ)
+      elseif (osim_pref) then
+c
+c     int:prefer_simint: Simint returns the cartesian blocks in the
+c     same (j,i) layout as the other codes; the transform to
+c     spherical functions is done below as usual.
+c
+        nsim = ncenter(i_geom)
+        do isim = 1,nsim
+          xsim(isim) = coords(1,isim,i_geom)
+          ysim(isim) = coords(2,isim,i_geom)
+          zsim(isim) = coords(3,isim,i_geom)
+        enddo
+        call nwcsim_hf1(nsim,charge(1,i_geom),xsim,ysim,zsim,
+     &      ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
       elseif (onw1e_ok.or.osim_ok) then
         call int_hf1sp(
      &        coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),

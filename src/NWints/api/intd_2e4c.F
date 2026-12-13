@@ -23,6 +23,7 @@ c basic api routine to generate 4 center two electron integral derivatives
 c 
 #include "stdio.fh"
 #include "errquit.fh"
+#include "candoP.fh"
 #include "bas.fh"
 #include "nwc_const.fh"
 #include "basP.fh"
@@ -276,6 +277,10 @@ ckw
         status_nw = .false.
       endif
       status_sim = cando_sim(brain,ish,jsh).and.cando_sim(ketin,ksh,lsh)
+c     int:prefer_simint: use Simint ahead of NWChem's own code
+      if (prefer_sim .and. status_sim .and. .not.status_rel) then
+        status_nw = .false.
+      endif
 *************************************************************************
 * texas one at a time is broke for now:  temporary fix
 *************************************************************************

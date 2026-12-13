@@ -27,28 +27,37 @@ Alternative: prefer Simint without turning the other codes off
 set int:prefer_simint t
 
 With this directive Simint is initialized next to Texas/NW and is tried
-first for every shell pair/triplet/quartet it can handle, in all the
-non-derivative entry points: int_2e4c, int_2e3c, int_2e2c, int_l2e4c and
-the blocked interface (intb_init4c/intb_2e4c, used for instance by the
-CCSD(T) integral transformation).  Shells Simint cannot do (SP shells,
-relativistic) still fall back to the usual SP/Texas/NW order.  The
-default is off, so existing inputs are not affected.  It needs a build
-with USE_SIMINT=y and cannot be combined with int:cando_sim f.
+first for every shell pair/triplet/quartet it can handle:
+- 2e integrals: int_2e4c, int_2e3c, int_2e2c, int_l2e4c and the blocked
+  interface (intb_init4c/intb_2e4c, used for instance by the CCSD(T)
+  integral transformation);
+- first derivatives of the 2e integrals: intd_2e4c, intd_2e3c, intd_2e2c
+  and the blocked intbd_init4c/intbd_2e4c.  These need a libsimint built
+  with derivatives (SIMINT_MAXDER=1, the default of build_simint.sh; the
+  makefiles define SIMINT_GRADIENT from ostei_config.h);
+- 1e overlap, kinetic and nuclear attraction integrals in int_1estv
+  (nwcsim_hf1), unless a nucleus has a finite size.
+Shells Simint cannot do (SP shells, relativistic) still fall back to the
+usual SP/Texas/NW order.  The default is off, so existing inputs are not
+affected.  It needs a build with USE_SIMINT=y and cannot be combined
+with int:cando_sim f.
+
+Accuracy: for two H atoms with one s primitive each, the SCF energy with
+int:prefer_simint t agrees with the analytic result to 1e-12 Eh.  The
+default Texas/NW path is about 1e-10 Eh off, because the 1e nuclear
+attraction integrals of int_hf1sp are only accurate to ~3e-11 per
+element; Simint's are accurate to ~3e-13.  The difference does not depend
+on int:smnt_screen_method or tol2e.
 
 Limitations
-- Derivative integrals (intd_*, intbd_*) do not use Simint in this
-  setup: the wrapper's gradient path (SIMINT_GRADIENT) is not compiled in,
-  so gradient tasks fail with "simint 2e4c derivatives not ready yet"
-  when Texas and NW are switched off.
-- One-electron integrals do not use Simint; nwcsim_hf1 is not called
-  anywhere and the "sim" 1e branch uses NWChem's own int_hf1sp.
-- Second derivatives and the GIAO, multipole, dipole and spin-orbit
-  integrals are not available from Simint.
+- Second derivatives and the GIAO, multipole, dipole, spin-orbit and
+  ECP integrals are not available from Simint.  The other 1e routines
+  (int_1efde, int_1eefc, int_1epot, intd_1e*) still use NWChem's own code.
 - The wrapper keeps shell-pair caches in module/common state, so the
   Simint interface is not thread safe as it stands.
 
-Test: QA/tests/simint_prefer_ccsdt (needs a USE_SIMINT=y build, not part
-of doqmtests).
+Tests: QA/tests/simint_prefer_ccsdt and QA/tests/simint_prefer_grad (need
+a USE_SIMINT=y build, not part of doqmtests).
 
 
 ==========OLD CONTENT (TO BE REMOVED) ====
