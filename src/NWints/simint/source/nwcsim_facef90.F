@@ -35,6 +35,8 @@ c      type(c_simint_multi_shellpair), target :: msh
       integer nwcsim_maxam
       external nwcsim_maxam
       logical nwcsim_firstcall
+      logical nwcsim_basis_registered
+      external nwcsim_basis_registered
       character*14 pname
       pname="nwcsim_f90init"
 c     fetch stuff from rtdb
@@ -73,12 +75,20 @@ c     create shells simint structure
 c
       call simint_initialize_multi_shellpair(bra_msh)
       call simint_initialize_multi_shellpair(ket_msh)
- 
-      nwcsim_nbas=nbas
+      nwcsim_nbas=0
+      endif
+c
+c     Register the shells of every basis not seen yet.  A later int_init
+c     (e.g. IAO/projection bases created after the first init) can bring
+c     new bases; those used to stay unregistered while cando_sim() said
+c     "yes" for them.
+c
       do ibasis=1,nbas
          basis = bases(ibasis) 
          bas = basis + BASIS_HANDLE_OFFSET
-         nwcsim_bas(ibasis)=bas
+         if (nwcsim_basis_registered(bas)) cycle
+         nwcsim_nbas=nwcsim_nbas+1
+         nwcsim_bas(nwcsim_nbas)=bas
 c     offset=-565
          cart_2_sphe=bas_spherical(bas)
          if (.not.bas_nprim_cn_max(basis, mxmx))
@@ -138,7 +148,6 @@ c     dummy shell for 3c-
      E        ' pop stack failed ',l_exp,0)
          nwcsim_maxang = max(nwcsim_maxang, max_ang)
       enddo ! basis loop
-      endif
 c
 c     scratch memory.  This must be redone on EVERY call: int_init,
 c     intd_init and intdd_init all start with int_mem_zero()+exact*_mem,
@@ -205,6 +214,20 @@ c
       call simint_finalize()
       nwcsim_initialized=.false.
       nwcsim_maxang = 0
+      return
+      end
+      logical function nwcsim_basis_registered(bas)
+c     true if the shells of basis handle bas (with BASIS_HANDLE_OFFSET)
+c     were registered with Simint by nwcsim_init
+      use nwcsim_shell
+      implicit none
+      integer bas
+      integer k
+      nwcsim_basis_registered = .false.
+      if (.not.nwcsim_initialized) return
+      do k=1,nwcsim_nbas
+         if (nwcsim_bas(k).eq.bas) nwcsim_basis_registered = .true.
+      enddo
       return
       end
       integer function nwcsim_maxam()

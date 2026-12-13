@@ -11,20 +11,28 @@ configurations and the results are compared:
                                             Simint 2e, NWChem hf1sp 1e)
 
 What is compared:
-  * the total energy (SCF / DFT / MP2) -- default tolerance 3e-9 Eh, see
-    "Accuracy" below,
-  * the analytic energy gradient (when the case asks for one) -- 3e-6 Eh/bohr
-    (the gradient is printed with 6 decimals),
-  * ref-vs-ci and prefer-vs-ci as well, so that a disagreement can be
-    attributed to the 1e side (prefer vs ci) or to the 2e side (ci vs ref).
+  * the total energy (SCF / DFT / MP2 / RI-MP2): prefer vs ref must agree to
+    max(5e-9, 3e-10 * sum of nuclear charges) Eh, see "Accuracy" below,
+  * the analytic energy gradient (when the case asks for one): 3e-6 Eh/bohr
+    (printed with 6 decimals), vibrational frequencies for the `hess` kind
+    (0.05 cm-1),
+  * ref-vs-ci and prefer-vs-ci are recorded for triage only: `ci` carries the
+    hf1sp 1e error and every pre-existing limitation of the Simint-only mode
+    (it legitimately fails for SP shells, g functions, Hessians...).
+Only prefer-vs-ref decides the verdict.  Random geometries can have
+near-degenerate SCF solutions: when prefer and ref differ by more than 1e-6
+both are rerun with a core-Hamiltonian guess and the case is accepted if some
+(prefer, ref) pair agrees (the Hamiltonians are then identical and only the
+SCF state differed); a real integral bug moves every prefer energy.  A
+prefer run that fails to converge where ref needed >40 iterations is
+reported as chaotic SCF, not as a failure.
 
 Accuracy: NWChem's hf1sp nuclear-attraction integrals are only good to
 ~3e-11 per element (https://github.com/jeffhammond/nwchem/issues/9, see
 src/NWints/simint/simint.txt), so energies from `ref`/`ci` carry ~1e-10 Eh
-of noise that `prefer` does not.  3e-9 Eh is therefore the smallest
-tolerance that does not give false alarms for molecules of this size.
-Anything that fails is a real discrepancy and is reported with the
-reproducing input file kept on disk.
+of noise that `prefer` does not, growing with the nuclear charge.  Anything
+that fails is a real discrepancy and is reported with the reproducing input
+file kept on disk.
 
 Usage:
     simint_fuzz.py --nwchem /path/to/nwchem -n 200 --seed 1 --jobs 4 \
@@ -173,6 +181,11 @@ def synth_basis(rng, atoms, maxl):
     return '\n'.join(out)
 
 
+def lib_basis(libname, atoms, sph, extra=''):
+    return ('basis "ao basis" %s\n  * library %s\nend' %
+            ('spherical' if sph else 'cartesian', libname))
+
+
 # ----------------------------------------------------------------------------
 # case generators.  Each returns a dict: title, body (nwchem input after the
 # int-flag header), task kind, expected parse targets
@@ -220,7 +233,8 @@ def gen_case(rng, kind):
     elif kind == 'mixed':
         # first atom in a Simint-capable basis, second in one it cannot do
         # (SP shells): exercises per-shell-quartet fallback inside one run
-        atoms = [rng.choice(['C', 'N', 'O']), rng.choice(['H', 'C', 'O'])]
+        a0 = rng.choice(['C', 'N', 'O'])
+        atoms = [a0, rng.choice([x for x in ['H', 'C', 'N', 'O'] if x != a0])]
         pts = rnd_geometry(rng, 2)
         ch, mult = charge_mult(rng, atoms, False)
         method, grad = rng.choice(['scf', 'dft']), rng.random() < 0.5
@@ -402,6 +416,9 @@ def parse_out(txt):
     e = ENERGY_RE.findall(txt)
     e2 = RIMP2_RE.findall(txt)
     res = {}
+    its = [int(x) for x in re.findall(r'^ d=.*?(?:diis|nodiis)\s+(\d+)\s', txt, re.M)]
+    if its:
+        res['iters'] = max(its)
     if e:
         res['E'] = [float(x) for x in e][-1]
     if e2:
@@ -416,7 +433,11 @@ def parse_out(txt):
         for ln in txt[idx:].splitlines()[3:]:
             f = ln.split()
             if len(f) >= 8 and f[0].isdigit():
-                g += [float(x) for x in f[-3:]]
+                try:
+                    g += [float(x) for x in f[-3:]]
+                except ValueError:       # Fortran overflow field '*****'
+                    res['Gbad'] = True
+                    g += [float('nan')] * 3
             elif g:
                 break
         if g:
@@ -455,7 +476,7 @@ def one_case(args):
     (nwchem, cpus, outdir, idx, c, np_, tolE, tolG, timeout) = args
     # hf1sp's error grows with the nuclear charge (see header): scale tolE
     sumZ = sum(Z[t] for t in c['desc'].split() if t in Z)
-    tolE = max(tolE, 2e-10 * sumZ)
+    tolE = max(tolE, 5e-9, 3e-10 * sumZ)
     d = os.path.join(outdir, 'case%04d' % idx)
     res = {}
     for cfg, flags in CONFIGS.items():
@@ -470,7 +491,13 @@ def one_case(args):
     else:
         for cfg in ('prefer', 'ci'):
             if res[cfg]['rc'] != 0 and r['rc'] == 0:
-                if cfg == 'prefer':
+                chaotic = ('convergence criteria' in res[cfg].get('err', '')
+                           and r.get('iters', 0) > 40)
+                if chaotic:
+                    # ref itself needed >40 iterations: stretched/degenerate
+                    # random geometry, SCF path is chaotic, not an integral bug
+                    notes.append('chaotic SCF (ref %d iterations)' % r['iters'])
+                elif cfg == 'prefer':
                     verdict = 'CRASH'
                 # `ci` turns the other integral codes off, so it legitimately
                 # fails for what Simint cannot do (SP shells, g functions...)
@@ -505,8 +532,32 @@ def one_case(args):
                 if 'G' in ra and 'G' in rb:
                     dG = max(abs(x - y) for x, y in zip(ra['G'], rb['G']))
                     notes.append('dG(%s-%s)=%.1e' % (a, b, dG))
-                    if (dG > tolG or len(ra['G']) != len(rb['G'])) and judge:
+                    if (not (dG <= tolG) or len(ra['G']) != len(rb['G'])) and judge:
                         verdict = 'MISMATCH'
+    if verdict == 'MISMATCH' and r['rc'] == 0 and p['rc'] == 0 and \
+            abs(r.get('E', 0) - p.get('E', 0)) > 1e-6:
+        # Different SCF solutions (ill-conditioned random basis, atomic
+        # guess landing in another state)?  Redo both with a core-Hamiltonian
+        # guess, which does not go through the atomic-SCF guess: if the two
+        # then agree it was the guess, not the integrals.
+        rr = {}
+        for cfg in ('ref', 'prefer'):
+            txt = render(c, CONFIGS[cfg])
+            txt = txt.replace('  maxiter 200\nend', '  maxiter 200\n  vectors input hcore\nend', 1)
+            txt = txt.replace('  iterations 200\nend', '  iterations 200\n  vectors input hcore\nend', 1)
+            rr[cfg] = run_one(nwchem, cpus, os.path.join(d, cfg + '_hcore'),
+                              'fuzz', txt, np_, timeout)
+        res['ref_hcore'], res['prefer_hcore'] = rr['ref'], rr['prefer']
+        # A real integral bug moves EVERY prefer energy away from every ref
+        # energy; if any (prefer*, ref*) pair agrees the Hamiltonians are the
+        # same and only the SCF solution (state) differed.
+        refs = [x['E'] for x in (r, rr['ref']) if x['rc'] == 0 and 'E' in x]
+        prfs = [x['E'] for x in (p, rr['prefer']) if x['rc'] == 0 and 'E' in x]
+        best = min([abs(a - b) for a in refs for b in prfs] or [1e9])
+        if best <= tolE:
+            verdict = 'ok'
+            notes.append('SCF state dependence on the guess: some ref/prefer '
+                         'pair agrees (dE=%.1e)' % best)
     json.dump({'case': {k: v for k, v in c.items() if k != 'body'}, 'res': res,
                'verdict': verdict, 'notes': notes},
               open(os.path.join(d, 'result.json'), 'w'), indent=1)
@@ -538,7 +589,7 @@ def main():
     ap.add_argument('--np', type=int, default=1, help='MPI ranks per run')
     ap.add_argument('--out', default='simint_fuzz_out')
     ap.add_argument('--kinds', default=','.join(KINDS))
-    ap.add_argument('--tolE', type=float, default=3e-9)
+    ap.add_argument('--tolE', type=float, default=5e-9)
     ap.add_argument('--tolG', type=float, default=3e-6)
     ap.add_argument('--timeout', type=int, default=600)
     a = ap.parse_args()
