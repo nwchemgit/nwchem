@@ -1,0 +1,845 @@
+ARMCI-MPI initialized with 1 process, MPI v3.1
+  Open MPI version       = 4.1.6
+  PROGRESS_THREAD        = DISABLED
+  EXPLICIT_NB_PROGRESS   = ENABLED
+  SHM_LIMIT              = UNLIMITED
+  WINDOW type used       = ALLOCATE
+  STRIDED_METHOD         = IOV
+  IOV_METHOD             = BATCHED
+  IOV_BATCHED_LIMIT      = UNLIMITED
+  RMA_ATOMICITY          = FALSE
+  NO_FLUSH_LOCAL         = FALSE
+  RMA_NOCHECK            = TRUE
+  MSG_BARRIER_SYNCS      = FALSE
+  USE_REQUEST_ATOMICS    = FALSE
+  FLUSH_REQUEST_ATOMICS  = FALSE
+  USE_RMA_REQUESTS       = TRUE
+  USE_ALLOC_SHM          = TRUE
+  DISABLE_SHM_ACC        = FALSE
+  USE_SAME_OP            = FALSE
+  ACCUMULATE_GRANULARITY = 1048576
+  RMA_ORDERING           = rar,raw,war,waw
+  IOV_CHECKS             = FALSE
+  SHR_BUF_METHOD         = NOGUARD
+  NONCOLLECTIVE_GROUPS   = FALSE
+  CACHE_RANK_TRANSLATION = TRUE
+  DEBUG_ALLOC            = FALSE
+
+  Warning: MPI_Win_allocate can lead to correctness issues.
+
+ argument  1 = simint_prefer_charges.nw
+  NWChem w/ OpenMP: maximum threads =    1
+
+
+
+============================== echo of input deck ==============================
+echo
+title "Simint 1e integrals with COSMO and external point charges"
+# Needs a build with USE_SIMINT=y.  Not part of doqmtests.
+# int:prefer_simint t sends the overlap/kinetic/nuclear attraction
+# integrals and the integrals with COSMO surface charges and with
+# external point charges (Bq) to Simint.  cc-pVDZ has no SP shells.
+start simint_prefer_charges
+
+set int:prefer_simint t
+
+geometry nocenter noautosym noautoz
+  H    0.290  -1.478   2.133
+  O   -0.526  -1.642   2.602
+  H   -0.729  -0.989   3.278
+end
+
+basis noprint
+  * library cc-pvdz
+end
+
+scf
+  thresh 1d-9
+  noprint "final vectors analysis"
+end
+
+cosmo
+  minbem 2
+  maxbem 3
+end
+task scf energy
+
+cosmo
+  off
+end
+
+geometry nocenter noautosym noautoz
+  H    0.290  -1.478   2.133
+  O   -0.526  -1.642   2.602
+  H   -0.729  -0.989   3.278
+  Bq   1.491  -1.126   2.485  charge -0.5
+  Bq   0.642  -0.277   2.485  charge  0.5
+end
+basis noprint
+  * library cc-pvdz
+  Bq library h cc-pvdz
+end
+task scf energy
+================================================================================
+
+
+                                         
+                                         
+
+
+             Northwest Computational Chemistry Package (NWChem) 7.3.1
+             --------------------------------------------------------
+
+
+                    Environmental Molecular Sciences Laboratory
+                       Pacific Northwest National Laboratory
+                                Richland, WA 99352
+
+                              Copyright (c) 1994-2025
+                       Pacific Northwest National Laboratory
+                            Battelle Memorial Institute
+
+             NWChem is an open-source computational chemistry package
+                        distributed under the terms of the
+                      Educational Community License (ECL) 2.0
+             A copy of the license is included with this distribution
+                              in the LICENSE.TXT file
+
+                                  ACKNOWLEDGMENT
+                                  --------------
+
+            This software and its documentation were developed at the
+            EMSL at Pacific Northwest National Laboratory, a multiprogram
+            national laboratory, operated for the U.S. Department of Energy
+            by Battelle under Contract Number DE-AC05-76RL01830. Support
+            for this work was provided by the Department of Energy Office
+            of Biological and Environmental Research, Office of Basic
+            Energy Sciences, and the Office of Advanced Scientific Computing.
+
+
+           Job information
+           ---------------
+
+    hostname        = oppenheimer
+    program         = /home/jehammond/NWChem/github/bin/LINUX64/nwchem
+    date            = Sun Dec 13 11:19:56 2026
+
+    compiled        = Sun_Dec_13_11:11:25_2026
+    source          = /home/jehammond/NWChem/github
+    nwchem branch   = 7.3.1
+    nwchem revision = v7.2.0-beta1-1988-g72cbab4bf8
+    ga revision     = 5.9.2
+    use scalapack   = F
+    input           = simint_prefer_charges.nw
+    prefix          = simint_prefer_charges.
+    data base       = ./simint_prefer_charges.db
+    status          = startup
+    nproc           =        1
+    time left       =     -1s
+
+
+
+           Memory information
+           ------------------
+
+    heap     =     26214396 doubles =      200.0 Mbytes
+    stack    =     26214401 doubles =      200.0 Mbytes
+    global   =     52428800 doubles =      400.0 Mbytes (distinct from heap & stack)
+    total    =    104857597 doubles =      800.0 Mbytes
+    verify   = yes
+    hardfail = no 
+
+
+           Directory information
+           ---------------------
+
+  0 permanent = .
+  0 scratch   = .
+
+
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+             Simint 1e integrals with COSMO and external point charges
+             ---------------------------------------------------------
+
+ Scaling coordinates for geometry "geometry" by  1.889725989
+ (inverse scale =  0.529177249)
+
+
+
+                             Geometry "geometry" -> ""
+                             -------------------------
+
+ Output coordinates in angstroms (scale by  1.889725989 to convert to a.u.)
+
+  No.       Tag          Charge          X              Y              Z
+ ---- ---------------- ---------- -------------- -------------- --------------
+    1 H                    1.0000     0.29000000    -1.47800000     2.13300000
+    2 O                    8.0000    -0.52600000    -1.64200000     2.60200000
+    3 H                    1.0000    -0.72900000    -0.98900000     3.27800000
+
+      Atomic Mass 
+      ----------- 
+
+      H                  1.007825
+      O                 15.994910
+
+
+ Effective nuclear repulsion energy (a.u.)       9.1628016539
+
+            Nuclear Dipole moment (a.u.) 
+            ----------------------------
+        X                 Y               Z
+ ---------------- ---------------- ----------------
+    -8.7815566689   -29.4853945998    49.5618435025
+
+
+            XYZ format geometry
+            -------------------
+     3
+ geometry
+ H                     0.29000000    -1.47800000     2.13300000
+ O                    -0.52600000    -1.64200000     2.60200000
+ H                    -0.72900000    -0.98900000     3.27800000
+
+ ==============================================================================
+                                internuclear distances
+ ------------------------------------------------------------------------------
+       center one      |      center two      | atomic units |  angstroms
+ ------------------------------------------------------------------------------
+    2 O                |   1 H                |     1.80537  |     0.95536
+    3 H                |   2 O                |     1.81708  |     0.96156
+ ------------------------------------------------------------------------------
+                         number of included internuclear distances:          2
+ ==============================================================================
+
+
+
+ ==============================================================================
+                                 internuclear angles
+ ------------------------------------------------------------------------------
+        center 1       |       center 2       |       center 3       |  degrees
+ ------------------------------------------------------------------------------
+    1 H                |   2 O                |   3 H                |   114.13
+ ------------------------------------------------------------------------------
+                            number of included internuclear angles:          1
+ ==============================================================================
+
+
+
+  library name resolved from: environment
+  library file name is: </home/jehammond/NWChem/github/src/basis/libraries/>
+  
+ in cosmo_initialize ...
+
+ solvent parameters
+ solvname_short: unkn    
+ solvname_long:  unknown                            
+ dielec:       78.4000
+
+          ---------------
+          -cosmo- solvent
+          ---------------
+ Cosmo: York-Karplus, doi: 10.1021/jp992097l
+ dielectric constant -eps-     =  78.40
+ screen = (eps-1)/(eps    )    =   0.98724
+ surface charge correction     = lagrangian
+
+   van der Waals surface   
+ --------------------------
+
+ ---------- ATOMIC COORDINATES (A.U.) ------------ VDWR(ANG.) --
+     1    0.54802054   -2.79301501    4.03078553     1.300
+     2   -0.99399587   -3.10293007    4.91706702     1.720
+     3   -1.37761025   -1.86893900    6.19452179     1.300
+ number of segments per atom =         32
+ number of   points per atom =         32
+ atom (   nspa,  nppa )
+ ----------------------
+    1 (     18,     0 )       0
+    2 (     26,     0 )       0
+    3 (     17,     0 )       0
+ number of -cosmo- surface points =       61
+ molecular surface =     42.141 angstrom**2
+ molecular volume  =     25.130 angstrom**3
+ G(cav/disp)       =      1.071 kcal/mol
+ -lineq- algorithm             =   0
+ -bem- low  level              =   2
+ -bem- from -octahedral-
+ gaussian surface charge width =   4.50000
+ degree of switching           =   1.00000
+ switching function tolerance  =   0.00010
+ atomic radii = 
+ --------------
+    1  1.000  1.300
+    2  8.000  1.720
+    3  1.000  1.300
+ ...... end of -cosmo- initialization ......
+
+
+                                 NWChem SCF Module
+                                 -----------------
+
+
+             Simint 1e integrals with COSMO and external point charges
+
+
+
+  ao basis        = "ao basis"
+  functions       =    25
+  atoms           =     3
+  closed shells   =     5
+  open shells     =     0
+  charge          =   0.00
+  wavefunction    = RHF 
+  input vectors   = atomic
+  output vectors  = ./simint_prefer_charges.movecs
+  use symmetry    = F
+  symmetry adapt  = F
+
+
+ Summary of "ao basis" -> "ao basis" (cartesian)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ H                          cc-pvdz                  3        5   2s1p
+ O                          cc-pvdz                  6       15   3s2p1d
+
+
+  int_init: Simint preferred where possible
+
+  Using Simint Integral package
+  num_der                    1
+  simint: mem_2e4c                   169712
+  simint: memb_2e4c                  203656
+  simint: isz_2e4c                    1304
+  simint: iszb_2e4c                   1296
+  screen_method                     2
+  screen_tol    1.0000000000000000E-022
+
+
+ Forming initial guess at       0.0s
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:         -75.76222910
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =     -75.915288
+ 1-e energy   =    -121.717381
+ 2-e energy   =      36.639291
+ HOMO         =      -0.468795
+ LUMO         =       0.088474
+
+
+ Starting SCF solution at       0.1s
+
+
+
+ ----------------------------------------------
+         Quadratically convergent ROHF
+
+ Convergence threshold     :          1.000E-09
+ Maximum no. of iterations :           30
+ Final Fock-matrix accuracy:          1.000E-11
+ ----------------------------------------------
+
+     COSMO gas phase
+ Local filesystem for scratch_dir
+
+ Integral file          = ./simint_prefer_charges.aoints.0
+ Record size in doubles =    65536    No. of integs per rec  =    43688
+ Max. records in memory =        4    Max. records in file   =  1824620
+ No. of bits per label  =        8    No. of bits per value  =       64
+
+
+ #quartets = 3.081D+03 #integrals = 5.426D+04 #direct =  0.0% #cached =100.0%
+
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1      -75.9906338608  8.33D-01  3.48D-01      0.1
+                 2      -76.0222075358  1.78D-01  7.63D-02      0.1
+                 3      -76.0244328641  1.42D-02  6.06D-03      0.1
+                 4      -76.0244480803  3.48D-05  1.64D-05      0.1
+                 5      -76.0244480805  3.09D-10  1.57D-10      0.1
+     COSMO solvation phase
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1      -76.0345581652  9.54D-02  4.43D-02      0.1
+                 2      -76.0355762619  1.09D-02  4.83D-03      0.1
+                 3      -76.0355897272  1.19D-03  5.99D-04      0.2
+                 4      -76.0355898721  1.25D-04  6.33D-05      0.2
+                 5      -76.0355898737  1.32D-05  6.66D-06      0.2
+                 6      -76.0355898737  1.39D-06  7.01D-07      0.2
+                 7      -76.0355898737  1.47D-07  7.38D-08      0.2
+                 8      -76.0355898737  1.56D-08  7.76D-09      0.2
+                 9      -76.0355898737  1.66D-09  8.21D-10      0.2
+                10      -76.0355898737  1.84D-10  8.00D-11      0.3
+ 
+                  COSMO solvation results
+                  -----------------------
+ 
+                 gas phase energy =       -76.0244480805
+                 sol phase energy =       -76.0355898737
+ (electrostatic) solvation energy =         0.0111417933 (    6.99 kcal/mol)
+
+
+       Final RHF  results 
+       ------------------ 
+
+         Total SCF energy =    -76.035589873739
+      One-electron energy =   -123.265898224763
+      Two-electron energy =     37.993520328186
+ Nuclear repulsion energy =      9.162801653904
+             COSMO energy =      0.073986368934
+
+        Time for solution =      0.2s
+
+
+             Final eigenvalues
+             -----------------
+
+              1      
+    1  -20.5467
+    2   -1.3295
+    3   -0.7143
+    4   -0.5544
+    5   -0.4945
+    6    0.1986
+    7    0.2750
+    8    0.8179
+    9    0.8317
+   10    1.1503
+   11    1.1943
+   12    1.2396
+   13    1.4575
+   14    1.4798
+   15    1.7278
+
+ center of mass
+ --------------
+ x =  -0.92917465 y =  -3.01653702 z =   4.93895608
+
+ moments of inertia (a.u.)
+ ------------------
+           3.924693981154           0.096308248243           1.896794114038
+           0.096308248243           4.896728093959          -1.277822468465
+           1.896794114038          -1.277822468465           3.966077698630
+
+  Mulliken analysis of the total density
+  --------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 H    1     0.80   0.66  0.06  0.08
+    2 O    8     8.39   2.00  0.81  0.82  2.85  1.90  0.01
+    3 H    1     0.80   0.66  0.06  0.08
+
+       Multipole analysis of the density wrt the origin
+       ------------------------------------------------
+
+     L   x y z        total         open         nuclear
+     -   - - -        -----         ----         -------
+     0   0 0 0     -0.000000      0.000000     10.000000
+
+     1   1 0 0      0.499298      0.000000     -8.781557
+     1   0 1 0      0.663269      0.000000    -29.485395
+     1   0 0 1      0.166987      0.000000     49.561844
+
+     2   2 0 0     -4.833581      0.000000     10.102359
+     2   1 1 0     -2.229608      0.000000     25.718437
+     2   1 0 1      1.227214      0.000000    -45.425038
+     2   0 2 0     -8.490200      0.000000     88.319266
+     2   0 1 1      3.472593      0.000000   -144.893749
+     2   0 0 2     -2.246049      0.000000    248.039717
+
+
+ Parallel integral file used       2 records with       0 large values
+
+
+ Task  times  cpu:        0.2s     wall:        0.2s
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+
+ Scaling coordinates for geometry "geometry" by  1.889725989
+ (inverse scale =  0.529177249)
+
+
+
+                         Geometry "geometry" -> "        "
+                         ---------------------------------
+
+ Output coordinates in angstroms (scale by  1.889725989 to convert to a.u.)
+
+  No.       Tag          Charge          X              Y              Z
+ ---- ---------------- ---------- -------------- -------------- --------------
+    1 H                    1.0000     0.29000000    -1.47800000     2.13300000
+    2 O                    8.0000    -0.52600000    -1.64200000     2.60200000
+    3 H                    1.0000    -0.72900000    -0.98900000     3.27800000
+    4 Bq                  -0.5000     1.49100000    -1.12600000     2.48500000
+    5 Bq                   0.5000     0.64200000    -0.27700000     2.48500000
+
+      Atomic Mass 
+      ----------- 
+
+      H                  1.007825
+      O                 15.994910
+
+
+ Effective nuclear repulsion energy (a.u.)       9.3637738664
+
+            Nuclear Dipole moment (a.u.) 
+            ----------------------------
+        X                 Y               Z
+ ---------------- ---------------- ----------------
+    -8.7815566689   -29.4853945998    49.5618435025
+
+
+            XYZ format geometry
+            -------------------
+     5
+ geometry
+ H                     0.29000000    -1.47800000     2.13300000
+ O                    -0.52600000    -1.64200000     2.60200000
+ H                    -0.72900000    -0.98900000     3.27800000
+ Bq                    1.49100000    -1.12600000     2.48500000
+ Bq                    0.64200000    -0.27700000     2.48500000
+
+ ==============================================================================
+                                internuclear distances
+ ------------------------------------------------------------------------------
+       center one      |      center two      | atomic units |  angstroms
+ ------------------------------------------------------------------------------
+    2 O                |   1 H                |     1.80537  |     0.95536
+    3 H                |   2 O                |     1.81708  |     0.96156
+    4 Bq               |   1 H                |     2.45680  |     1.30008
+    4 Bq               |   2 O                |     3.94054  |     2.08524
+    4 Bq               |   3 H                |     4.46232  |     2.36136
+    5 Bq               |   1 H                |     2.45680  |     1.30008
+    5 Bq               |   2 O                |     3.40210  |     1.80032
+    5 Bq               |   3 H                |     3.28151  |     1.73650
+    5 Bq               |   4 Bq               |     2.26893  |     1.20067
+ ------------------------------------------------------------------------------
+                         number of included internuclear distances:          9
+ ==============================================================================
+
+
+
+ ==============================================================================
+                                 internuclear angles
+ ------------------------------------------------------------------------------
+        center 1       |       center 2       |       center 3       |  degrees
+ ------------------------------------------------------------------------------
+    2 O                |   1 H                |   4 Bq               |   134.64
+    2 O                |   1 H                |   5 Bq               |   104.89
+    1 H                |   4 Bq               |   5 Bq               |    62.50
+    1 H                |   2 O                |   3 H                |   114.13
+    2 O                |   1 H                |   4 Bq               |   134.64
+    2 O                |   1 H                |   5 Bq               |   104.89
+    3 H                |   2 O                |   4 Bq               |    94.34
+    2 O                |   3 H                |   5 Bq               |    77.92
+    2 O                |   5 Bq               |   4 Bq               |    85.56
+    3 H                |   2 O                |   4 Bq               |    94.34
+    2 O                |   3 H                |   5 Bq               |    77.92
+    3 H                |   5 Bq               |   4 Bq               |   105.57
+    4 Bq               |   1 H                |   2 O                |   134.64
+    1 H                |   4 Bq               |   3 H                |    40.37
+    1 H                |   4 Bq               |   5 Bq               |    62.50
+    4 Bq               |   2 O                |   3 H                |    94.34
+    4 Bq               |   5 Bq               |   2 O                |    85.56
+    4 Bq               |   5 Bq               |   3 H                |   105.57
+    5 Bq               |   1 H                |   2 O                |   104.89
+    1 H                |   5 Bq               |   3 H                |    62.04
+    5 Bq               |   4 Bq               |   1 H                |    62.50
+    5 Bq               |   3 H                |   2 O                |    77.92
+    2 O                |   5 Bq               |   4 Bq               |    85.56
+    3 H                |   5 Bq               |   4 Bq               |   105.57
+ ------------------------------------------------------------------------------
+                            number of included internuclear angles:         24
+ ==============================================================================
+
+
+
+  library name resolved from: environment
+  library file name is: </home/jehammond/NWChem/github/src/basis/libraries/>
+  
+                                 NWChem SCF Module
+                                 -----------------
+
+
+             Simint 1e integrals with COSMO and external point charges
+
+
+
+  ao basis        = "ao basis"
+  functions       =    35
+  atoms           =     5
+  closed shells   =     5
+  open shells     =     0
+  charge          =   0.00
+  wavefunction    = RHF 
+  input vectors   = ./simint_prefer_charges.movecs
+  output vectors  = ./simint_prefer_charges.movecs
+  use symmetry    = F
+  symmetry adapt  = F
+
+
+ Summary of "ao basis" -> "ao basis" (cartesian)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ Bq                         cc-pvdz                  3        5   2s1p
+ H                          cc-pvdz                  3        5   2s1p
+ O                          cc-pvdz                  6       15   3s2p1d
+
+
+  int_init: Simint preferred where possible
+
+  Using Simint Integral package
+  num_der                    1
+  simint: mem_2e4c                   169712
+  simint: memb_2e4c                  203656
+  simint: isz_2e4c                    1304
+  simint: iszb_2e4c                   1296
+  screen_method                     2
+  screen_tol    1.0000000000000000E-022
+
+
+ Forming initial guess at       0.3s
+
+
+ !! nbf/nmo/basis-name mismatch 
+           nbf=  35 nbf_file=  25
+           nmo=  35 nmo_file=  25
+           basis="ao basis" basis_file="ao basis"
+
+  Either an incorrect movecs file was specified, or linear dependence has changed,
+  or the basis name was changed. 
+
+ Loading old vectors from job with title :
+
+Simint 1e integrals with COSMO and external point charges
+
+
+  Load of old vectors failed.   Forcing atomic density guess
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:         -75.76222910
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =     -75.914237
+ 1-e energy   =    -121.917302
+ 2-e energy   =      36.639291
+ HOMO         =      -0.486939
+ LUMO         =       0.036780
+
+
+ Starting SCF solution at       0.3s
+
+
+
+ ----------------------------------------------
+         Quadratically convergent ROHF
+
+ Convergence threshold     :          1.000E-09
+ Maximum no. of iterations :           30
+ Final Fock-matrix accuracy:          1.000E-11
+ ----------------------------------------------
+
+ Local filesystem for scratch_dir
+
+ Integral file          = ./simint_prefer_charges.aoints.0
+ Record size in doubles =    65536    No. of integs per rec  =    43688
+ Max. records in memory =        9    Max. records in file   =  1824620
+ No. of bits per label  =        8    No. of bits per value  =       64
+
+
+ #quartets = 1.471D+04 #integrals = 2.121D+05 #direct =  0.0% #cached =100.0%
+
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1      -76.0079680571  8.06D-01  3.13D-01      0.3
+                 2      -76.0385304378  1.75D-01  6.12D-02      0.3
+                 3      -76.0406700600  1.44D-02  4.49D-03      0.4
+                 4      -76.0406887817  9.41D-05  3.40D-05      0.4
+                 5      -76.0406887831  4.90D-09  1.75D-09      0.4
+                 6      -76.0406887831  3.39D-11  1.03D-11      0.4
+
+
+       Final RHF  results 
+       ------------------ 
+
+         Total SCF energy =    -76.040688783144
+      One-electron energy =   -123.239448732069
+      Two-electron energy =     37.834986082522
+ Nuclear repulsion energy =      9.363773866403
+
+        Time for solution =      0.1s
+
+
+             Final eigenvalues
+             -----------------
+
+              1      
+    1  -20.5817
+    2   -1.3618
+    3   -0.7437
+    4   -0.5786
+    5   -0.5189
+    6    0.0937
+    7    0.2189
+    8    0.2780
+    9    0.3423
+   10    0.7442
+   11    0.8082
+   12    0.9186
+   13    1.1736
+   14    1.1979
+   15    1.2773
+
+ center of mass
+ --------------
+ x =  -0.92917465 y =  -3.01653702 z =   4.93895608
+
+ moments of inertia (a.u.)
+ ------------------
+           3.924693981154           0.096308248243           1.896794114038
+           0.096308248243           4.896728093959          -1.277822468465
+           1.896794114038          -1.277822468465           3.966077698630
+
+  Mulliken analysis of the total density
+  --------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 H    1     0.78   0.66  0.04  0.09
+    2 O    8     8.29   2.00  0.83  0.81  2.83  1.80  0.02
+    3 H    1     0.84   0.68  0.06  0.09
+    4 X   -1    -0.01  -0.00  0.00 -0.00
+    5 X    1     0.09   0.02  0.07  0.01
+
+       Multipole analysis of the density wrt the origin
+       ------------------------------------------------
+
+     L   x y z        total         open         nuclear
+     -   - - -        -----         ----         -------
+     0   0 0 0     -0.000000      0.000000     10.000000
+
+     1   1 0 0      0.405630      0.000000     -8.781557
+     1   0 1 0      0.356856      0.000000    -29.485395
+     1   0 0 1      0.139955      0.000000     49.561844
+
+     2   2 0 0     -4.740107      0.000000     10.102359
+     2   1 1 0     -1.917787      0.000000     25.718437
+     2   1 0 1      0.799658      0.000000    -45.425038
+     2   0 2 0     -7.061060      0.000000     88.319266
+     2   0 1 1      2.027839      0.000000   -144.893749
+     2   0 0 2     -2.571365      0.000000    248.039717
+
+
+ Parallel integral file used       5 records with       0 large values
+
+
+ Task  times  cpu:        0.2s     wall:        0.2s
+ Summary of allocated global arrays
+-----------------------------------
+  No active global arrays
+
+
+MA_summarize_allocated_blocks: starting scan ...
+MA_summarize_allocated_blocks: scan completed: 0 heap blocks, 0 stack blocks
+MA usage statistics:
+
+	allocation statistics:
+					      heap	     stack
+					      ----	     -----
+	current number of blocks	         0	         0
+	maximum number of blocks	        21	        27
+	current total bytes		         0	         0
+	maximum total bytes		   4733904	  22509928
+	maximum total K-bytes		      4734	     22510
+	maximum total M-bytes		         5	        23
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+
+
+                                     CITATION
+                                     --------
+                Please cite the following reference when publishing
+                           results obtained with NWChem:
+
+          E. Apra, E. J. Bylaska, W. A. de Jong, N. Govind, K. Kowalski,
+       T. P. Straatsma, M. Valiev, H. J. J. van Dam, Y. Alexeev, J. Anchell,
+       V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman,
+     J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski,
+         J. Boschen, J. Brabec, A. Bruner, E. Cauet, Y. Chen, G. N. Chuev,
+      C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning Jr., M. Dupuis,
+   K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Fruchtl, L. Gagliardi,
+      J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Gotz, J. Hammond,
+       V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen,
+   B. G. Johnson, H. Jonsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov,
+      S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield,
+      A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin del Campo,
+   D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento,
+    J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer,
+    A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack,
+   R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein,
+   D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas,
+            V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis,
+      A. Vazquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis,
+        D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Wolinski,
+        A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao,
+                                and R. J. Harrison
+                        "NWChem: Past, present, and future
+                         J. Chem. Phys. 152, 184102 (2020)
+                               doi:10.1063/5.0004997
+
+                                      AUTHORS
+                                      -------
+        E. Apra, E. J. Bylaska, N. Govind, K. Kowalski, D. Mejia-Rodriguez,
+        N. P. Bauman, A. Panyala, R. J. Harrison, M. Valiev, W. A. de Jong,
+       T. P. Straatsma, H. J. J. van Dam, D. Wang, T. L. Windus, J. Hammond,
+     J. Autschbach, R. de P. Soares, A. Kunitsa, K. Bhaskaran-Nair, J. Brabec,
+      K. Lopata, S. A. Fischer, S. Krishnamoorthy, M. Jacquelin, R. Goswami,
+       A. Woods, W. Ma, M. Klemm, O. Villa, Y. Chen, V. Anisimov, F. Aquino,
+     S. Hirata, M. T. Hackler, E. Hermes, L. Jensen, J. E. Moore, J. C. Becca,
+      V. Konjkov, T. Risthaus, M. Malagoli, A. Marenich, A. Otero-de-la-Roza,
+        J. Mullin, P. Nichols, R. Peverati, J. Pittner, Y. Zhao, P.-D. Fan,
+        A. Fonari, M. J. Williamson, J. R. Rehr, M. Dupuis, D. Silverstein,
+    D. M. A. Smith, J. Nieplocha, V. Tipparaju, M. Krishnan, B. E. Van Kuiken,
+        A. Vazquez-Mayagoitia, M. Swart, Q. Wu, T. Van Voorhis, A. A. Auer,
+     M. Nooijen, L. D. Crosby, E. Brown, G. Cisneros, G. I. Fann, H. Fruchtl,
+   J. Garza, K. Hirao, R. A. Kendall, J. A. Nichols, K. Tsemekhman, K. Wolinski,
+     J. Anchell, D. E. Bernholdt, P. Borowski, T. Clark, D. Clerc, H. Dachsel,
+   M. J. O. Deegan, K. Dyall, D. Elwood, E. Glendening, M. Gutowski, A. C. Hess,
+         J. Jaffe, B. G. Johnson, J. Ju, R. Kobayashi, R. Kutteh, Z. Lin,
+   R. Littlefield, X. Long, B. Meng, T. Nakajima, S. Niu, L. Pollack, M. Rosing,
+   K. Glaesemann, G. Sandrone, M. Stave, H. Taylor, G. Thomas, J. H. van Lenthe,
+                               A. T. Wong, Z. Zhang.
+
+ Total times  cpu:        0.4s     wall:        0.4s
+[0] ARMCI Warning: Freed 1 leaked allocations
