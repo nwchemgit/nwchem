@@ -503,7 +503,13 @@ c     simint as last option (e.g. set int:cando_txs f set int:cando_nw f)
 c     preferred Simint needs its shells set up even though the other
 c     codes stay enabled as fallbacks
       if (prefer_sim) then
+c        size the Simint work space for first derivatives when the
+c        library has them, since intd_init will not resize it
+#ifdef SIMINT_GRADIENT
+         if (.not.nwcsim_initdone()) call nwcsim_init(rtdb,nbas,bases,1)
+#else
          if (.not.nwcsim_initdone()) call nwcsim_init(rtdb,nbas,bases,0)
+#endif
       endif
 c
 c See if any basis has an attached ECP
