@@ -255,7 +255,10 @@ c
      &    .and. (.not.geom_any_finuc (j_geom))
       onw_ok = cando_nw(i_basis,ish,0) .and. cando_nw(j_basis,jsh,0)
       osim_ok = cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
+c     int_hf1sp adds the ECP (and spin-orbit) matrix elements to V, which
+c     Simint cannot do: keep the NWChem code whenever any basis has an ECP
       osim_pref = prefer_sim .and. osim_ok
+     &    .and. (.not.any_ecp) .and. (.not.any_so)
      &    .and. (.not.geom_any_finuc(i_geom))
      &    .and. (.not.geom_any_finuc(j_geom))
       onw1e_ok = cando_nw_1e(i_basis,ish,0)
@@ -1382,8 +1385,10 @@ c
      &    .and. (.not.geom_any_finuc (i_geom))
      &    .and. (.not.geom_any_finuc (j_geom))
       onw_ok = cando_nw(i_basis,ish,0) .and. cando_nw(j_basis,jsh,0)
+c     hf1sp also adds ECP terms to V here (only int_1eefc is exempt)
       osim_pref = prefer_sim .and.
      &    cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
+     &    .and. (.not.any_ecp) .and. (.not.any_so)
       onw1e_ok = cando_nw_1e(i_basis,ish,0)
      &    .and. cando_nw_1e(j_basis,jsh,0)
 
@@ -1809,6 +1814,7 @@ c
       osim_pref = prefer_sim .and.
      &    cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
      &    .and. (.not.geom_any_finuc(fde_geom))
+     &    .and. (.not.any_ecp) .and. (.not.any_so)
 
 c      write(*,*) 'FDE_GEOM ', fde_geom
 c      write(*,*) 'COORDS ', coords(1,1,fde_geom)
@@ -1977,7 +1983,23 @@ c
       logical doS, doT, doV       ! [input] what to compute
 c
       integer h_x, i_x, iq
+      double precision qzero(1)
 c
+c     no charges: pass one zero charge so that S and T are still
+c     computed and V comes out zero (and MA never sees a 0-size request)
+      if (nq.lt.1) then
+        if (.not.ma_push_get(mt_dbl,3,'simpot xyz',h_x,i_x))
+     &    call errquit('int_1e_simpot: ma_push_get failed',3,MA_ERR)
+        dbl_mb(i_x)   = 0.0d0
+        dbl_mb(i_x+1) = 0.0d0
+        dbl_mb(i_x+2) = 0.0d0
+        qzero(1) = 0.0d0
+        call nwcsim_hf1(1,qzero,dbl_mb(i_x),dbl_mb(i_x+1),
+     &    dbl_mb(i_x+2),ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
+        if (.not.ma_pop_stack(h_x))
+     &    call errquit('int_1e_simpot: ma_pop_stack failed',0,MA_ERR)
+        return
+      endif
       if (.not.ma_push_get(mt_dbl,3*nq,'simpot xyz',h_x,i_x))
      &    call errquit('int_1e_simpot: ma_push_get failed',3*nq,MA_ERR)
       do iq = 1,nq

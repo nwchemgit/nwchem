@@ -18,6 +18,11 @@ C>
      &       lscr, scr, leri, eri, idatom)
 c $Id$
       implicit none
+c     lastsim: set by every call, true when this quartet was computed by
+c     Simint (whose output layout differs from NWChem's); read by
+c     intbd_nw_2e4c to decide how to unpack the result.
+      logical intd_2e4c_lastsim, intd_2e4c_blocked
+      common /cintd_2e4c_lastsim/ intd_2e4c_lastsim, intd_2e4c_blocked
 c
 c basic api routine to generate 4 center two electron integral derivatives 
 c 
@@ -254,6 +259,7 @@ c
       if (l_rel) ucont = ao_to_ls(ucont)
       lcfs = infbs_cont(CONT_ICFP,ucont,kets)
 c
+      intd_2e4c_lastsim = .false.
 c... new logic
       if (iatom.eq.jatom.and.jatom.eq.katom.and.katom.eq.latom) then
         call dcopy((nint_ck*3*4),0.0d00,0,eri,1)
@@ -277,10 +283,18 @@ ckw
         status_nw = .false.
       endif
       status_sim = cando_sim(brain,ish,jsh).and.cando_sim(ketin,ksh,lsh)
-c     int:prefer_simint: use Simint ahead of NWChem's own code
+c     int:prefer_simint: use Simint ahead of NWChem's own code, but only
+c     (a) when the library has first derivatives and (b) when called
+c     through the blocked interface (intbd_nw_2e4c), which knows how to
+c     unpack Simint's output layout.  Other callers of intd_2e4c (e.g.
+c     dftg_grad2) expect NWChem's layout and idatom summation and keep
+c     using the NWChem code.
+#ifdef SIMINT_GRADIENT
+      if (prefer_sim .and. .not.intd_2e4c_blocked) status_sim = .false.
       if (prefer_sim .and. status_sim .and. .not.status_rel) then
         status_nw = .false.
       endif
+#endif
 *************************************************************************
 * texas one at a time is broke for now:  temporary fix
 *************************************************************************
@@ -366,6 +380,7 @@ c
      T       .false.)
 c
       else if (status_sim) then
+      intd_2e4c_lastsim = .true.
 #ifdef SIMINT_GRADIENT
         call nwcsim_hf2d(
      &        bra,ish,jsh,

@@ -83,8 +83,9 @@ c#endif
       write(6,*) ncomputed,' eri ', eri(1),eri(ncomputed)
       if (.not.ma_verify_allocator_stuff()) stop ' ma ck 2b'
 #endif
-      if(ncomputed.le.0) call errquit(
-     P     pname//'return value from simint ',ncomputed, BASIS_ERR)
+c     Simint returns -1 when its screening (int:smnt_screen_tol) drops the
+c     whole quartet: that is a block of zeros, not an error
+      if(ncomputed.le.0) call nwcsim_zero_block(ncomputed,eri,leri,1)
 cwrong      if(ncomputed.gt.leri) call errquit(
 c     P     pname//'ncomputed gt leri ',ncomputed*10000+leri, BASIS_ERR)
  
@@ -116,7 +117,7 @@ c      match  ijkl shell to simint shell
 c
       if(nwcsim_cache(i_basis,i_sh).ne.cache1.or.cache2.ne.0) then
          call simint_create_multi_shellpair(1,smnt_sh(i_sh,i_basis),
-     S        1,zero_sh(j_sh,i_basis), bra_msh, smnt_screen_method)
+     S        1,zero_sh(i_sh,i_basis), bra_msh, smnt_screen_method)
          cache1=nwcsim_cache(i_basis,i_sh)
          cache2=0
       endif
@@ -133,6 +134,7 @@ c
       write(6,*) ' eri ', eri(1),eri(ncomputed)
       if (.not.ma_verify_allocator_stuff()) stop ' ma ck 2b'
 #endif
+      if(ncomputed.le.0) call nwcsim_zero_block(ncomputed,eri,leri,1)
       if(ncomputed.gt.leri) call errquit(
      P     pname//'ncomputed gt leri ',ncomputed*10000+leri, BASIS_ERR)
  
@@ -177,8 +179,9 @@ c
       ncomputed = simint_compute_eri(bra_msh, ket_msh,
      S     smnt_screen_tol,
      C     scr, eri)
-      if(ncomputed.le.0) call errquit(
-     P     pname//'return value from simint ',ncomputed, BASIS_ERR)
+c     Simint returns -1 when its screening (int:smnt_screen_tol) drops the
+c     whole quartet: that is a block of zeros, not an error
+      if(ncomputed.le.0) call nwcsim_zero_block(ncomputed,eri,leri,1)
 c      if(ncomputed.gt.leri) call errquit(
 c     P     pname//'ncomputed gt leri ',ncomputed*10000+leri, BASIS_ERR)
  
@@ -234,6 +237,7 @@ c      call simint_initialize_multi_shellpair(ket_msh)
      C     scr, eri)
 c      call simint_free_multi_shellpair(bra_msh)
 c      call simint_free_multi_shellpair(ket_msh)
+      if(ncomputed.le.0) call nwcsim_zero_block(ncomputed,eri,leri,12)
       if(ncomputed.gt.leri) call errquit(
      P     pname//'ncomputed gt leri ',ncomputed*10000+leri, BASIS_ERR)
  
@@ -286,6 +290,7 @@ c      call simint_initialize_multi_shellpair(ket_msh)
      C     scr, eri)
 c      call simint_free_multi_shellpair(bra_msh)
 c      call simint_free_multi_shellpair(ket_msh)
+      if(ncomputed.le.0) call nwcsim_zero_block(ncomputed,eri,leri,12)
       if(ncomputed.gt.leri) call errquit(
      P     pname//'ncomputed gt leri ',ncomputed*10000+leri, BASIS_ERR)
  
@@ -318,7 +323,7 @@ c      match  ijkl shell to simint shell
 
       if(nwcsim_cache(i_basis,i_sh).ne.cache1.or.cache2.ne.0) then
          call simint_create_multi_shellpair(1,smnt_sh(i_sh,i_basis),
-     S        1,zero_sh(j_sh,i_basis), bra_msh, smnt_screen_method)
+     S        1,zero_sh(i_sh,i_basis), bra_msh, smnt_screen_method)
          cache1=nwcsim_cache(i_basis,i_sh)
          cache2=0
       endif
@@ -333,6 +338,7 @@ c      match  ijkl shell to simint shell
       ncomputed = simint_compute_eri_deriv(smnt_deriv,bra_msh, ket_msh,
      s     smnt_screen_tol,
      C     scr, eri)
+      if(ncomputed.le.0) call nwcsim_zero_block(ncomputed,eri,leri,12)
       if(ncomputed.gt.leri) call errquit(
      P     pname//'ncomputed gt leri ',ncomputed*10000+leri, BASIS_ERR)
  
@@ -347,6 +353,29 @@ c      match  ijkl shell to simint shell
      W        'returns ',nwcsim_cache
          call errquit(' wrong caching ',0,0)
       endif
+      return
+      end
+      subroutine nwcsim_zero_block(ncomputed,eri,leri,mult)
+c     Fill the output for a quartet that Simint screened away
+c     (simint_compute_* returned -1): ncomputed becomes the number of
+c     cartesian integrals of the quartet and eri(1:mult*ncomputed) = 0
+c     (mult = 1 for integrals, 12 for first derivatives).
+      use nwcsim_shell
+      implicit none
+#include "errquit.fh"
+      integer ncomputed,leri,mult
+      double precision eri(*)
+      integer nc, i, l1, l2, l3, l4
+      nc(i) = (i+1)*(i+2)/2
+      l1 = bra_msh%am1
+      l2 = bra_msh%am2
+      l3 = ket_msh%am1
+      l4 = ket_msh%am2
+      ncomputed = nc(l1)*nc(l2)*nc(l3)*nc(l4)
+      if (ncomputed*mult.gt.leri) call errquit(
+     &    'nwcsim_zero_block: buffer too small',ncomputed*mult,
+     &    BASIS_ERR)
+      call dcopy(ncomputed*mult,0.0d0,0,eri,1)
       return
       end
       subroutine nwcsim_clearcache()
