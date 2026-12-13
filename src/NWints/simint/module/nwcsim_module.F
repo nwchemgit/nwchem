@@ -15,6 +15,9 @@ c dummy shell for 3c-
       integer :: nwcsim_noshell(max_bases), nwcsim_bas(max_bases)
       integer :: nwcsim_nbas
       logical :: nwcsim_initialized = .false.
+c     largest angular momentum of the registered shells; kept so the work
+c     space can be re-applied after int_mem_zero()/exact_mem wipe it
+      integer :: nwcsim_maxang = 0
       double precision :: smnt_screen_tol 
 c      integer (int64) :: smnt_screen_method=SIMINT_SCREEN_FASTSCHWARZ
       integer*8 smnt_screen_method

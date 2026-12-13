@@ -248,6 +248,7 @@ c::functions
       external texas_check_basis_ok
       logical  nwcsim_initdone
       external nwcsim_initdone
+      logical lcam_sim
 c::passed
       integer rtdb        !< [Input] run time data base handle
       integer nbas        !< [Input] number of basis sets to be used
@@ -369,6 +370,22 @@ c     for the whole run.  Off by default.
 c
       if (rtdb_get(rtdb,'int:prefer_simint',MT_LOG,1,status)) then
         prefer_sim = status
+      endif
+c     Range-separated (CAM/LC) hybrids need attenuated 2e integrals,
+c     which only NWChem's own code provides (xc_setcamparam turns Texas
+c     off for them for the same reason): never prefer Simint then.
+      if (prefer_sim) then
+        if (rtdb_get(rtdb,'dft:cam_exch',MT_LOG,1,lcam_sim)) then
+          if (lcam_sim) then
+            prefer_sim = .false.
+            if (ga_nodeid().eq.0 .and. oprint) then
+              write(luout,*)
+     &         ' int_init: int:prefer_simint ignored for CAM/LC'//
+     &         ' functionals'
+              call util_flush(luout)
+            endif
+          endif
+        endif
       endif
       if (prefer_sim) then
 #ifdef USE_SIMINT
@@ -504,12 +521,15 @@ c     preferred Simint needs its shells set up even though the other
 c     codes stay enabled as fallbacks
       if (prefer_sim) then
 c        size the Simint work space for first derivatives when the
-c        library has them, since intd_init will not resize it
+c        library has them.  Called on every int_init (not only the
+c        first) because the exact_mem call above resets mem_2e4c.
+         if (.not.(user_cando_sim.and.(.not.def_cando_sim))) then
 #ifdef SIMINT_GRADIENT
-         if (.not.nwcsim_initdone()) call nwcsim_init(rtdb,nbas,bases,1)
+            call nwcsim_init(rtdb,nbas,bases,1)
 #else
-         if (.not.nwcsim_initdone()) call nwcsim_init(rtdb,nbas,bases,0)
+            call nwcsim_init(rtdb,nbas,bases,0)
 #endif
+         endif
       endif
 c
 c See if any basis has an attached ECP

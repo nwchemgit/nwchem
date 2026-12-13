@@ -156,7 +156,9 @@ c... new logic
      &    cando_nw(brain,ish,0).and.cando_nw(ketin,jsh,0) 
       status_sim = cando_sim(brain,ish,0).and.cando_sim(ketin,jsh,0)
 c     int:prefer_simint: use Simint ahead of NWChem's own code
+#ifdef SIMINT_GRADIENT
       if (prefer_sim .and. status_sim) status_nw = .false.
+#endif
 
 c
       if(status_nw) then

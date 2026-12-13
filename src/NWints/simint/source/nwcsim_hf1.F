@@ -36,6 +36,7 @@ c      use SimintFortran
 #endif      
 #endif      
 
+      ncomputed = 1
       if( dos) then
          ncomputed = simint_compute_overlap(
      I        smnt_sh(i_sh,i_basis),

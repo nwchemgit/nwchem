@@ -15,6 +15,7 @@
 #include "rtdb.fh"
 #include "stdio.fh"
 #include "nwcsim.fh"
+#include "candoP.fh"
 c     use iso_c_binding
       integer rtdb,nbas,bases(max_bases)
       integer :: num_der
@@ -33,6 +34,7 @@ c      type(c_simint_multi_shellpair), target :: msh
       double precision q
       integer nwcsim_maxam
       external nwcsim_maxam
+      logical nwcsim_firstcall
       character*14 pname
       pname="nwcsim_f90init"
 c     fetch stuff from rtdb
@@ -58,7 +60,9 @@ c     init
       if(num_der.gt.max_der) call errquit(
      C        ' simint interface not ready for derivative ',
      D num_der,0)
+      nwcsim_firstcall = .not.nwcsim_initialized
       if(.not.nwcsim_initialized) then
+      nwcsim_maxang = 0
       call simint_init()
 c     needed for 1-e integrals
       call igamma_init()
@@ -95,10 +99,17 @@ c
                if (.not.bas_continfo(basis, icset,
      &              l, nprim, ncontr, isphere))
      &              call errquit(pname//'Exiting ',3, BASIS_ERR)
-               if(l.gt.nwcsim_maxam()) call errquit(
+c     shells above the library's MAXAM cannot be computed by Simint.
+c     With int:prefer_simint (other codes still enabled) they are left
+c     to those codes: cando_sim() returns false for them. Otherwise
+c     (e.g. Simint-only CI mode) this is fatal.
+               if(l.gt.nwcsim_maxam()) then
+                  if(.not.prefer_sim) call errquit(
      p              pname//' simint library maxam too small ',
      p              nwcsim_maxam(),BASIS_ERR)
-               max_ang=max(l,max_ang)
+               else
+                  max_ang=max(l,max_ang)
+               endif
                if (.not.bas_get_exponent(basis, icset, dbl_mb(k_exp)))
      &              call errquit(pname//'Exiting ',7, BASIS_ERR)
                if(.not. bas_get_coeff(basis,icset,dbl_mb(k_coef)))
@@ -125,13 +136,17 @@ c     dummy shell for 3c-
          enddo ! atoms
          if(.not.ma_chop_stack(l_exp)) call errquit(
      E        ' pop stack failed ',l_exp,0)
-c
-c     memory allocation
-c
-         mem_2e4c = max(mem_2e4c,
-     S        simint_eri_worksize(num_der, max_ang))
+         nwcsim_maxang = max(nwcsim_maxang, max_ang)
       enddo ! basis loop
       endif
+c
+c     scratch memory.  This must be redone on EVERY call: int_init,
+c     intd_init and intdd_init all start with int_mem_zero()+exact*_mem,
+c     which overwrite mem_2e4c with NWChem's own estimate, and the
+c     shells are only registered on the first call.
+c
+      mem_2e4c = max(mem_2e4c,
+     S     simint_eri_worksize(num_der, nwcsim_maxang))
 c
 c     normalization not needed since nwchem and simint use the same
 cedo      call simint_normalize_shells(nwcsim_noshell,smnt_sh)
@@ -147,7 +162,7 @@ c      iszb_2e4c=isz_2e4c
       call util_align(memb_2e4c,SIMINT_SIMD_LEN)
       mem_2e3c = mem_2e4c
       mem_2e2c = mem_2e4c
-      if(ga_nodeid().eq.0) then
+      if(ga_nodeid().eq.0 .and. nwcsim_firstcall) then
          write(luout,*)
          write(luout,*) ' Using Simint Integral package'
          write(luout,*) ' num_der',num_der
@@ -160,6 +175,7 @@ c      iszb_2e4c=isz_2e4c
          write(luout,*)
          call util_flush(luout)
       endif
+      nwcsim_firstcall = .false.
 
       return
       end
@@ -188,6 +204,7 @@ c
       endif
       call simint_finalize()
       nwcsim_initialized=.false.
+      nwcsim_maxang = 0
       return
       end
       integer function nwcsim_maxam()
