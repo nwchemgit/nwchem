@@ -798,6 +798,7 @@ C>
 #include "stdio.fh"
 #include "apiP.fh"
 #include "rel_nwc.fh"
+#include "candoP.fh"
 #include "util.fh"
 C
 C The following include block contains the geometry handle for the
@@ -836,6 +837,9 @@ c:tex-\begin{verbatim}
 c:tex-\end{verbatim}
 c::local
       logical ohnd_ok, onw_ok, onw1e_ok
+      logical osim_pref, cando_sim
+      external cando_sim
+      integer iq_chk
       logical shells_ok, orel, oirel, ojrel, oNR, canAB
       integer i_geom, j_geom, ibas, jbas, ucont, uconts
       integer lbas, sbas, abas, isbas, jsbas
@@ -1000,6 +1004,14 @@ c
      &    .and. (.not.geom_any_finuc (i_geom))
      &    .and. (.not.geom_any_finuc (j_geom))
       onw_ok = cando_nw(i_basis,ish,0) .and. cando_nw(j_basis,jsh,0)
+      osim_pref = prefer_sim .and.
+     &    cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
+c     Simint only does point charges: no smeared (invnuc) charges
+      if (osim_pref) then
+        do iq_chk = 1,nefc
+          if (dbl_mb(k_efc_inv+iq_chk-1).ne.0.0d0) osim_pref = .false.
+        enddo
+      endif
       onw1e_ok = cando_nw_1e(i_basis,ish,0)
      &    .and. cando_nw_1e(j_basis,jsh,0)
 c
@@ -1018,6 +1030,9 @@ c
      &      dbl_mb(k_efc_inv),nefc,
      &      S,T,V,lstv,doS,doT,doV,canAB,onw_ok,ohnd_ok,oNR,.false.,
      &      scr,lscr,rel_dbg,rel_typ)
+      elseif (osim_pref) then
+        call int_1e_simpot(nefc,dbl_mb(iefc_c),dbl_mb(iefc_q),
+     &      ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
       elseif (.true.) then
         call hf1(
      &      coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),
@@ -1191,6 +1206,7 @@ C>
 #include "stdio.fh"
 #include "apiP.fh"
 #include "rel_nwc.fh"
+#include "candoP.fh"
 #include "util.fh"
 C
 C The following include block contains the geometry handle for the
@@ -1229,6 +1245,8 @@ c:tex-\begin{verbatim}
 c:tex-\end{verbatim}
 c::local
       logical ohnd_ok, onw_ok, onw1e_ok
+      logical osim_pref, cando_sim
+      external cando_sim
       logical shells_ok, orel, oirel, ojrel, oNR, canAB
       integer i_geom, j_geom, ibas, jbas, ucont, uconts
       integer lbas, sbas, abas, isbas, jsbas
@@ -1364,6 +1382,8 @@ c
      &    .and. (.not.geom_any_finuc (i_geom))
      &    .and. (.not.geom_any_finuc (j_geom))
       onw_ok = cando_nw(i_basis,ish,0) .and. cando_nw(j_basis,jsh,0)
+      osim_pref = prefer_sim .and.
+     &    cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
       onw1e_ok = cando_nw_1e(i_basis,ish,0)
      &    .and. cando_nw_1e(j_basis,jsh,0)
 
@@ -1395,6 +1415,9 @@ c     &      geom_invnucexp(1,i_geom),ncenter(cosmo_geom_efc),
      &      dbl_mb(i_xbq0),bq_ncent,
      &      S,T,V,lstv,doS,doT,doV,canAB,onw_ok,ohnd_ok,oNR,.false.,
      &      scr,lscr,rel_dbg,rel_typ)
+      else if (osim_pref) then
+        call int_1e_simpot(bq_ncent,dbl_mb(i_cbq),dbl_mb(i_qbq),
+     &      ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
       else if (ohnd_ok) then
         call hnd_stvint(
      &      coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),
@@ -1590,6 +1613,7 @@ C>
 #include "stdio.fh"
 #include "apiP.fh"
 #include "rel_nwc.fh"
+#include "candoP.fh"
 #include "util.fh"
 C
 C The following include block contains the geometry handle for the
@@ -1630,6 +1654,8 @@ c:tex-\begin{verbatim}
 c:tex-\end{verbatim}
 c::local
       logical ohnd_ok, onw_ok, onw1e_ok
+      logical osim_pref, cando_sim
+      external cando_sim
       logical shells_ok, orel, oirel, ojrel, oNR, canAB
       integer i_geom, j_geom, ibas, jbas, ucont, uconts
       integer lbas, sbas, abas, isbas, jsbas
@@ -1780,6 +1806,9 @@ c     +     call errquit( 'int_1eefc1',0,0)
 c      call dfill(bq_ncent,0.d0,dbl_mb(i_xbq0),1)
 c
       fde_geom  = ibs_geom(fde_bas)
+      osim_pref = prefer_sim .and.
+     &    cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
+     &    .and. (.not.geom_any_finuc(fde_geom))
 
 c      write(*,*) 'FDE_GEOM ', fde_geom
 c      write(*,*) 'COORDS ', coords(1,1,fde_geom)
@@ -1803,6 +1832,10 @@ c      call util_flush(luout)
      &      geom_invnucexp(1,fde_geom),ncenter(fde_geom),
      &      S,T,V,lstv,doS,doT,doV,canAB,onw_ok,ohnd_ok,oNR,.false.,
      &      scr,lscr,rel_dbg,rel_typ)
+      else if (osim_pref) then
+        call int_1e_simpot(ncenter(fde_geom),coords(1,1,fde_geom),
+     &      charge(1,fde_geom),
+     &      ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
       else if (ohnd_ok) then
         call hnd_stvint(
      &      coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),
@@ -1922,3 +1955,39 @@ c
 cc AJL/End
 C>
 C> @}
+c----------------------------------------------------------------------
+c
+c     Simint 1e integrals (overlap, kinetic, potential) for an arbitrary
+c     set of point charges.  Simint wants separate x,y,z arrays, so the
+c     (3,nq) coordinates are unpacked here.  Returns cartesian blocks in
+c     the usual (j,i) layout; the caller does the spherical transform.
+c
+      subroutine int_1e_simpot(nq,xyzq,q,ibas,ish,jbas,jsh,
+     &    S,T,V,lstv,doS,doT,doV)
+      implicit none
+#include "errquit.fh"
+#include "mafdecls.fh"
+      integer nq                  ! [input] number of point charges
+      double precision xyzq(3,nq) ! [input] charge coordinates
+      double precision q(nq)      ! [input] charges
+      integer ibas, jbas          ! [input] basis handles + offset
+      integer ish, jsh            ! [input] shells
+      integer lstv                ! [input] length of integral buffers
+      double precision S(lstv), T(lstv), V(lstv) ! [output]
+      logical doS, doT, doV       ! [input] what to compute
+c
+      integer h_x, i_x, iq
+c
+      if (.not.ma_push_get(mt_dbl,3*nq,'simpot xyz',h_x,i_x))
+     &    call errquit('int_1e_simpot: ma_push_get failed',3*nq,MA_ERR)
+      do iq = 1,nq
+        dbl_mb(i_x+iq-1)      = xyzq(1,iq)
+        dbl_mb(i_x+nq+iq-1)   = xyzq(2,iq)
+        dbl_mb(i_x+2*nq+iq-1) = xyzq(3,iq)
+      enddo
+      call nwcsim_hf1(nq,q,dbl_mb(i_x),dbl_mb(i_x+nq),
+     &    dbl_mb(i_x+2*nq),ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
+      if (.not.ma_pop_stack(h_x))
+     &    call errquit('int_1e_simpot: ma_pop_stack failed',0,MA_ERR)
+      return
+      end
