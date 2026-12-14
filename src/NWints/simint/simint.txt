@@ -4,7 +4,8 @@ Steps for using Simint in NWChem
 
 Define env. variables
 USE_SIMINT=y (mandatory)
-SIMINT_MAXAM="Maximum angular momentum" (optional, default is 3, therefore up to f orbitals)
+SIMINT_MAXAM="Maximum angular momentum" (optional, default is 3, therefore up to f orbitals;
+   use 5 for cc-pV5Z, and for int:prefer_simint with g functions)
 
 cd $NWCHEM_TOP/src/NWints/
 make clean
@@ -153,17 +154,22 @@ Limitations / open items
 - dft:cam_exch is read from the rtdb: after a CAM calculation a later task
   in the same rtdb run will keep prefer_sim off until cam_exch is reset.
 
-- Performance: prefer is NOT a speed option.  With high angular momentum
-  (g functions, cc-pVQZ, def2-QZVP) or Hessian/property runs Simint was
-  slower than Texas/NW: water cc-pVQZ SCF gradient 53 s vs 42 s on one
-  core; hess_nh3 and h2o2-prop-notrans took >3600 s vs ~1500 s.
+- Library size: build with SIMINT_MAXAM=5 (covers cc-pV5Z h functions;
+  ~24 min on 12 generator procs, 67 MB install).  With MAXAM=3 every g
+  quartet falls back to NWChem's slow native code under prefer and the
+  runs are 1.5-2x slower than default; with MAXAM=5 prefer is within
+  about +-15% of default (cc-pVQZ water gradient 7.5 s vs 6.5 s;
+  hess_nh3 2304 s vs 2476 s; h2o2-prop-notrans 2130 s vs 1898 s).
+  Shells above SIMINT_MAXAM still fall back.  This Simint has no second
+  derivatives (the generator only has ostei_deriv1) so Hessians use
+  NWChem's own second derivatives; rebuilding cannot change that.
 - Known pre-existing, not Simint: the QA harness renames the input to mynewinput.nw when USE_SIMINT* is
   set, which breaks tests that hard-code the file stem
   (ch3oh-transden: civecs file name).  "scf freq" after a "dft gradient"
   with a cd basis in one input fails even without Simint (persistent
   rtdb cando_txs false).
 
-Verification record (binary built from the commit that adds this text)
+Verification record (QA and first fuzz rounds: MAXAM=3 library; see fuzz round 5 below for MAXAM=5)
 -----------------------------------------------------------------------
 Full QA (311 jobs from doqmtests.mpi, np=2, 3600 s limit per job):
  prefer mode: all tests that finish pass except those failing identically
@@ -171,7 +177,7 @@ Full QA (311 jobs from doqmtests.mpi, np=2, 3600 s limit per job):
   dft_pt13_spinsetf, ecp_freq, chem_library_h4_sto6g_0.000) and the
   harness-name artifact ch3oh-transden.  ~21 large jobs hit the time
   limit (most also in Simint-only mode; hess_nh3 and h2o2-prop-notrans
-  are the ones that are slower with prefer, see above).
+  were slower with prefer only because of the MAXAM=3 fallback).
  Simint-only mode: everything passes except Hessian/freq tests (intdd,
   pre-existing), the same pre-existing failures, and time limits.
 Fuzz (QA/simint_fuzz, prefer vs default): 260 cases seed 5xx: 233 ok /
