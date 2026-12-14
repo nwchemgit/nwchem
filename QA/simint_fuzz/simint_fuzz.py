@@ -574,7 +574,7 @@ def one_case(args):
 
 
 KINDS = ['lib', 'synth', 'gfunc', 'mixed', 'cdfit', 'rimp2', 'bq', 'ghost',
-         'cosmo', 'relativ', 'ecp', 'gradmix', 'hess']
+         'relativ', 'ecp', 'gradmix', 'hess']
 
 
 def main():

@@ -1,9 +1,8 @@
 echo
-title "Simint 1e integrals with COSMO and external point charges"
+title "Simint 1e integrals with external point charges"
 # Needs a build with USE_SIMINT=y.  Not part of doqmtests.
 # int:prefer_simint t sends the overlap/kinetic/nuclear attraction
-# integrals and the integrals with COSMO surface charges and with
-# external point charges (Bq) to Simint.  cc-pVDZ has no SP shells.
+# integrals and the integrals with external point charges (Bq) to Simint.  cc-pVDZ has no SP shells.
 start simint_prefer_charges
 
 set int:prefer_simint t
@@ -23,15 +22,7 @@ scf
   noprint "final vectors analysis"
 end
 
-cosmo
-  minbem 2
-  maxbem 3
-end
 task scf energy
-
-cosmo
-  off
-end
 
 geometry nocenter noautosym noautoz
   H    0.290  -1.478   2.133

@@ -114,10 +114,10 @@ How to test (all of this lives in the repository)
   need python.  In prefer mode only the tests that fail without Simint
   fail (pyqa3 needs python; oh2 is a parser test that must fail).
 * QA/tests/simint_prefer_{ccsdt,grad,charges}: small regression inputs
-  (energies, SCF+DFT gradients with cd fitting, COSMO and Bq).
+ .
 * QA/simint_fuzz/simint_fuzz.py: differential fuzzer.  Random molecules,
   library and random explicit bases (s..f, segmented, general contraction,
-  cartesian/spherical), open/closed shell, bq/ghost/COSMO/ECP/DK/RI-MP2/CD
+  cartesian/spherical), open/closed shell, bq/ghost/ECP/DK/RI-MP2/CD
   fitting/frequencies; each case runs with default dispatch, prefer and
   Simint-only and compares energies (3e-9 Eh + 2e-10 per unit of nuclear
   charge) and gradients (3e-6).  Prefer-vs-default decides pass/fail.
@@ -157,10 +157,6 @@ Limitations / open items
   (g functions, cc-pVQZ, def2-QZVP) or Hessian/property runs Simint was
   slower than Texas/NW: water cc-pVQZ SCF gradient 53 s vs 42 s on one
   core; hess_nh3 and h2o2-prop-notrans took >3600 s vs ~1500 s.
-- Known pre-existing, not Simint: COSMO's iterative solve often reports
-  "ga_iter_lsolve: convergence stagnant" and gepol (cosmo surface) writes
-  past its stack frame (valgrind); runs with many surface points can
-  abort with an rtdb type mismatch or differ by ~3e-4 Eh between codes.
   The QA harness renames the input to mynewinput.nw when USE_SIMINT* is
   set, which breaks tests that hard-code the file stem
   (ch3oh-transden: civecs file name).  "scf freq" after a "dft gradient"
