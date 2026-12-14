@@ -157,7 +157,7 @@ Limitations / open items
   (g functions, cc-pVQZ, def2-QZVP) or Hessian/property runs Simint was
   slower than Texas/NW: water cc-pVQZ SCF gradient 53 s vs 42 s on one
   core; hess_nh3 and h2o2-prop-notrans took >3600 s vs ~1500 s.
-  The QA harness renames the input to mynewinput.nw when USE_SIMINT* is
+- Known pre-existing, not Simint: the QA harness renames the input to mynewinput.nw when USE_SIMINT* is
   set, which breaks tests that hard-code the file stem
   (ch3oh-transden: civecs file name).  "scf freq" after a "dft gradient"
   with a cd basis in one input fails even without Simint (persistent
