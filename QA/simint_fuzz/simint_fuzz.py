@@ -54,7 +54,7 @@ Z = {'H': 1, 'He': 2, 'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8,
      'S': 16, 'Cl': 17, 'Ar': 18}
 LIGHT = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne']
 # (library name, has SP shells, max angular momentum for the elements used)
-# Simint here is built with MAXAM=3 (f); cc-pVQZ contains g on C..Ne
+# cc-pVQZ contains g on C..Ne: needs SIMINT_MAXAM>=4 or it falls back
 LIBS = [
     ('sto-3g', True, 1), ('3-21g', True, 1), ('6-31g', True, 1),
     ('6-31g*', True, 2), ('6-31g**', True, 2), ('6-311g**', True, 2),
@@ -221,6 +221,24 @@ def gen_case(rng, kind):
         body = [geom_block(atoms, pts), synth_basis(rng, atoms, maxl)]
         c['desc'] = 'synth maxl=%d %s %s ch=%d m=%d' % (maxl, method,
                                                          ' '.join(atoms), ch, mult)
+    elif kind == 'roos':
+        # general contractions (ANO/Roos): each contracted function is a
+        # separate segmented Simint shell, results are reassembled
+        natoms = rng.randint(1, 3)
+        atoms = pick_atoms(rng, natoms)
+        lib = rng.choice(['"Roos Augmented Double Zeta ANO"',
+                          '"Roos Augmented Double Zeta ANO"',
+                          '"Roos Augmented Triple Zeta ANO"'])
+        if natoms == 3:
+            lib = '"Roos Augmented Double Zeta ANO"'
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        open_shell = rng.random() < 0.25
+        ch, mult = charge_mult(rng, atoms, open_shell)
+        method = rng.choice(['scf', 'dft'])
+        grad = rng.random() < 0.7
+        body = [geom_block(atoms, pts), lib_basis(lib, atoms, True)]
+        c['desc'] = 'roos %s %s %s ch=%d m=%d' % (method, lib.strip('"'),
+                                                   ' '.join(atoms), ch, mult)
     elif kind == 'gfunc':
         # basis beyond Simint's MAXAM: must fall back, never crash
         natoms = rng.randint(1, 2)
@@ -573,7 +591,7 @@ def one_case(args):
     return idx, c['desc'], verdict, notes, res
 
 
-KINDS = ['lib', 'synth', 'gfunc', 'mixed', 'cdfit', 'rimp2', 'bq', 'ghost',
+KINDS = ['lib', 'synth', 'roos', 'gfunc', 'mixed', 'cdfit', 'rimp2', 'bq', 'ghost',
          'relativ', 'ecp', 'gradmix', 'hess']
 
 

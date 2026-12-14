@@ -35,8 +35,15 @@ c      use SimintFortran
       character*10 pname
       integer*4 zerod
       parameter(zerod=0)
+      integer gbas(4), gsh(4)
+      logical nwcsim_gen_4c
+      external nwcsim_gen_4c
 #include "nwcsim_hf.fh"
       pname="nwcsim_hf2"
+      gbas = (/ij_basis,ij_basis,kl_basis,kl_basis/)
+      gsh = (/i_sh,j_sh,k_sh,l_sh/)
+      if (nwcsim_gen_4c(0,gbas,gsh,0,0,ncomputed,eri,leri,scr))
+     &    return
 c
 c      match  ijkl shell to simint shell
 
@@ -109,8 +116,15 @@ c      use SimintFortran
 #include "global.fh"
       integer i
       character*10 pname
+      integer gbas(4), gsh(4)
+      logical nwcsim_gen_4c
+      external nwcsim_gen_4c
 #include "nwcsim_hf.fh"
       pname="nwcsim_hf2_3c"
+      gbas = (/i_basis,i_basis,jk_basis,jk_basis/)
+      gsh = (/i_sh,i_sh,j_sh,k_sh/)
+      if (nwcsim_gen_4c(0,gbas,gsh,1,0,ncomputed,eri,leri,scr))
+     &    return
 c
 c      match  ijkl shell to simint shell
 
@@ -158,8 +172,15 @@ c      use SimintFortran
 #define DEBUG_ 1
       integer i
        character*10 pname
+      integer gbas(4), gsh(4)
+      logical nwcsim_gen_4c
+      external nwcsim_gen_4c
 #include "nwcsim_hf.fh"
       pname="nwcsim_hf2_2c"
+      gbas = (/i_basis,i_basis,j_basis,j_basis/)
+      gsh = (/i_sh,i_sh,j_sh,j_sh/)
+      if (nwcsim_gen_4c(0,gbas,gsh,1,1,ncomputed,eri,leri,scr))
+     &    return
 c
 c      match  ijkl shell to simint shell
 
@@ -208,8 +229,15 @@ c      use iso_c_binding
 c      type(c_simint_multi_shellpair), target :: bra_msh, ket_msh
       integer i
        character*10 pname
+      integer gbas(4), gsh(4)
+      logical nwcsim_gen_4c
+      external nwcsim_gen_4c
 #include "nwcsim_hf.fh"
       pname="nwcsim_hf2d"
+      gbas = (/ij_basis,ij_basis,kl_basis,kl_basis/)
+      gsh = (/i_sh,j_sh,k_sh,l_sh/)
+      if (nwcsim_gen_4c(1,gbas,gsh,0,0,ncomputed,eri,leri,scr))
+     &    return
 c
 c      match  ijkl shell to simint shell
 
@@ -263,8 +291,15 @@ c      use iso_c_binding
 c      type(c_simint_multi_shellpair), target :: bra_msh, ket_msh
       integer i
        character*10 pname
+      integer gbas(4), gsh(4)
+      logical nwcsim_gen_4c
+      external nwcsim_gen_4c
 #include "nwcsim_hf.fh"
       pname="nwcsim_hf2d_2c"
+      gbas = (/i_basis,i_basis,j_basis,j_basis/)
+      gsh = (/i_sh,i_sh,j_sh,j_sh/)
+      if (nwcsim_gen_4c(1,gbas,gsh,1,1,ncomputed,eri,leri,scr))
+     &    return
 c
 c      match  ijkl shell to simint shell
 
@@ -316,8 +351,15 @@ c      use iso_c_binding
 c      type(c_simint_multi_shellpair), target :: bra_msh, ket_msh
       integer i
        character*10 pname
+      integer gbas(4), gsh(4)
+      logical nwcsim_gen_4c
+      external nwcsim_gen_4c
 #include "nwcsim_hf.fh"
       pname="nwcsim_hf2d_3c"
+      gbas = (/i_basis,i_basis,jk_basis,jk_basis/)
+      gsh = (/i_sh,i_sh,j_sh,k_sh/)
+      if (nwcsim_gen_4c(1,gbas,gsh,1,0,ncomputed,eri,leri,scr))
+     &    return
 c
 c      match  ijkl shell to simint shell
 
@@ -342,6 +384,193 @@ c      match  ijkl shell to simint shell
       if(ncomputed.gt.leri) call errquit(
      P     pname//'ncomputed gt leri ',ncomputed*10000+leri, BASIS_ERR)
  
+      return
+      end
+      subroutine nwcsim_gblk_get(n)
+c     make nwcsim_gblk hold n doubles starting at a 64-byte aligned
+c     element nwcsim_gblk(1+nwcsim_gshift) (Simint vector kernels need
+c     aligned buffers, like the MA ones NWChem normally passes)
+      use nwcsim_shell
+      implicit none
+      integer n
+      integer*8 addr
+      if (allocated(nwcsim_gblk)) then
+         if (size(nwcsim_gblk).lt.n+8) deallocate(nwcsim_gblk)
+      endif
+      if (.not.allocated(nwcsim_gblk)) allocate(nwcsim_gblk(n+8))
+      addr = loc(nwcsim_gblk(1))
+      nwcsim_gshift = mod(64-int(mod(addr,64_8)),64)/8
+      return
+      end
+      integer function nwcsim_ngen_of(bas,sh)
+c     number of contracted functions of a shell (1 = segmented)
+      use nwcsim_shell
+      implicit none
+      integer bas,sh
+      nwcsim_ngen_of = max(1,nwcsim_ngen(sh,bas))
+      return
+      end
+      subroutine nwcsim_mkpair(b1,s1,g1,b2,s2,g2,izero,which)
+c     build the Simint shell pair of contractions g1 of (b1,s1) and g2 of
+c     (b2,s2); izero: the second member is the dummy s shell of (b1,s1)
+      use nwcsim_shell
+      implicit none
+      integer b1,s1,g1,b2,s2,g2,izero,which
+      integer o1,o2
+      if (which.eq.1) then
+      o1 = nwcsim_goff(s1,b1)+g1-2
+      o2 = nwcsim_goff(s2,b2)+g2-2
+      if (izero.ne.0) then
+         if (g1.eq.1) then
+            call simint_create_multi_shellpair(1,smnt_sh(s1,b1),1,
+     S           zero_sh(s1,b1),bra_msh,smnt_screen_method)
+         else
+            call simint_create_multi_shellpair(1,smnt_gsh(o1),1,
+     S           zero_sh(s1,b1),bra_msh,smnt_screen_method)
+         endif
+      elseif (g1.eq.1.and.g2.eq.1) then
+         call simint_create_multi_shellpair(1,smnt_sh(s1,b1),1,
+     S        smnt_sh(s2,b2),bra_msh,smnt_screen_method)
+      elseif (g1.eq.1) then
+         call simint_create_multi_shellpair(1,smnt_sh(s1,b1),1,
+     S        smnt_gsh(o2),bra_msh,smnt_screen_method)
+      elseif (g2.eq.1) then
+         call simint_create_multi_shellpair(1,smnt_gsh(o1),1,
+     S        smnt_sh(s2,b2),bra_msh,smnt_screen_method)
+      else
+         call simint_create_multi_shellpair(1,smnt_gsh(o1),1,
+     S        smnt_gsh(o2),bra_msh,smnt_screen_method)
+      endif
+      else
+      o1 = nwcsim_goff(s1,b1)+g1-2
+      o2 = nwcsim_goff(s2,b2)+g2-2
+      if (izero.ne.0) then
+         if (g1.eq.1) then
+            call simint_create_multi_shellpair(1,smnt_sh(s1,b1),1,
+     S           zero_sh(s1,b1),ket_msh,smnt_screen_method)
+         else
+            call simint_create_multi_shellpair(1,smnt_gsh(o1),1,
+     S           zero_sh(s1,b1),ket_msh,smnt_screen_method)
+         endif
+      elseif (g1.eq.1.and.g2.eq.1) then
+         call simint_create_multi_shellpair(1,smnt_sh(s1,b1),1,
+     S        smnt_sh(s2,b2),ket_msh,smnt_screen_method)
+      elseif (g1.eq.1) then
+         call simint_create_multi_shellpair(1,smnt_sh(s1,b1),1,
+     S        smnt_gsh(o2),ket_msh,smnt_screen_method)
+      elseif (g2.eq.1) then
+         call simint_create_multi_shellpair(1,smnt_gsh(o1),1,
+     S        smnt_sh(s2,b2),ket_msh,smnt_screen_method)
+      else
+         call simint_create_multi_shellpair(1,smnt_gsh(o1),1,
+     S        smnt_gsh(o2),ket_msh,smnt_screen_method)
+      endif
+      endif
+      return
+      end
+      logical function nwcsim_gen_4c(ideriv,bas,sh,izb,izk,
+     O     ncomputed,eri,leri,scr)
+c     Quartets containing general contractions (ngen>1, e.g. ANO/Roos).
+c     Each contracted function is a segmented Simint shell, so the block
+c     is assembled from ngen(1)*..*ngen(4) Simint quartets.
+c     NWChem layout of a general shell: function index = (g-1)*ncart+c
+c     (contraction outer, cartesian component inner); the quartet block
+c     is (l,k,j,i), l fastest; first derivatives are (3,4,nint).
+c     izb/izk: the 2nd shell of the bra/ket is the dummy zero shell
+c     (3c/2c integrals).  Returns .false. and does nothing when no shell
+c     is a general contraction.
+      use nwcsim_shell
+      implicit none
+#include "errquit.fh"
+      integer ideriv                 ! 0 integrals, 1 first derivatives
+      integer bas(4), sh(4)
+      integer izb, izk
+      integer ncomputed, leri
+      double precision eri(*), scr(*)
+      integer ng(4), nc(4), nall(4), m, mult
+      integer g1,g2,g3,g4,c1,c2,c3,c4, nblk, nout, ib, io, d, ncmp
+      integer nwcsim_ngen_of
+      external nwcsim_ngen_of
+      integer simint_am_of
+      external simint_am_of
+      ng(1) = nwcsim_ngen_of(bas(1),sh(1))
+      ng(3) = nwcsim_ngen_of(bas(3),sh(3))
+      ng(2) = 1
+      ng(4) = 1
+      if (izb.eq.0) ng(2) = nwcsim_ngen_of(bas(2),sh(2))
+      if (izk.eq.0) ng(4) = nwcsim_ngen_of(bas(4),sh(4))
+      nwcsim_gen_4c = .false.
+      if (ng(1)*ng(2)*ng(3)*ng(4).eq.1) return
+      nwcsim_gen_4c = .true.
+      mult = 1
+      if (ideriv.gt.0) mult = 12
+      nc(1) = simint_am_of(bas(1),sh(1))
+      nc(2) = 1
+      nc(3) = simint_am_of(bas(3),sh(3))
+      nc(4) = 1
+      if (izb.eq.0) nc(2) = simint_am_of(bas(2),sh(2))
+      if (izk.eq.0) nc(4) = simint_am_of(bas(4),sh(4))
+      nblk = nc(1)*nc(2)*nc(3)*nc(4)
+      do m=1,4
+         nall(m) = nc(m)*ng(m)
+      enddo
+      nout = nall(1)*nall(2)*nall(3)*nall(4)
+      if (nout*mult.gt.leri) call errquit(
+     &    'nwcsim_gen_4c: buffer too small',nout*mult,BASIS_ERR)
+      call nwcsim_gblk_get(nblk*mult)
+      do g1=1,ng(1)
+       do g2=1,ng(2)
+        call nwcsim_mkpair(bas(1),sh(1),g1,bas(2),sh(2),g2,izb,1)
+        do g3=1,ng(3)
+         do g4=1,ng(4)
+          call nwcsim_mkpair(bas(3),sh(3),g3,bas(4),sh(4),g4,izk,
+     &         2)
+          if (ideriv.eq.0) then
+             ncmp = simint_compute_eri(bra_msh,ket_msh,smnt_screen_tol,
+     C            scr,nwcsim_gblk(1+nwcsim_gshift))
+          else
+             ncmp = simint_compute_eri_deriv(smnt_deriv,bra_msh,
+     C            ket_msh,smnt_screen_tol,scr,
+     C            nwcsim_gblk(1+nwcsim_gshift))
+          endif
+          if (ncmp.le.0) then
+             call dcopy(nblk*mult,0.0d0,0,
+     &            nwcsim_gblk(1+nwcsim_gshift),1)
+          endif
+          ib = 0
+          do c1=0,nc(1)-1
+           do c2=0,nc(2)-1
+            do c3=0,nc(3)-1
+             do c4=0,nc(4)-1
+              io = (g4-1)*nc(4)+c4 + nall(4)*(
+     &             (g3-1)*nc(3)+c3 + nall(3)*(
+     &             (g2-1)*nc(2)+c2 + nall(2)*(
+     &             (g1-1)*nc(1)+c1)))
+c             Simint block index: c4 fastest, then c3, c2, c1 (slowest)
+              ib = c4 + nc(4)*(c3 + nc(3)*(c2 + nc(2)*c1))
+              do d=1,mult
+                 eri(mult*io+d) = nwcsim_gblk(nwcsim_gshift+mult*ib+d)
+              enddo
+             enddo
+            enddo
+           enddo
+          enddo
+         enddo
+        enddo
+       enddo
+      enddo
+      ncomputed = nout
+c     bra/ket pair caches of the plain wrappers are stale now
+      call nwcsim_clearcache()
+      return
+      end
+      integer function simint_am_of(bas,sh)
+c     number of cartesian functions of the shell
+      use nwcsim_shell
+      implicit none
+      integer bas,sh,l
+      l = smnt_sh(sh,bas)%am
+      simint_am_of = (l+1)*(l+2)/2
       return
       end
       integer function nwcsim_cache(bas_in,sh_in)

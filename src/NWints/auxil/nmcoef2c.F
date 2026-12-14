@@ -20,6 +20,12 @@ c::local
       integer ip, j, index
       logical warning
       logical oldway
+      logical nwcsim_initdone, usesim
+      external nwcsim_initdone
+      integer nwcsim_maxam
+      external nwcsim_maxam
+      double precision sdiag(100)
+#include "candoP.fh"
       double precision factor2,summin
 c
       oldway = .false.
@@ -62,6 +68,26 @@ c... number of integrals
                cc(ip) = cc(ip) / sqrt(factor)
             enddo
          endif
+*
+*... int:prefer_simint: (a|a) with Simint instead of hf2
+      usesim = prefer_sim .and. nwcsim_initdone() .and.
+     &    l.le.nwcsim_maxam() .and. nbf.le.100
+      if (usesim) then
+        call nwcsim_aa_diag(z,cc,l,np,sdiag)
+        sum = minval(sdiag(1:nbf))
+        factor = 1.0d00/sqrt(sum)
+        do i = 1,np
+          cc(i) = cc(i)*factor
+        enddo
+        call nwcsim_aa_diag(z,cc,l,np,sdiag)
+        almost_one = 1.0d00 - 1.0d-10
+        do i = 1,nbf
+          if (sdiag(i).lt.almost_one) call errquit(
+     &      ' nmcoef2c: problem normalizing basis set (simint)',911,
+     &      BASIS_ERR)
+        enddo
+        return
+      endif
 *     
 *...
 * normalize contraction coefficients to make (a|a) = 1 

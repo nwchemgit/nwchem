@@ -46,23 +46,36 @@ Dispatch map (what goes to Simint, and the gate that decides)
    (intb_init4c skips the Texas
     blocking when prefer_sim)
  int_2e3c / int_2e2c                nwcsim_hf2_3c/_2c
- intd_2e4c                          nwcsim_hf2d          SIMINT_GRADIENT; only
-                                                         via intbd_nw_2e4c
+ intd_2e4c                          nwcsim_hf2d          SIMINT_GRADIENT; direct
+                                                         callers get NWChem's
+                                                         layout (transposed in
+                                                         intd_2e4c)
  intd_2e3c / intd_2e2c              nwcsim_hf2d_3c/_2c   SIMINT_GRADIENT
  int_1estv (S,T,V)                  nwcsim_hf1           no ECP, no spin-orbit,
                                                          no finite nuclei
+ intd_1eh1 (1e derivatives)         nwcsim_1eh1d         needs l+1 <= MAXAM, no
+                                                         finite nuclei; ECP
+                                                         part still NWChem's
+ int_1cg, nmcoef2c (int_norm_2c)    nwcsim_1cg,          normalising/fitting
+                                    nwcsim_aa_diag       bases
  int_1eefc (COSMO), int_1eefc1      int_1e_simpot ->     same, plus: COSMO
    (Bq), int_1efde (FDE)              nwcsim_hf1           charges must not be
                                                          smeared
  Every one of these also requires cando_sim() for the shells involved:
- not an SP shell (type -1) and l <= nwcsim_maxam() (SIMINT_MAXAM, default 3).
+ not an SP shell (type -1) and l <= nwcsim_maxam() (SIMINT_MAXAM, default 3;
+ general contractions (ANO/Roos) ARE handled, see rule 11).  When prefer
+ is set and the basis has l > SIMINT_MAXAM, nwcsim_init prints a warning
+ telling the user to rebuild Simint with a larger SIMINT_MAXAM.
  prefer_sim is switched off altogether for CAM/LC functionals (dft:cam_exch).
 
 Not available in Simint, therefore always NWChem's own code: second
-derivatives (Hessians, intdd_*), 1e derivatives (intd_1e*, the 1e part of
-every gradient), multipoles/dipoles/GIAO/spin-orbit/ECP integrals, SP
-shells (6-31G...), shells with l > SIMINT_MAXAM, relativistic integrals,
-attenuated (erf) integrals for CAM/LC.
+derivatives (Hessians, intdd_*; the Simint generator only has
+first derivatives), other 1e derivatives (intd_1epot...), multipoles/
+dipoles/GIAO/spin-orbit/ECP integrals, SP shells (6-31G..., deliberately
+left on the legacy path), shells with l > SIMINT_MAXAM, relativistic
+integrals, attenuated (erf) integrals for CAM/LC, and legacy memory
+probing (exact_mem/exactd_mem run the old kernels once per shell pair
+type; harmless).
 
 Rules the dispatch relies on (break one and results go silently wrong)
 ---------------------------------------------------------------------
@@ -75,9 +88,10 @@ Rules the dispatch relies on (break one and results go silently wrong)
    intd_2e4c_lastsim (common /cintd_2e4c_lastsim/) whether Simint computed
    the quartet; intbd_nw_2e4c unpacks Simint's (3,4,nint) layout or
    NWChem's (nint,3,4) layout accordingly.
-3. Direct callers of intd_2e4c (dftg_grad2, ...) get NWChem's layout and
-   idatom summation, so under prefer_sim Simint derivatives are only used
-   when intbd_nw_2e4c set intd_2e4c_blocked.
+3. Direct callers of intd_2e4c (dftg_grad2, ...) get NWChem's (nint,3,4)
+   layout and idatom summation: intd_2e4c calls intd_sum_sim and
+   transposes Simint's (3,4,nint) block when intd_2e4c_blocked is false.
+   The blocked caller intbd_nw_2e4c unpacks Simint's layout itself.
 4. int_hf1sp ADDS the ECP (and spin-orbit) matrix elements to V.  Simint's
    V is the bare nuclear attraction.  Hence no Simint 1e when any_ecp or
    any_so (int_1eefc is the one caller that excludes ECP, so it keeps
@@ -102,6 +116,33 @@ Rules the dispatch relies on (break one and results go silently wrong)
    intbd_init4c are #ifdef'ed on it.  CHECK THAT api/*.o and simint/source
    objects were rebuilt after libsimint changes -- stale objects without
    the define give "simint 2e3c derivatives not ready yet".
+
+11. General contractions: a shell with ngen>1 is registered as ngen
+   segmented Simint shells (smnt_sh = first, smnt_gsh(nwcsim_goff+g-2) the
+   others, coefficients (g-1)*nprim.. of bas_get_coeff, which returns
+   nprim*ngen numbers).  nwcsim_gen_4c/nwcsim_gen_1e/nwcsim_1cg loop over
+   the contraction combinations and assemble NWChem's layout: function
+   index within a shell = (g-1)*ncart + component (contraction outer),
+   block (l,k,j,i) with l fastest, derivatives (3,4,nint).  Tested with
+   the Roos ANO bases (QA/tests/simint_prefer_roos, fuzz kind "roos").
+12. Alignment: Simint's vector kernels need 64-byte aligned buffers (MA
+   gives them).  Fortran ALLOCATE does not: every scratch buffer the
+   wrappers allocate goes through nwcsim_gblk_get (shift
+   nwcsim_gshift), or an explicit loc()-based shift.  Missing this gives
+   segfaults that depend on addresses (gdb hides them).
+13. The integer returned by simint_compute_eri is NOT the number of
+   integrals for every am combination (e.g. 1 for a (p s|p s) block): only
+   test it for <= 0 (screened), never compare it with the block size.
+14. 1e derivatives (nwcsim_1eh1d): d/dA of a cartesian gaussian is
+   2a(l+1) - l_x(l-1); nwcsim_init registers smnt_up (l+1, coefficients
+   2*alpha*c) and smnt_dn (l-1) for every shell.  The nuclear-position
+   derivative of each point-charge potential is -(dA+dB) (translational
+   invariance), so one potential call per charge.  Needs
+   l+1 <= SIMINT_MAXAM, so build Simint with MAXAM one larger than the
+   largest l you care about.
+15. nmcoef2c uses nwcsim_aa_diag for (a|a) when prefer_sim and Simint is
+   up; otherwise the legacy hf2 loop.  int_norm_2c runs inside int_init
+   in the DFT cd-fit setup.
 
 How to test (all of this lives in the repository)
 -------------------------------------------------
@@ -150,7 +191,8 @@ Limitations / open items
   in module state: not thread safe.  Threaded integrals need per-thread
   state first.
 - cando_sim() assumes the derivative angular-momentum limit equals
-  SIMINT_MAXAM; ostei_config.h has a separate SIMINT_OSTEI_DERIV1_MAXAM.
+  SIMINT_MAXAM; ostei_config.h has a separate SIMINT_OSTEI_DERIV1_MAXAM
+  (equal in the default build).
 - dft:cam_exch is read from the rtdb: after a CAM calculation a later task
   in the same rtdb run will keep prefer_sim off until cam_exch is reset.
 
@@ -268,5 +310,3 @@ _GNUInstallDirs_LAST_CMAKE_INSTALL_PREFIX:INTERNAL=/home/edo/apps/simint8.instal
 SIMINT_MAXAM:STRING=2
 //Maximum derivative level
 SIMINT_MAXDER:STRING=0
-
-

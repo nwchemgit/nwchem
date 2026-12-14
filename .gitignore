@@ -155,3 +155,5 @@ src/util/util_module_avail.F
 src/util/util_nwchem_version.F
 src/util/util_scalapack_info.F
 src/util/util_version.F
+src/NWints/simint/libsimint_source/simint.l5_p5_d1.install/
+src/NWints/simint/libsimint_source/simint.l5_p5_d1/
