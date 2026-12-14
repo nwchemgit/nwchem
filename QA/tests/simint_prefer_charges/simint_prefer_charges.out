@@ -1,4 +1,4 @@
-ARMCI-MPI initialized with 1 process, MPI v3.1
+ARMCI-MPI initialized with 2 processes, MPI v3.1
   Open MPI version       = 4.1.6
   PROGRESS_THREAD        = DISABLED
   EXPLICIT_NB_PROGRESS   = ENABLED
@@ -34,11 +34,10 @@ ARMCI-MPI initialized with 1 process, MPI v3.1
 
 ============================== echo of input deck ==============================
 echo
-title "Simint 1e integrals with COSMO and external point charges"
+title "Simint 1e integrals with external point charges"
 # Needs a build with USE_SIMINT=y.  Not part of doqmtests.
 # int:prefer_simint t sends the overlap/kinetic/nuclear attraction
-# integrals and the integrals with COSMO surface charges and with
-# external point charges (Bq) to Simint.  cc-pVDZ has no SP shells.
+# integrals and the integrals with external point charges (Bq) to Simint.  cc-pVDZ has no SP shells.
 start simint_prefer_charges
 
 set int:prefer_simint t
@@ -58,15 +57,7 @@ scf
   noprint "final vectors analysis"
 end
 
-cosmo
-  minbem 2
-  maxbem 3
-end
 task scf energy
-
-cosmo
-  off
-end
 
 geometry nocenter noautosym noautoz
   H    0.290  -1.478   2.133
@@ -121,20 +112,20 @@ task scf energy
            ---------------
 
     hostname        = oppenheimer
-    program         = /home/jehammond/NWChem/github/bin/LINUX64/nwchem
-    date            = Sun Dec 13 11:19:56 2026
+    program         = ../nwchem.v6
+    date            = Mon Dec 14 11:31:33 2026
 
-    compiled        = Sun_Dec_13_11:11:25_2026
+    compiled        = Sun_Dec_13_16:24:09_2026
     source          = /home/jehammond/NWChem/github
     nwchem branch   = 7.3.1
-    nwchem revision = v7.2.0-beta1-1988-g72cbab4bf8
+    nwchem revision = v7.2.0-beta1-1990-g4a89a54cfb
     ga revision     = 5.9.2
     use scalapack   = F
     input           = simint_prefer_charges.nw
     prefix          = simint_prefer_charges.
     data base       = ./simint_prefer_charges.db
     status          = startup
-    nproc           =        1
+    nproc           =        2
     time left       =     -1s
 
 
@@ -142,8 +133,8 @@ task scf energy
            Memory information
            ------------------
 
-    heap     =     26214396 doubles =      200.0 Mbytes
-    stack    =     26214401 doubles =      200.0 Mbytes
+    heap     =     26214400 doubles =      200.0 Mbytes
+    stack    =     26214397 doubles =      200.0 Mbytes
     global   =     52428800 doubles =      400.0 Mbytes (distinct from heap & stack)
     total    =    104857597 doubles =      800.0 Mbytes
     verify   = yes
@@ -163,8 +154,8 @@ task scf energy
                                 -------------------
 
 
-             Simint 1e integrals with COSMO and external point charges
-             ---------------------------------------------------------
+                  Simint 1e integrals with external point charges
+                  -----------------------------------------------
 
  Scaling coordinates for geometry "geometry" by  1.889725989
  (inverse scale =  0.529177249)
@@ -234,58 +225,11 @@ task scf energy
   library name resolved from: environment
   library file name is: </home/jehammond/NWChem/github/src/basis/libraries/>
   
- in cosmo_initialize ...
-
- solvent parameters
- solvname_short: unkn    
- solvname_long:  unknown                            
- dielec:       78.4000
-
-          ---------------
-          -cosmo- solvent
-          ---------------
- Cosmo: York-Karplus, doi: 10.1021/jp992097l
- dielectric constant -eps-     =  78.40
- screen = (eps-1)/(eps    )    =   0.98724
- surface charge correction     = lagrangian
-
-   van der Waals surface   
- --------------------------
-
- ---------- ATOMIC COORDINATES (A.U.) ------------ VDWR(ANG.) --
-     1    0.54802054   -2.79301501    4.03078553     1.300
-     2   -0.99399587   -3.10293007    4.91706702     1.720
-     3   -1.37761025   -1.86893900    6.19452179     1.300
- number of segments per atom =         32
- number of   points per atom =         32
- atom (   nspa,  nppa )
- ----------------------
-    1 (     18,     0 )       0
-    2 (     26,     0 )       0
-    3 (     17,     0 )       0
- number of -cosmo- surface points =       61
- molecular surface =     42.141 angstrom**2
- molecular volume  =     25.130 angstrom**3
- G(cav/disp)       =      1.071 kcal/mol
- -lineq- algorithm             =   0
- -bem- low  level              =   2
- -bem- from -octahedral-
- gaussian surface charge width =   4.50000
- degree of switching           =   1.00000
- switching function tolerance  =   0.00010
- atomic radii = 
- --------------
-    1  1.000  1.300
-    2  8.000  1.720
-    3  1.000  1.300
- ...... end of -cosmo- initialization ......
-
-
                                  NWChem SCF Module
                                  -----------------
 
 
-             Simint 1e integrals with COSMO and external point charges
+                  Simint 1e integrals with external point charges
 
 
 
@@ -322,7 +266,7 @@ task scf energy
   screen_tol    1.0000000000000000E-022
 
 
- Forming initial guess at       0.0s
+ Forming initial guess at       0.1s
 
 
       Superposition of Atomic Density Guess
@@ -352,16 +296,18 @@ task scf energy
  Final Fock-matrix accuracy:          1.000E-11
  ----------------------------------------------
 
-     COSMO gas phase
  Local filesystem for scratch_dir
 
- Integral file          = ./simint_prefer_charges.aoints.0
- Record size in doubles =    65536    No. of integs per rec  =    43688
- Max. records in memory =        4    Max. records in file   =  1824620
- No. of bits per label  =        8    No. of bits per value  =       64
-
-
  #quartets = 3.081D+03 #integrals = 5.426D+04 #direct =  0.0% #cached =100.0%
+
+
+ Integral file          = ./simint_prefer_charges.aoints.0
+ Record size in doubles =  65536        No. of integs per rec  =  43688
+ Max. records in memory =      3        Max. records in file   = 895659
+ No. of bits per label  =      8        No. of bits per value  =     64
+
+
+File balance: exchanges=     0  moved=     0  time=   0.0
 
 
               iter       energy          gnorm     gmax       time
@@ -370,61 +316,39 @@ task scf energy
                  2      -76.0222075358  1.78D-01  7.63D-02      0.1
                  3      -76.0244328641  1.42D-02  6.06D-03      0.1
                  4      -76.0244480803  3.48D-05  1.64D-05      0.1
-                 5      -76.0244480805  3.09D-10  1.57D-10      0.1
-     COSMO solvation phase
-
-              iter       energy          gnorm     gmax       time
-             ----- ------------------- --------- --------- --------
-                 1      -76.0345581652  9.54D-02  4.43D-02      0.1
-                 2      -76.0355762619  1.09D-02  4.83D-03      0.1
-                 3      -76.0355897272  1.19D-03  5.99D-04      0.2
-                 4      -76.0355898721  1.25D-04  6.33D-05      0.2
-                 5      -76.0355898737  1.32D-05  6.66D-06      0.2
-                 6      -76.0355898737  1.39D-06  7.01D-07      0.2
-                 7      -76.0355898737  1.47D-07  7.38D-08      0.2
-                 8      -76.0355898737  1.56D-08  7.76D-09      0.2
-                 9      -76.0355898737  1.66D-09  8.21D-10      0.2
-                10      -76.0355898737  1.84D-10  8.00D-11      0.3
- 
-                  COSMO solvation results
-                  -----------------------
- 
-                 gas phase energy =       -76.0244480805
-                 sol phase energy =       -76.0355898737
- (electrostatic) solvation energy =         0.0111417933 (    6.99 kcal/mol)
+                 5      -76.0244480805  3.09D-10  1.57D-10      0.2
 
 
        Final RHF  results 
        ------------------ 
 
-         Total SCF energy =    -76.035589873739
-      One-electron energy =   -123.265898224763
-      Two-electron energy =     37.993520328186
+         Total SCF energy =    -76.024448080487
+      One-electron energy =   -123.119162258371
+      Two-electron energy =     37.931912523981
  Nuclear repulsion energy =      9.162801653904
-             COSMO energy =      0.073986368934
 
-        Time for solution =      0.2s
+        Time for solution =      0.1s
 
 
              Final eigenvalues
              -----------------
 
               1      
-    1  -20.5467
-    2   -1.3295
-    3   -0.7143
-    4   -0.5544
-    5   -0.4945
-    6    0.1986
-    7    0.2750
-    8    0.8179
-    9    0.8317
-   10    1.1503
-   11    1.1943
-   12    1.2396
-   13    1.4575
-   14    1.4798
-   15    1.7278
+    1  -20.5463
+    2   -1.3288
+    3   -0.7158
+    4   -0.5471
+    5   -0.4897
+    6    0.1844
+    7    0.2548
+    8    0.8069
+    9    0.8256
+   10    1.1587
+   11    1.2028
+   12    1.2434
+   13    1.4481
+   14    1.4819
+   15    1.7235
 
  center of mass
  --------------
@@ -441,9 +365,9 @@ task scf energy
 
     Atom       Charge   Shell Charges
  -----------   ------   -------------------------------------------------------
-    1 H    1     0.80   0.66  0.06  0.08
-    2 O    8     8.39   2.00  0.81  0.82  2.85  1.90  0.01
-    3 H    1     0.80   0.66  0.06  0.08
+    1 H    1     0.84   0.68  0.07  0.09
+    2 O    8     8.33   2.00  0.82  0.81  2.84  1.84  0.02
+    3 H    1     0.83   0.68  0.07  0.09
 
        Multipole analysis of the density wrt the origin
        ------------------------------------------------
@@ -452,16 +376,16 @@ task scf energy
      -   - - -        -----         ----         -------
      0   0 0 0     -0.000000      0.000000     10.000000
 
-     1   1 0 0      0.499298      0.000000     -8.781557
-     1   0 1 0      0.663269      0.000000    -29.485395
-     1   0 0 1      0.166987      0.000000     49.561844
+     1   1 0 0      0.440992      0.000000     -8.781557
+     1   0 1 0      0.586297      0.000000    -29.485395
+     1   0 0 1      0.147745      0.000000     49.561844
 
-     2   2 0 0     -4.833581      0.000000     10.102359
-     2   1 1 0     -2.229608      0.000000     25.718437
-     2   1 0 1      1.227214      0.000000    -45.425038
-     2   0 2 0     -8.490200      0.000000     88.319266
-     2   0 1 1      3.472593      0.000000   -144.893749
-     2   0 0 2     -2.246049      0.000000    248.039717
+     2   2 0 0     -4.785262      0.000000     10.102359
+     2   1 1 0     -1.982175      0.000000     25.718437
+     2   1 0 1      1.016596      0.000000    -45.425038
+     2   0 2 0     -8.056165      0.000000     88.319266
+     2   0 1 1      3.109066      0.000000   -144.893749
+     2   0 0 2     -2.493274      0.000000    248.039717
 
 
  Parallel integral file used       2 records with       0 large values
@@ -581,7 +505,7 @@ task scf energy
                                  -----------------
 
 
-             Simint 1e integrals with COSMO and external point charges
+                  Simint 1e integrals with external point charges
 
 
 
@@ -619,7 +543,7 @@ task scf energy
   screen_tol    1.0000000000000000E-022
 
 
- Forming initial guess at       0.3s
+ Forming initial guess at       0.2s
 
 
  !! nbf/nmo/basis-name mismatch 
@@ -632,7 +556,7 @@ task scf energy
 
  Loading old vectors from job with title :
 
-Simint 1e integrals with COSMO and external point charges
+Simint 1e integrals with external point charges
 
 
   Load of old vectors failed.   Forcing atomic density guess
@@ -653,7 +577,7 @@ Simint 1e integrals with COSMO and external point charges
  LUMO         =       0.036780
 
 
- Starting SCF solution at       0.3s
+ Starting SCF solution at       0.2s
 
 
 
@@ -668,22 +592,25 @@ Simint 1e integrals with COSMO and external point charges
  Local filesystem for scratch_dir
 
  Integral file          = ./simint_prefer_charges.aoints.0
- Record size in doubles =    65536    No. of integs per rec  =    43688
- Max. records in memory =        9    Max. records in file   =  1824620
- No. of bits per label  =        8    No. of bits per value  =       64
+ Record size in doubles =  65536        No. of integs per rec  =  43688
+ Max. records in memory =      6        Max. records in file   = 895659
+ No. of bits per label  =      8        No. of bits per value  =     64
 
 
  #quartets = 1.471D+04 #integrals = 2.121D+05 #direct =  0.0% #cached =100.0%
 
 
+File balance: exchanges=     0  moved=     0  time=   0.0
+
+
               iter       energy          gnorm     gmax       time
              ----- ------------------- --------- --------- --------
-                 1      -76.0079680571  8.06D-01  3.13D-01      0.3
-                 2      -76.0385304378  1.75D-01  6.12D-02      0.3
-                 3      -76.0406700600  1.44D-02  4.49D-03      0.4
-                 4      -76.0406887817  9.41D-05  3.40D-05      0.4
-                 5      -76.0406887831  4.90D-09  1.75D-09      0.4
-                 6      -76.0406887831  3.39D-11  1.03D-11      0.4
+                 1      -76.0079680571  8.06D-01  3.13D-01      0.2
+                 2      -76.0385304378  1.75D-01  6.12D-02      0.2
+                 3      -76.0406700600  1.44D-02  4.49D-03      0.2
+                 4      -76.0406887817  9.41D-05  3.40D-05      0.3
+                 5      -76.0406887831  4.90D-09  1.75D-09      0.3
+                 6      -76.0406887831  3.39D-11  1.03D-11      0.3
 
 
        Final RHF  results 
@@ -757,10 +684,16 @@ Simint 1e integrals with COSMO and external point charges
      2   0 0 2     -2.571365      0.000000    248.039717
 
 
- Parallel integral file used       5 records with       0 large values
+ Parallel integral file used       6 records with       0 large values
 
 
- Task  times  cpu:        0.2s     wall:        0.2s
+ Task  times  cpu:        0.1s     wall:        0.1s
+
+
+                                NWChem Input Module
+                                -------------------
+
+
  Summary of allocated global arrays
 -----------------------------------
   No active global arrays
@@ -774,17 +707,11 @@ MA usage statistics:
 					      heap	     stack
 					      ----	     -----
 	current number of blocks	         0	         0
-	maximum number of blocks	        21	        27
+	maximum number of blocks	        17	        14
 	current total bytes		         0	         0
-	maximum total bytes		   4733904	  22509928
-	maximum total K-bytes		      4734	     22510
-	maximum total M-bytes		         5	        23
-
-
-                                NWChem Input Module
-                                -------------------
-
-
+	maximum total bytes		   3161008	  22509896
+	maximum total K-bytes		      3162	     22510
+	maximum total M-bytes		         4	        23
 
 
                                      CITATION
@@ -841,5 +768,5 @@ MA usage statistics:
    K. Glaesemann, G. Sandrone, M. Stave, H. Taylor, G. Thomas, J. H. van Lenthe,
                                A. T. Wong, Z. Zhang.
 
- Total times  cpu:        0.4s     wall:        0.4s
+ Total times  cpu:        0.3s     wall:        0.3s
 [0] ARMCI Warning: Freed 1 leaked allocations
