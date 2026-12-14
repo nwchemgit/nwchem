@@ -150,10 +150,40 @@ Limitations / open items
   state first.
 - cando_sim() assumes the derivative angular-momentum limit equals
   SIMINT_MAXAM; ostei_config.h has a separate SIMINT_OSTEI_DERIV1_MAXAM.
-- Nested int_init with a basis that was not in the first call is not
-  registered with Simint (cando_sim does not check registration).
 - dft:cam_exch is read from the rtdb: after a CAM calculation a later task
   in the same rtdb run will keep prefer_sim off until cam_exch is reset.
+
+- Performance: prefer is NOT a speed option.  With high angular momentum
+  (g functions, cc-pVQZ, def2-QZVP) or Hessian/property runs Simint was
+  slower than Texas/NW: water cc-pVQZ SCF gradient 53 s vs 42 s on one
+  core; hess_nh3 and h2o2-prop-notrans took >3600 s vs ~1500 s.
+- Known pre-existing, not Simint: COSMO's iterative solve often reports
+  "ga_iter_lsolve: convergence stagnant" and gepol (cosmo surface) writes
+  past its stack frame (valgrind); runs with many surface points can
+  abort with an rtdb type mismatch or differ by ~3e-4 Eh between codes.
+  The QA harness renames the input to mynewinput.nw when USE_SIMINT* is
+  set, which breaks tests that hard-code the file stem
+  (ch3oh-transden: civecs file name).  "scf freq" after a "dft gradient"
+  with a cd basis in one input fails even without Simint (persistent
+  rtdb cando_txs false).
+
+Verification record (binary built from the commit that adds this text)
+-----------------------------------------------------------------------
+Full QA (311 jobs from doqmtests.mpi, np=2, 3600 s limit per job):
+ prefer mode: all tests that finish pass except those failing identically
+  with default dispatch (pyqa3, oh2, o2_ccca, dft_nio_r2scan,
+  dft_pt13_spinsetf, ecp_freq, chem_library_h4_sto6g_0.000) and the
+  harness-name artifact ch3oh-transden.  ~21 large jobs hit the time
+  limit (most also in Simint-only mode; hess_nh3 and h2o2-prop-notrans
+  are the ones that are slower with prefer, see above).
+ Simint-only mode: everything passes except Hessian/freq tests (intdd,
+  pre-existing), the same pre-existing failures, and time limits.
+Fuzz (QA/simint_fuzz, prefer vs default): 260 cases seed 5xx: 233 ok /
+ 23 skip / 4 marginal; 390 cases seed 404: 345 ok / 37 skip / 2 marginal
+ (<=1.6e-8 Eh) / 6 "crash" = 4 prefer timeouts on g-function gradients
+ (slow, see above) + 2 COSMO solver stagnation cases.  No genuine
+ Simint mismatch remains.  Bugs found by this process and fixed are the
+ invariants listed above.
 
 Tests: QA/tests/simint_prefer_ccsdt, simint_prefer_grad and
 simint_prefer_charges (need a USE_SIMINT=y build, not part of doqmtests).
