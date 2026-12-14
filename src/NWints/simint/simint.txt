@@ -215,7 +215,7 @@ Verification record (QA and first fuzz rounds: MAXAM=3 library; see fuzz round 5
 -----------------------------------------------------------------------
 Full QA (311 jobs from doqmtests.mpi, np=2, 3600 s limit per job):
  prefer mode: all tests that finish pass except those failing identically
-  with default dispatch (pyqa3, oh2, o2_ccca, dft_nio_r2scan,
+  with default dispatch (pyqa3, oh2, dft_nio_r2scan,
   dft_pt13_spinsetf, ecp_freq, chem_library_h4_sto6g_0.000) and the
   harness-name artifact ch3oh-transden.  ~21 large jobs hit the time
   limit (most also in Simint-only mode; hess_nh3 and h2o2-prop-notrans
@@ -236,6 +236,18 @@ Fuzz round 5 (MAXAM=5 library, 300 cases, seed 505, np=1): 269 ok / 25 skip
  agree to 1e-12.  With MAXAM=5 no g-function case falls back.  The full
  311-test QA was NOT repeated with the MAXAM=5 binary; only hess_nh3 and
  h2o2-prop-notrans (timing, completed) and the fuzz were.
+
+Final verification (MAXAM=5 library, general contractions, direct intd_2e4c
+callers, 1e derivatives, int_1cg/int_norm_2c):
+ Full QA, prefer mode, np=2, 3600 s limit: every job that finished within
+  the limit passes (esp matches its reference); the heaviest jobs (e.g.
+  h2o2-response) hit the time limit.  New tests: simint_prefer_roos
+  (Roos ANO general contractions, SCF + cd-fit DFT gradient).
+ Fuzz round 6 (320 cases, seed 606, new 'roos' kind): 284 ok / 30 skip /
+  5 marginal (random synthetic bases <=4e-7 Eh, one cdfit case at 1.3e-7
+  from the hf1sp accuracy issue, identical with the previous binary) /
+  1 SCF-convergence-edge case (energies agree to 1.8e-9).  All 24 roos
+  cases agree.
 
 Tests: QA/tests/simint_prefer_ccsdt, simint_prefer_grad and
 simint_prefer_charges (need a USE_SIMINT=y build, not part of doqmtests).
