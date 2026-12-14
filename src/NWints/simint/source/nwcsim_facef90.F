@@ -26,10 +26,10 @@ c      type(c_simint_multi_shellpair), target :: msh
       integer :: max_der, max_ang
       integer :: mxmx
       integer :: iat,icset,ic1,ic2
-      integer :: nprim, l
+      integer :: nprim, l, mxcf, ig, lseen
       integer :: ncontr, isphere
       character*16 tag 
-      integer l_coef,k_coef,l_exp,k_exp
+      integer l_coef,k_coef,l_exp,k_exp,l_coef2,k_coef2
       double precision coord(3)
       double precision q
       integer nwcsim_maxam
@@ -83,6 +83,7 @@ c     (e.g. IAO/projection bases created after the first init) can bring
 c     new bases; those used to stay unregistered while cando_sim() said
 c     "yes" for them.
 c
+      lseen = 0
       do ibasis=1,nbas
          basis = bases(ibasis) 
          bas = basis + BASIS_HANDLE_OFFSET
@@ -95,8 +96,24 @@ c     offset=-565
      C        call errquit(' bas_nprim_cn_max failed ',0,BASIS_ERR)
          if (.not. MA_Push_Get(MT_Dbl,mxmx,'simexp',l_exp,k_exp))
      C        call errquit(' simint wrk ',mxmx,MA_ERR)
-         if (.not. MA_Push_Get(MT_Dbl,mxmx,'simcoef',l_coef,k_coef))
-     C        call errquit(' simint wrk ',mxmx, MA_ERR)
+c        coefficients of general contractions: nprim*ngen per shell
+         mxcf = mxmx
+         geom  = ibs_geom(bas)
+         natoms   =  ncenter(geom)
+         do iat=1,natoms
+            if (.not.bas_ce2cnr(basis,iat,ic1,ic2))
+     &           call errquit(pname//'Exiting ',12, BASIS_ERR)
+            do icset = ic1,ic2
+               if (.not.bas_continfo(basis, icset,
+     &              l, nprim, ncontr, isphere))
+     &              call errquit(pname//'Exiting ',13, BASIS_ERR)
+               mxcf = max(mxcf,nprim*ncontr)
+            enddo
+         enddo
+         if (.not. MA_Push_Get(MT_Dbl,mxcf,'simcoef',l_coef,k_coef))
+     C        call errquit(' simint wrk ',mxcf, MA_ERR)
+         if (.not. MA_Push_Get(MT_Dbl,mxcf,'simcoef2',l_coef2,k_coef2))
+     C        call errquit(' simint wrk ',mxcf, MA_ERR)
          geom  = ibs_geom(bas)
 c
          natoms   =  ncenter(geom)
@@ -113,6 +130,7 @@ c     shells above the library's MAXAM cannot be computed by Simint.
 c     With int:prefer_simint (other codes still enabled) they are left
 c     to those codes: cando_sim() returns false for them. Otherwise
 c     (e.g. Simint-only CI mode) this is fatal.
+               lseen = max(lseen,l)
                if(l.gt.nwcsim_maxam()) then
                   if(.not.prefer_sim) call errquit(
      p              pname//' simint library maxam too small ',
@@ -135,6 +153,45 @@ c     (e.g. Simint-only CI mode) this is fatal.
      C              coord(1), coord(2), coord(3),
      &              dbl_mb(k_exp), dbl_mb(k_coef), 
      L              smnt_sh(nwcsim_noshell(bas),bas))
+c     ladder shells for 1e derivatives (first contraction only; general
+c     contractions are not allowed in intd_1eh1)
+               nwcsim_hasup(nwcsim_noshell(bas),bas)=.false.
+               nwcsim_hasdn(nwcsim_noshell(bas),bas)=.false.
+               if (l.ge.0 .and. l+1.le.nwcsim_maxam()) then
+                  do ig=1,nprim
+                     dbl_mb(k_coef2+ig-1) =
+     &                    2.0d0*dbl_mb(k_exp+ig-1)*dbl_mb(k_coef+ig-1)
+                  enddo
+                  call simint_initialize_shell(
+     S                 smnt_up(nwcsim_noshell(bas),bas))
+                  call simint_create_shell(nprim, l+1,
+     C                 coord(1), coord(2), coord(3),
+     &                 dbl_mb(k_exp), dbl_mb(k_coef2),
+     L                 smnt_up(nwcsim_noshell(bas),bas))
+                  nwcsim_hasup(nwcsim_noshell(bas),bas)=.true.
+                  if (l.ge.1) then
+                     call simint_initialize_shell(
+     S                    smnt_dn(nwcsim_noshell(bas),bas))
+                     call simint_create_shell(nprim, l-1,
+     C                    coord(1), coord(2), coord(3),
+     &                    dbl_mb(k_exp), dbl_mb(k_coef),
+     L                    smnt_dn(nwcsim_noshell(bas),bas))
+                     nwcsim_hasdn(nwcsim_noshell(bas),bas)=.true.
+                  endif
+               endif
+               nwcsim_ngen(nwcsim_noshell(bas),bas)=ncontr
+               nwcsim_goff(nwcsim_noshell(bas),bas)=nwcsim_ngsub+1
+               do ig=2,ncontr
+                  if(nwcsim_ngsub.ge.nwcsim_max_gsub) call errquit(
+     &              pname//' too many general contraction shells',
+     &              nwcsim_max_gsub,BASIS_ERR)
+                  nwcsim_ngsub=nwcsim_ngsub+1
+                  call simint_initialize_shell(smnt_gsh(nwcsim_ngsub))
+                  call simint_create_shell(nprim, l,
+     C              coord(1), coord(2), coord(3),
+     &              dbl_mb(k_exp), dbl_mb(k_coef+(ig-1)*nprim),
+     L              smnt_gsh(nwcsim_ngsub))
+               enddo
 c     dummy shell for 3c-
                dbl_mb(k_exp)=0d0
                dbl_mb(k_coef)=1d0
@@ -148,6 +205,26 @@ c     dummy shell for 3c-
      E        ' pop stack failed ',l_exp,0)
          nwcsim_maxang = max(nwcsim_maxang, max_ang)
       enddo ! basis loop
+c
+c     int:prefer_simint with shells the library cannot do: tell the user
+c
+      if (prefer_sim .and. lseen.gt.nwcsim_maxam() .and.
+     &    .not.nwcsim_warned) then
+         nwcsim_warned = .true.
+         if (ga_nodeid().eq.0) then
+            write(luout,*)
+            write(luout,*) ' WARNING: int:prefer_simint is set but the',
+     &           ' basis has shells with l =',lseen
+            write(luout,*) '          and the Simint library was built',
+     &           ' with SIMINT_MAXAM =',nwcsim_maxam()
+            write(luout,*) '          Those shells use the slower',
+     &           ' NWChem integral codes.'
+            write(luout,*) '          Rebuild Simint with SIMINT_MAXAM',
+     &           ' >=',lseen,'(see src/NWints/simint/simint.txt)'
+            write(luout,*)
+            call util_flush(luout)
+         endif
+      endif
 c
 c     scratch memory.  This must be redone on EVERY call: int_init,
 c     intd_init and intdd_init all start with int_mem_zero()+exact*_mem,
@@ -207,8 +284,19 @@ c
          do icsh=1,nwcsim_noshell(bas)
             call simint_free_shell(smnt_sh(icsh,bas))
             call simint_free_shell(zero_sh(icsh,bas))
+            if (nwcsim_hasup(icsh,bas))
+     &         call simint_free_shell(smnt_up(icsh,bas))
+            if (nwcsim_hasdn(icsh,bas))
+     &         call simint_free_shell(smnt_dn(icsh,bas))
+            nwcsim_hasup(icsh,bas)=.false.
+            nwcsim_hasdn(icsh,bas)=.false.
          enddo
       enddo
+      do icsh=1,nwcsim_ngsub
+         call simint_free_shell(smnt_gsh(icsh))
+      enddo
+      nwcsim_ngsub=0
+      nwcsim_ngen=1
       call nwcsim_clearcache()
       endif
       call simint_finalize()

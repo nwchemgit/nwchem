@@ -142,6 +142,9 @@ ckw
       double precision roff(3)
       integer txs_i, txs_j, txs_k, txs_l
       logical status_nw, status_txs, status_sim
+      integer nint_fin, jj
+      integer simnbf
+      external simnbf
       logical dum_log
       integer nintzero, num_quart, dummy_lab
       double precision q4
@@ -283,14 +286,12 @@ ckw
         status_nw = .false.
       endif
       status_sim = cando_sim(brain,ish,jsh).and.cando_sim(ketin,ksh,lsh)
-c     int:prefer_simint: use Simint ahead of NWChem's own code, but only
-c     (a) when the library has first derivatives and (b) when called
-c     through the blocked interface (intbd_nw_2e4c), which knows how to
-c     unpack Simint's output layout.  Other callers of intd_2e4c (e.g.
-c     dftg_grad2) expect NWChem's layout and idatom summation and keep
-c     using the NWChem code.
+c     int:prefer_simint: use Simint ahead of NWChem's own code when the
+c     library has first derivatives.  The blocked interface
+c     (intbd_nw_2e4c) unpacks Simint's (3,4,nint) layout itself; direct
+c     callers (e.g. dftg_grad2) get NWChem's (nint,3,4) layout: the
+c     sim branch below transposes for them.
 #ifdef SIMINT_GRADIENT
-      if (prefer_sim .and. .not.intd_2e4c_blocked) status_sim = .false.
       if (prefer_sim .and. status_sim .and. .not.status_rel) then
         status_nw = .false.
       endif
@@ -390,7 +391,8 @@ c
         if(nint_ck.ne.0) then
            nint_ck=        
      i          int_nbf_x(itype)*int_nbf_x(jtype)*
-     k          int_nbf_x(ktype)*int_nbf_x(ltype)
+     k          int_nbf_x(ktype)*int_nbf_x(ltype)*
+     g          igen*jgen*kgen*lgen
 
 c     skip for sp
            if((bas_spherical(bra).or.bas_spherical(ket)).and.
@@ -407,6 +409,29 @@ c     skip for sp
      &          itype,jtype,ktype,ltype,igen,jgen,kgen,lgen,
      &          bas_spherical(bra),bas_spherical(ket),idatom,
      T          .true.)
+           elseif (.not.intd_2e4c_blocked) then
+c     direct callers need the translational-invariance bookkeeping too
+              call intd_sum_sim(eri,nint_ck,idatom,iatom,jatom,katom,
+     &             latom)
+           endif
+c
+c     Direct callers (not intbd_nw_2e4c) expect NWChem's layout
+c     eri(nint,3,4); Simint's is (3,4,nint).  Transpose here.
+           if (.not.intd_2e4c_blocked) then
+              nint_fin = igen*jgen*kgen*lgen
+              nint_fin = nint_fin*simnbf(itype,bas_spherical(bra))
+     &            *simnbf(jtype,bas_spherical(bra))
+     &            *simnbf(ktype,bas_spherical(ket))
+     &            *simnbf(ltype,bas_spherical(ket))
+              if (12*nint_fin.gt.lscr) call errquit(
+     &            'intd_2e4c: lscr too small to reorder Simint',
+     &            12*nint_fin,INT_ERR)
+              do ii=1,nint_fin
+                 do jj=1,12
+                    scr(ii+nint_fin*(jj-1)) = eri(jj+12*(ii-1))
+                 enddo
+              enddo
+              call dcopy(12*nint_fin,scr,1,eri,1)
            endif
         endif
 #else
@@ -762,3 +787,16 @@ cc!deC$ SIMD
       end
 c=====================================================
 C> @}
+      integer function simnbf(type,spherical)
+c     number of functions of one shell component: cartesian or spherical
+      implicit none
+#include "nwc_const.fh"
+#include "int_nbf.fh"
+      integer type
+      logical spherical
+      if (spherical) then
+         simnbf = int_nbf_s(type)
+      else
+         simnbf = int_nbf_x(type)
+      endif
+      end

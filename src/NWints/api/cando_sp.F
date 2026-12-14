@@ -940,7 +940,6 @@ c.... check ish
         mytype = infbs_cont(CONT_TYPE,ucont,basis)
         cando_sim = cando_sim .and.(mytype.gt.-1)
      &       .and.(mytype.le.nwcsim_maxam())
-     &       .and.(infbs_cont(CONT_NGEN,ucont,basis).eq.1)
       endif
 c
 c.... check jsh
@@ -949,7 +948,6 @@ c.... check jsh
         mytype = infbs_cont(CONT_TYPE,ucont,basis)
         cando_sim = cando_sim .and.(mytype.gt.-1)
      &       .and.(mytype.le.nwcsim_maxam())
-     &       .and.(infbs_cont(CONT_NGEN,ucont,basis).eq.1)
       endif
 c
 c     add check if ish and jsh are stored in c_simint_shell
