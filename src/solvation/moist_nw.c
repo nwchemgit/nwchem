@@ -56,8 +56,11 @@ void moist_nw_finalize_(void) {}
 #else
 
 #include <stdbool.h>
-#include "moist.h"
 #include "moist_ints.h"
+
+/* GNUmakefile tracks this optional header because depend.x ignores #if guards. */
+#define MOIST_API_HEADER "moist.h"
+#include MOIST_API_HEADER
 
 /* ---------------------------------------------------------------------------------------------------
  * state

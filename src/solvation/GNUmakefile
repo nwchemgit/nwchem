@@ -42,6 +42,10 @@ HEADERS = ../property/prop.fh ../property/atomdata.fh cosmoP.fh cosmo_params.fh
 include ../config/makefile.h
 include ../config/makelib.h
 
+ifdef MOIST_HOME
+$(LIBRARY_PATH)(moist_nw.o): $(MOIST_HOME)/include/moist.h
+endif
+
   ifeq ($(FLANG_NEW),true)
             FOPTIONS += -fno-automatic
   endif
