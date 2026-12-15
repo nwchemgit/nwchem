@@ -3673,6 +3673,13 @@ ifdef USE_SIMINT
 endif
 
 
+ifdef USE_LIBCINT
+    ifndef LIBCINT_HOME
+        LIBCINT_HOME=$(NWCHEM_TOP)/src/NWints/libcint/libcint_source/libcint_install
+    endif
+    EXTRA_LIBS += -L$(LIBCINT_HOME)/lib -lcint
+endif
+
 ifdef BUILD_PLUMED
     NW_CORE_SUBDIRS += libext
     PATH := $(NWCHEM_TOP)/src/libext/bin:$(PATH)

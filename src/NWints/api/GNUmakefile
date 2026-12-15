@@ -16,9 +16,12 @@ ifdef USE_SIMINT
            LIB_DEFINES +=  -DSIMINT_GRADIENT
       endif
 endif
+ifdef USE_LIBCINT
+      LIB_DEFINES += -DUSE_LIBCINT
+endif
 
 
-    OBJ = cando_sp.o     exact_mem.o    exactd_mem.o \
+    OBJ = cando_sp.o cando_cint.o     exact_mem.o    exactd_mem.o \
           int_1cg.o      int_1e3ov.o    int_1estv.o \
           int_2e2c.o     int_2e3c.o \
           int_acc.o      int_canon.o \

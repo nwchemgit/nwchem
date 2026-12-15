@@ -1,0 +1,113 @@
+libcint integral back end for NWChem
+=====================================
+
+libcint (https://github.com/sunqm/libcint, Apache-2.0, Qiming Sun) is an
+analytic Gaussian integral library with a uniform C API, thread safe,
+supporting angular momenta up to l = 15 and general contractions.  This
+directory wires it into NWChem as an additional integral code.  It is
+never the default: it is compiled in with USE_LIBCINT=y and used only
+when the input says so.
+
+1. Build
+--------
+   export USE_LIBCINT=y            (mandatory)
+   cd $NWCHEM_TOP/src/NWints
+   make
+   cd ..; make link
+
+libcint_source/build_libcint.sh downloads libcint (LIBCINT_VERSION,
+default 6.2.1), builds a static library with cmake and installs it in
+libcint_source/libcint_install.  Environment variables:
+   LIBCINT_SRC      use an existing source tree
+   LIBCINT_SKIPBLD  do not build libcint (library already in
+                    libcint_install, or LIBCINT_HOME points to it)
+   LIBCINT_HOME     install prefix to link against (lib/libcint.a,
+                    include/cint.h)
+   CC, CMAKE        compiler / cmake as for Simint
+
+Disk and build time are small (about 15 s).
+
+2. Use
+------
+   set int:prefer_cint t
+
+libcint is then tried first, per shell quartet/triplet/pair, wherever it
+can do the job; everything else (SP shells, ECP, spin-orbit, finite
+nuclei, relativistic, multipoles, ...) is done by the usual codes in the
+same run.  It is ignored for CAM/LC functionals (dft:cam_exch), whose
+attenuated integrals only NWChem's own code provides.  Without
+USE_LIBCINT=y the flag has no effect.
+When libcint is active the output contains "Using libcint integral
+package".  NWCCINT_STATS=1 in the environment prints, at termination of
+each integral initialisation, how many calls each libcint entry point
+got (stderr) -- the quickest check that libcint really did the work.
+
+QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
+"set int:prefer_cint t" in front of every input).
+
+3. What goes to libcint (src/NWints/api, gate = cando_cint())
+------------------------------------------------------------
+ entry point                      libcint code
+ int_2e4c, int_l2e4c, intb_*      nwccint_hf2     int2e_cart
+ int_2e3c                         nwccint_hf2_3c  int3c2e_cart
+ int_2e2c                         nwccint_hf2_2c  int2c2e_cart
+ intd_2e4c, intbd_*               nwccint_hf2d    int2e_ip1_cart (x3)
+ intd_2e3c                        nwccint_hf2d_3c int3c2e_ip1/ip2_cart
+ intd_2e2c                        nwccint_hf2d_2c int2c2e_ip2_cart
+ int_1estv (S, T, V)              nwccint_hf1     int1e_ovlp/kin/nuc_cart
+                                  (only without ECP, spin-orbit, finite
+                                   nuclei, relativistic; V needs the
+                                   nuclei registered at init)
+ intd_1eh1 (1e derivatives)       nwccint_1eh1d   int1e_ipkin_cart,
+                                                  int1e_iprinv_cart
+ intb_init4c / intbd_init4c       skip the Texas blocking when
+                                  prefer_cint, so the per-quartet route
+                                  (and thus libcint) is taken
+ cando_cint(basis,ish,jsh) is false for SP shells (type -1) and when
+ libcint is not initialised.  General contractions (ANO/Roos) and l up to
+ 15 are handled natively by libcint.
+
+Not (yet) done by libcint: int_1eefc/int_1eefc1/int_1efde (COSMO, Bq,
+FDE point-charge potentials), 1e multipoles, second derivatives
+(Hessians: intdd_*, libcint has ipip/ipvip integrals), range-separated
+integrals, nuc/ECP/spin-orbit.  These use NWChem's own code.
+
+4. Design (follows the Simint interface)
+----------------------------------------
+- nwccint_init (called from int_init/intd_init when prefer_cint) registers
+  every shell of every basis (nwccint_shell) and the nuclei
+  (nwccint_atom) in the C tables atm/bas/env of src/NWints/libcint/source/
+  nwccint.c; cint_sh(ish,basis) maps NWChem shells to libcint shells.
+  nwccint_terminate (int_term/intd_term) frees everything.
+- Cartesian blocks are computed and NWChem's own spcart transformation
+  does the spherical transformation, exactly as for Simint.
+- Coefficients: NWChem's bas_get_coeff are for plain x^a y^b z^c exp(-a r^2)
+  primitives.  libcint multiplies s and p functions by sqrt((2l+1)/(4 pi));
+  nwccint_shell divides the coefficients by that factor for l = 0, 1.
+- Block order: NWChem's blocks have the last shell fastest, libcint's the
+  first.  The 4c/3c/2c integrals are symmetric under reversal of the shell
+  list, so shells are handed to libcint in reverse order and no copy is
+  needed.  Within a shell the function index is (contraction-1)*ncart +
+  component in both.
+- Derivatives: libcint's "ip" integrals differentiate the basis function
+  with respect to the electron coordinate, i.e. -d/dcentre, so blocks are
+  multiplied by -1.  NWChem wants eri(nint,3,4); libcint differentiates the
+  first function only, which for most centres is not NWChem's fastest
+  index, so nwccint_eri4d uses another shell order plus a permutation, and
+  gets the last centre from translational invariance.  The result is in
+  NWChem's own layout, so intd_2e4c continues with the usual
+  intd_sum/intd_2ec2s and the blocked callers use their normal unpacking.
+- 1e derivatives need the nuclear derivative of every charge: for each
+  charge <grad i|1/r_C|j> and <grad j|1/r_C|i> are computed; the charge
+  centre gets -(dA+dB).
+- Charges are stored as libcint FRAC_CHARGE_NUC.  libcint takes abs() of
+  the integer charge slot, which turned negative Bq charges into positive
+  ones (found by simint_prefer_charges).  Rule: never use CHARGE_OF.
+- Screened blocks (libcint returns 0) are zero-filled in C.
+- nwccint_nuc_match compares the point charges int_1estv is asked for with
+  the ones registered at init; if they differ (external charges added
+  elsewhere) libcint is not used for V.
+
+5. Verification
+---------------
+See the end of this file.

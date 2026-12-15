@@ -274,7 +274,9 @@ do
   # USE_SIMINT_PREFER=1 : try Simint first for every integral entry point it
   #                       supports, keeping the other codes as fallbacks
   #                       (see src/NWints/simint/simint.txt). Can be combined.
-  if [[ ! -z "$USE_SIMINT" || ! -z "$USE_SIMINT_PREFER" ]]; then
+  # USE_CINT_PREFER=1   : try libcint first for every shell it can do (build
+  #                       with USE_LIBCINT=y, see src/NWints/libcint/libcint.txt)
+  if [[ ! -z "$USE_SIMINT" || ! -z "$USE_SIMINT_PREFER" || ! -z "$USE_CINT_PREFER" ]]; then
       rm -f mynewinput.nw
       # the simint_prefer_* tests need the other codes left on as fallbacks
       if [[ ! -z "$USE_SIMINT" && "$TESTDIR" != *simint_prefer_* ]]; then
@@ -284,9 +286,12 @@ do
       if [[ ! -z "$USE_SIMINT_PREFER" ]]; then
           echo 'set int:prefer_simint t'  >> mynewinput.nw
       fi
+      if [[ ! -z "$USE_CINT_PREFER" ]]; then
+          echo 'set int:prefer_cint t'  >> mynewinput.nw
+      fi
       cat ${INPUTFILE} >> mynewinput.nw
       INPUTFILE=`pwd`/mynewinput.nw
-      echo INPUTFILE modified for Simint is ${INPUTFILE}
+      echo INPUTFILE modified for Simint/libcint is ${INPUTFILE}
   fi
   # copy movecs for ducc test
    [ -f ${TESTDIR}/*.movecs ] && cp ${TESTDIR}/*movecs ${SCRATCHDIR}
