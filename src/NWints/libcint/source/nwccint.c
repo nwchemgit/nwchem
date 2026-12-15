@@ -36,6 +36,15 @@ static double  *env = NULL;
 static int      natm = 0, nbas = 0, cap_atm = 0, cap_bas = 0;
 static size_t   nenv = 0, cap_env = 0;
 static CINTOpt *opt_eri = NULL;
+/* optimizers of the derivative and 3c/2c integrals, built on first use
+   (they depend on the shell tables, so they are dropped at every commit) */
+#define NOPT 16
+static CINTOpt *opts[NOPT];
+static void drop_opts(void)
+{
+  int k;
+  for (k = 0; k < NOPT; k++) if (opts[k]) { CINTdel_optimizer(&opts[k]); opts[k] = NULL; }
+}
 static double  *cache = NULL;
 static size_t   cache_n = 0;
 static double  *wrk = NULL;
@@ -72,6 +81,7 @@ void nwccint_reset(void)
   }
   memset(ncall, 0, sizeof(ncall));
   if (opt_eri) { CINTdel_optimizer(&opt_eri); opt_eri = NULL; }
+  drop_opts();
   free(atm); free(bas); free(env); free(cache); free(wrk);
   atm = bas = NULL; env = NULL; cache = NULL; wrk = NULL;
   natm = nbas = cap_atm = cap_bas = 0;
@@ -152,6 +162,7 @@ int nwccint_shell(int l, int nprim, int nctr, const double *expo,
 void nwccint_commit(void)
 {
   if (opt_eri) { CINTdel_optimizer(&opt_eri); opt_eri = NULL; }
+  drop_opts();
   if (nbas > 0) int2e_optimizer(&opt_eri, atm, natm, bas, nbas, env);
   committed = 1;
 }
@@ -177,6 +188,12 @@ typedef CACHE_SIZE_T (*intfn)(double *, FINT *, FINT *, FINT *, FINT, FINT *, FI
 
 /* generic driver: calls fn for the shells in shls[0..n-1] (libcint
    order); zero-fills out if everything is screened.  nout = block size */
+static CINTOpt *get_cintopt(int k, CINTOptimizerFunction *f)
+{
+  if (!opts[k]) f(&opts[k], atm, natm, bas, nbas, env);
+  return opts[k];
+}
+
 static int drive(intfn fn, int *shls, size_t nout, int ncomp, double *out, CINTOpt *opt)
 {
   size_t ncache = (size_t)fn(NULL, NULL, shls, atm, natm, bas, nbas, env, opt, NULL);
@@ -204,7 +221,7 @@ int nwccint_eri3(int a, int b, int c, double *out)
   ncall[1]++;
   int shls[3] = { c, b, a };
   size_t n = nfun(a) * nfun(b) * nfun(c);
-  return drive(int3c2e_cart, shls, n, 1, out, NULL);
+  return drive(int3c2e_cart, shls, n, 1, out, get_cintopt(0, int3c2e_optimizer));
 }
 
 /* (a|b) -> out(b,a) */
@@ -256,11 +273,11 @@ int nwccint_eri4d(int a, int b, int c, int d, double *out)
   int sh[4];
   /* centre D: (dc|ba), first = D, layout d fastest */
   sh[0] = d; sh[1] = c; sh[2] = b; sh[3] = a;
-  not0 |= drive(int2e_ip1_cart, sh, n, 3, dD, NULL);
+  not0 |= drive(int2e_ip1_cart, sh, n, 3, dD, get_cintopt(1, int2e_ip1_optimizer));
   scale_neg(dD, 3*n);
   /* centre C: (cd|ab), layout c fastest -> permute to d fastest */
   sh[0] = c; sh[1] = d; sh[2] = a; sh[3] = b;
-  not0 |= drive(int2e_ip1_cart, sh, n, 3, tmp, NULL);
+  not0 |= drive(int2e_ip1_cart, sh, n, 3, tmp, get_cintopt(1, int2e_ip1_optimizer));
   for (comp = 0; comp < 3; comp++) {
     const double *s = tmp + comp*n; double *t = dC + comp*n;
     for (ib = 0; ib < nb; ib++) for (ia = 0; ia < na; ia++)
@@ -269,7 +286,7 @@ int nwccint_eri4d(int a, int b, int c, int d, double *out)
   }
   /* centre B: (ba|dc), layout b fastest */
   sh[0] = b; sh[1] = a; sh[2] = d; sh[3] = c;
-  not0 |= drive(int2e_ip1_cart, sh, n, 3, tmp, NULL);
+  not0 |= drive(int2e_ip1_cart, sh, n, 3, tmp, get_cintopt(1, int2e_ip1_optimizer));
   for (comp = 0; comp < 3; comp++) {
     const double *s = tmp + comp*n; double *t = dB + comp*n;
     for (ib = 0; ib < nb; ib++) for (ia = 0; ia < na; ia++)
@@ -289,9 +306,9 @@ int nwccint_eri3d(int a, int b, int c, double *out)
   int sh[3] = { c, b, a }, not0 = 0;
   double *dA = out, *dX = out + 3*n, *dB = out + 6*n, *dC = out + 9*n;
   memset(dX, 0, 3*n*sizeof(double));
-  not0 |= drive(int3c2e_ip1_cart, sh, n, 3, dC, NULL);   /* first centre = c */
+  not0 |= drive(int3c2e_ip1_cart, sh, n, 3, dC, get_cintopt(2, int3c2e_ip1_optimizer));   /* first centre = c */
   scale_neg(dC, 3*n);
-  not0 |= drive(int3c2e_ip2_cart, sh, n, 3, dA, NULL);   /* auxiliary a */
+  not0 |= drive(int3c2e_ip2_cart, sh, n, 3, dA, get_cintopt(3, int3c2e_ip2_optimizer));   /* auxiliary a */
   scale_neg(dA, 3*n);
   for (i = 0; i < 3*n; i++) dB[i] = -(dA[i] + dC[i]);
   return not0;
@@ -306,7 +323,7 @@ int nwccint_eri2d(int a, int b, double *out)
   double *dA = out, *dX = out + 3*n, *dB = out + 6*n, *dY = out + 9*n;
   memset(dX, 0, 3*n*sizeof(double));
   memset(dY, 0, 3*n*sizeof(double));
-  not0 = drive(int2c2e_ip2_cart, sh, n, 3, dA, NULL);    /* second centre = a */
+  not0 = drive(int2c2e_ip2_cart, sh, n, 3, dA, get_cintopt(4, int2c2e_ip2_optimizer));    /* second centre = a */
   scale_neg(dA, 3*n);
   for (i = 0; i < 3*n; i++) dB[i] = -dA[i];
   return not0;
@@ -387,10 +404,10 @@ static void d2_pack(const d2set *t, double *out)
 
 /* compute one libcint second-derivative function (9 components) with the
    shells in sh[0..nsh-1], permute it into slot M[P][Q] */
-static int d2_comp(d2set *t, intfn fn, const int *sh, const int *pos,
+static int d2_comp(d2set *t, intfn fn, CINTOpt *opt, const int *sh, const int *pos,
                    const size_t *dims, int P, int Q, double *raw)
 {
-  int mu, not0 = drive(fn, (int *)sh, t->n, 9, raw, NULL);
+  int mu, not0 = drive(fn, (int *)sh, t->n, 9, raw, opt);
   for (mu = 0; mu < 9; mu++) permute4(raw + (size_t)mu*t->n, t->m[P][Q][mu], pos, dims);
   return not0;
 }
@@ -408,12 +425,12 @@ int nwccint_eri4dd(int a, int b, int c, int d, double *out)
   d2set t;
   double *raw = (double *)malloc(9*n*sizeof(double));
   d2_alloc(&t, n);
-  not0 |= d2_comp(&t, int2e_ipip1_cart,  sh_abcd, pos_abcd, dims, 0, 0, raw);
-  not0 |= d2_comp(&t, int2e_ipip1_cart,  sh_bacd, pos_bacd, dims, 1, 1, raw);
-  not0 |= d2_comp(&t, int2e_ipip1_cart,  sh_cdab, pos_cdab, dims, 2, 2, raw);
-  not0 |= d2_comp(&t, int2e_ipvip1_cart, sh_abcd, pos_abcd, dims, 0, 1, raw);
-  not0 |= d2_comp(&t, int2e_ip1ip2_cart, sh_abcd, pos_abcd, dims, 0, 2, raw);
-  not0 |= d2_comp(&t, int2e_ip1ip2_cart, sh_bacd, pos_bacd, dims, 1, 2, raw);
+  not0 |= d2_comp(&t, int2e_ipip1_cart, get_cintopt(5, int2e_ipip1_optimizer),  sh_abcd, pos_abcd, dims, 0, 0, raw);
+  not0 |= d2_comp(&t, int2e_ipip1_cart, get_cintopt(5, int2e_ipip1_optimizer),  sh_bacd, pos_bacd, dims, 1, 1, raw);
+  not0 |= d2_comp(&t, int2e_ipip1_cart, get_cintopt(5, int2e_ipip1_optimizer),  sh_cdab, pos_cdab, dims, 2, 2, raw);
+  not0 |= d2_comp(&t, int2e_ipvip1_cart, get_cintopt(6, int2e_ipvip1_optimizer), sh_abcd, pos_abcd, dims, 0, 1, raw);
+  not0 |= d2_comp(&t, int2e_ip1ip2_cart, get_cintopt(7, int2e_ip1ip2_optimizer), sh_abcd, pos_abcd, dims, 0, 2, raw);
+  not0 |= d2_comp(&t, int2e_ip1ip2_cart, get_cintopt(7, int2e_ip1ip2_optimizer), sh_bacd, pos_bacd, dims, 1, 2, raw);
   if (not0) {
     d2_transpose(&t, 0, 1); d2_transpose(&t, 0, 2); d2_transpose(&t, 1, 2);
     for (p = 0; p < 3; p++) d2_sumrule(&t, p, 3, (const int[]){0,1,2}, 3);
@@ -439,9 +456,9 @@ int nwccint_eri3dd(int a, int b, int c, double *out)
   d2_alloc(&t, n);
   /* three-centre functions take their shells as (i,j|k) with k auxiliary;
      the fourth slot is padding in permute4 */
-  not0 |= d2_comp(&t, int3c2e_ipvip1_cart, sh_bca, pos_bc, dims, 2, 3, raw);
-  not0 |= d2_comp(&t, int3c2e_ip1ip2_cart, sh_bca, pos_bc, dims, 2, 0, raw);
-  not0 |= d2_comp(&t, int3c2e_ip1ip2_cart, sh_cba, pos_cb, dims, 3, 0, raw);
+  not0 |= d2_comp(&t, int3c2e_ipvip1_cart, get_cintopt(8, int3c2e_ipvip1_optimizer), sh_bca, pos_bc, dims, 2, 3, raw);
+  not0 |= d2_comp(&t, int3c2e_ip1ip2_cart, get_cintopt(9, int3c2e_ip1ip2_optimizer), sh_bca, pos_bc, dims, 2, 0, raw);
+  not0 |= d2_comp(&t, int3c2e_ip1ip2_cart, get_cintopt(9, int3c2e_ip1ip2_optimizer), sh_cba, pos_cb, dims, 3, 0, raw);
   if (not0) {
     d2_transpose(&t, 2, 3); d2_transpose(&t, 2, 0); d2_transpose(&t, 3, 0);
     qs[0] = 2; qs[1] = 3; d2_sumrule(&t, 0, 0, qs, 2);
@@ -464,7 +481,7 @@ int nwccint_eri2dd(int a, int b, double *out)
   d2set t;
   double *raw = (double *)malloc(9*n*sizeof(double));
   d2_alloc(&t, n);
-  not0 = d2_comp(&t, int2c2e_ip1ip2_cart, sh_ba, pos_b, dims, 2, 0, raw);
+  not0 = d2_comp(&t, int2c2e_ip1ip2_cart, get_cintopt(10, int2c2e_ip1ip2_optimizer), sh_ba, pos_b, dims, 2, 0, raw);
   if (not0) {
     d2_transpose(&t, 2, 0);
     qs[0] = 2; d2_sumrule(&t, 0, 0, qs, 1);
