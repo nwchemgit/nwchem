@@ -129,6 +129,11 @@ ECP/spin-orbit.  These use NWChem's own code.
   libcint off (nwccint_terminate) and hess_init registers it again with
   nwccint_reinit.  Without this the Hessian used the unnormalized
   coefficients.
+- Optimizers: int2e (energies) is built at commit; the optimizers of the
+  derivative, second-derivative and 3c integrals are built on first use
+  and dropped at the next commit.  They made no measurable difference
+  on water cc-pVQZ/cc-pVTZ gradients and Hessians on one core (6.5 s vs
+  6.6 s, 5.9 s vs 5.9 s); larger systems were not timed.
 - NWCCINT_DD_MASK (default 63) switches parts of the back end off to
   locate a wrong integral: 1 2e second derivatives, 2 T+V second
   derivatives, 4 overlap second derivatives, 8 first-derivative 1e,
