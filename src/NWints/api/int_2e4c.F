@@ -66,6 +66,8 @@ c
      &       lscr, scr, leri, eri)
 c:tex-\end{verbatim}
       implicit none
+      logical nwccint_dd_on
+      external nwccint_dd_on
 c
 c basic api routine to generate a block of two electron integrals
 c eri = <bra_g(ish).bra_g(jsh) | ket_g(ksh).ket_g(lsh)>
@@ -289,7 +291,7 @@ c
       end if
 c
 c... int:prefer_cint: libcint first, wherever it can do the shells
-      status_cint = cando_cint(brain,ish,jsh)
+      status_cint = nwccint_dd_on(32).and.cando_cint(brain,ish,jsh)
      &    .and.cando_cint(ketin,ksh,lsh)
      &    .and..not.status_rel
       if (status_cint) then

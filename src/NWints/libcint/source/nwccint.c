@@ -28,8 +28,8 @@
 #define NWCCINT_MAXSHELL_AM 15
 
 /* call counters, printed by nwccint_reset when NWCCINT_STATS is set */
-static long ncall[10];
-static const char *cname[10] = {"eri4","eri3","eri2","1e S/T/V","eri4d","eri3d","eri2d","1e deriv"};
+static long ncall[12];
+static const char *cname[12] = {"eri4","eri3","eri2","1e S/T/V","eri4d","eri3d","eri2d","1e deriv","eri4dd","eri3dd","eri2dd","1e dd"};
 
 static int     *atm = NULL, *bas = NULL;
 static double  *env = NULL;
@@ -52,11 +52,22 @@ static void grow_env(size_t need)
   }
 }
 
+/* NWCCINT_DD_MASK (default 63) switches parts of the libcint back end
+   off for debugging; bits left out fall back to the default code:
+   1 2e second derivatives, 2 T+V second derivatives, 4 overlap second
+   derivatives, 8 first-derivative 1e, 16 S/T/V energies, 32 2e energies */
+int nwccint_c_ddon(int bit)
+{
+  static int mask = -1;
+  if (mask < 0) { const char *e = getenv("NWCCINT_DD_MASK"); mask = e ? atoi(e) : 63; }
+  return (mask & bit) != 0;
+}
+
 void nwccint_reset(void)
 {
   if (getenv("NWCCINT_STATS")) {
     int k;
-    for (k = 0; k < 8; k++)
+    for (k = 0; k < 12; k++)
       if (ncall[k]) fprintf(stderr, "nwccint: %-9s calls %ld\n", cname[k], ncall[k]);
   }
   memset(ncall, 0, sizeof(ncall));
@@ -299,6 +310,263 @@ int nwccint_eri2d(int a, int b, double *out)
   scale_neg(dA, 3*n);
   for (i = 0; i < 3*n; i++) dB[i] = -dA[i];
   return not0;
+}
+
+/* ------------------------------------------------------------------
+ * second derivatives of (ab|cd) for intdd_2e4c / intbdd_2e4c.
+ * out(nint,78): the ten centre pairs AA AB AC AD BB BC BD CC CD DD in
+ * NWChem's order (6 components for a diagonal pair, 9 otherwise).
+ * libcint supplies AA, AB, AC, BB, BC, CC (ipip1, ipvip1, ip1ip2, which
+ * carry (-1)^2 = +1); the rest follow from translational invariance.
+ * ---------------------------------------------------------------- */
+extern CINTIntegralFunction int2e_ipip1_cart;
+extern CINTIntegralFunction int2e_ipvip1_cart;
+extern CINTIntegralFunction int2e_ip1ip2_cart;
+extern CINTIntegralFunction int3c2e_ipip1_cart;
+extern CINTIntegralFunction int3c2e_ipip2_cart;
+extern CINTIntegralFunction int3c2e_ipvip1_cart;
+extern CINTIntegralFunction int3c2e_ip1ip2_cart;
+extern CINTIntegralFunction int2c2e_ipip1_cart;
+extern CINTIntegralFunction int2c2e_ip1ip2_cart;
+
+/* src: libcint order, libcint shell k is NWChem position pos[k] (0..3 =
+   a..d); dims[] = functions per NWChem position; dst: d fastest */
+static void permute4(const double *src, double *dst, const int *pos, const size_t *dims)
+{
+  size_t ls[4], run = 1, ia, ib, ic, id;
+  int k;
+  for (k = 0; k < 4; k++) { ls[pos[k]] = run; run *= dims[pos[k]]; }
+  for (ia = 0; ia < dims[0]; ia++) for (ib = 0; ib < dims[1]; ib++)
+    for (ic = 0; ic < dims[2]; ic++) for (id = 0; id < dims[3]; id++)
+      dst[id + dims[3]*(ic + dims[2]*(ib + dims[1]*ia))] =
+        src[ia*ls[0] + ib*ls[1] + ic*ls[2] + id*ls[3]];
+}
+
+/* M[p][q][3*mu+nu] tensors for the four NWChem centre slots */
+typedef struct { double *store; double *m[4][4][9]; size_t n; } d2set;
+
+static void d2_alloc(d2set *t, size_t n)
+{
+  int p, q, mu;
+  t->n = n;
+  t->store = (double *)calloc(16*9*n, sizeof(double));
+  for (p = 0; p < 4; p++) for (q = 0; q < 4; q++) for (mu = 0; mu < 9; mu++)
+    t->m[p][q][mu] = t->store + ((size_t)(p*4+q)*9 + mu)*n;
+}
+
+/* M[q][p](mu,nu) = M[p][q](nu,mu) */
+static void d2_transpose(d2set *t, int p, int q)
+{
+  int mu, nu;
+  for (mu = 0; mu < 3; mu++) for (nu = 0; nu < 3; nu++)
+    memcpy(t->m[q][p][mu*3+nu], t->m[p][q][nu*3+mu], t->n*sizeof(double));
+}
+
+/* M[p][r] = -(sum of M[p][q], q in qs[0..nq-1]) */
+static void d2_sumrule(d2set *t, int p, int r, const int *qs, int nq)
+{
+  int mu, k; size_t i;
+  for (mu = 0; mu < 9; mu++) {
+    double *d = t->m[p][r][mu];
+    for (i = 0; i < t->n; i++) d[i] = 0.0;
+    for (k = 0; k < nq; k++) {
+      const double *s = t->m[p][qs[k]][mu];
+      for (i = 0; i < t->n; i++) d[i] -= s[i];
+    }
+  }
+}
+
+/* NWChem's 78-component order: AA AB AC AD BB BC BD CC CD DD */
+static void d2_pack(const d2set *t, double *out)
+{
+  int p, q, mu, nu, blk = 0;
+  for (p = 0; p < 4; p++) for (q = p; q < 4; q++)
+    for (mu = 0; mu < 3; mu++) for (nu = (p == q ? mu : 0); nu < 3; nu++)
+      memcpy(out + (size_t)(blk++)*t->n, t->m[p][q][mu*3+nu], t->n*sizeof(double));
+}
+
+/* compute one libcint second-derivative function (9 components) with the
+   shells in sh[0..nsh-1], permute it into slot M[P][Q] */
+static int d2_comp(d2set *t, intfn fn, const int *sh, const int *pos,
+                   const size_t *dims, int P, int Q, double *raw)
+{
+  int mu, not0 = drive(fn, (int *)sh, t->n, 9, raw, NULL);
+  for (mu = 0; mu < 9; mu++) permute4(raw + (size_t)mu*t->n, t->m[P][Q][mu], pos, dims);
+  return not0;
+}
+
+int nwccint_eri4dd(int a, int b, int c, int d, double *out)
+{
+  ncall[8]++;
+  size_t dims[4] = { nfun(a), nfun(b), nfun(c), nfun(d) };
+  size_t n = dims[0]*dims[1]*dims[2]*dims[3];
+  static const int pos_abcd[4] = {0,1,2,3}, pos_bacd[4] = {1,0,2,3},
+                   pos_cdab[4] = {2,3,0,1};
+  static const int s3[3] = {0,1,2};
+  int sh_abcd[4] = {a,b,c,d}, sh_bacd[4] = {b,a,c,d}, sh_cdab[4] = {c,d,a,b};
+  int p, not0 = 0;
+  d2set t;
+  double *raw = (double *)malloc(9*n*sizeof(double));
+  d2_alloc(&t, n);
+  not0 |= d2_comp(&t, int2e_ipip1_cart,  sh_abcd, pos_abcd, dims, 0, 0, raw);
+  not0 |= d2_comp(&t, int2e_ipip1_cart,  sh_bacd, pos_bacd, dims, 1, 1, raw);
+  not0 |= d2_comp(&t, int2e_ipip1_cart,  sh_cdab, pos_cdab, dims, 2, 2, raw);
+  not0 |= d2_comp(&t, int2e_ipvip1_cart, sh_abcd, pos_abcd, dims, 0, 1, raw);
+  not0 |= d2_comp(&t, int2e_ip1ip2_cart, sh_abcd, pos_abcd, dims, 0, 2, raw);
+  not0 |= d2_comp(&t, int2e_ip1ip2_cart, sh_bacd, pos_bacd, dims, 1, 2, raw);
+  if (not0) {
+    d2_transpose(&t, 0, 1); d2_transpose(&t, 0, 2); d2_transpose(&t, 1, 2);
+    for (p = 0; p < 3; p++) d2_sumrule(&t, p, 3, (const int[]){0,1,2}, 3);
+    for (p = 0; p < 3; p++) d2_transpose(&t, p, 3);
+    d2_sumrule(&t, 3, 3, (const int[]){0,1,2}, 3);
+    d2_pack(&t, out);
+  } else memset(out, 0, 78*n*sizeof(double));
+  (void)s3;
+  free(raw); free(t.store);
+  return not0;
+}
+
+/* (a|bc), a auxiliary: slots A = a, B = none (zero), C = b, D = c */
+int nwccint_eri3dd(int a, int b, int c, double *out)
+{
+  ncall[9]++;
+  size_t dims[4] = { nfun(a), 1, nfun(b), nfun(c) };
+  size_t n = dims[0]*dims[2]*dims[3];
+  static const int pos_bc[4] = {2,3,0,1}, pos_cb[4] = {3,2,0,1};
+  int sh_bca[3] = {b,c,a}, sh_cba[3] = {c,b,a}, not0 = 0, qs[2];
+  d2set t;
+  double *raw = (double *)malloc(9*n*sizeof(double));
+  d2_alloc(&t, n);
+  /* three-centre functions take their shells as (i,j|k) with k auxiliary;
+     the fourth slot is padding in permute4 */
+  not0 |= d2_comp(&t, int3c2e_ipvip1_cart, sh_bca, pos_bc, dims, 2, 3, raw);
+  not0 |= d2_comp(&t, int3c2e_ip1ip2_cart, sh_bca, pos_bc, dims, 2, 0, raw);
+  not0 |= d2_comp(&t, int3c2e_ip1ip2_cart, sh_cba, pos_cb, dims, 3, 0, raw);
+  if (not0) {
+    d2_transpose(&t, 2, 3); d2_transpose(&t, 2, 0); d2_transpose(&t, 3, 0);
+    qs[0] = 2; qs[1] = 3; d2_sumrule(&t, 0, 0, qs, 2);
+    qs[0] = 0; qs[1] = 3; d2_sumrule(&t, 2, 2, qs, 2);
+    qs[0] = 0; qs[1] = 2; d2_sumrule(&t, 3, 3, qs, 2);
+    d2_pack(&t, out);
+  } else memset(out, 0, 78*n*sizeof(double));
+  free(raw); free(t.store);
+  return not0;
+}
+
+/* (a|b): slots A = a, C = b */
+int nwccint_eri2dd(int a, int b, double *out)
+{
+  ncall[10]++;
+  size_t dims[4] = { nfun(a), 1, nfun(b), 1 };
+  size_t n = dims[0]*dims[2];
+  static const int pos_b[4] = {2,0,1,3};
+  int sh_ba[2] = {b,a}, not0, qs[1];
+  d2set t;
+  double *raw = (double *)malloc(9*n*sizeof(double));
+  d2_alloc(&t, n);
+  not0 = d2_comp(&t, int2c2e_ip1ip2_cart, sh_ba, pos_b, dims, 2, 0, raw);
+  if (not0) {
+    d2_transpose(&t, 2, 0);
+    qs[0] = 2; d2_sumrule(&t, 0, 0, qs, 1);
+    qs[0] = 0; d2_sumrule(&t, 2, 2, qs, 1);
+    d2_pack(&t, out);
+  } else memset(out, 0, 78*n*sizeof(double));
+  free(raw); free(t.store);
+  return not0;
+}
+
+/* ------------------------------------------------------------------
+ * 1e second derivatives for intdd_1eov and intdd_1eh1 (the buffers of
+ * hnd_stvintdd).  Every block is (nint,3,3) with the first Cartesian
+ * index fastest; nint has the second shell fastest.
+ *   S : didi, didj, copy of didj, djdj (only if doS)
+ *   H : for each atom C, (i|d2V_C|j); then for each atom (di|dV_C|j);
+ *       then (i|dV_C|dj); then V+T didi, didj, djdj (T only if doT)
+ * libcint: ipiprinv = d_A d_A <i|1/r_C|j>, iprinvip = d_A d_B, with the
+ * two (-1) factors of the "ip" convention cancelling.  V = -Z/r_C and
+ * d_C = -(d_A + d_B) acting on <i|1/r_C|j>.
+ * ---------------------------------------------------------------- */
+extern CINTIntegralFunction int1e_ipipovlp_cart;
+extern CINTIntegralFunction int1e_ipovlpip_cart;
+extern CINTIntegralFunction int1e_ipipkin_cart;
+extern CINTIntegralFunction int1e_ipkinip_cart;
+extern CINTIntegralFunction int1e_ipiprinv_cart;
+extern CINTIntegralFunction int1e_iprinvip_cart;
+
+/* lib comp 3u+v, i fastest  ->  dst[idx + n*(u+3v)], j fastest */
+static void d2_1e_store(const double *lib, size_t na, size_t nb, int a_fast, double *dst)
+{
+  size_t n = na*nb, ia, jb; int u, v;
+  for (u = 0; u < 3; u++) for (v = 0; v < 3; v++) {
+    const double *s = lib + (size_t)(3*u+v)*n; double *t = dst + (size_t)(u+3*v)*n;
+    for (ia = 0; ia < na; ia++) for (jb = 0; jb < nb; jb++)
+      t[jb + nb*ia] = a_fast ? s[ia + na*jb] : s[jb + nb*ia];
+  }
+}
+
+int nwccint_c_1edd(int a, int b, int nat, const double *zq, const double *xyz,
+                   int doS, int doT, double *S, double *H)
+{
+  ncall[11]++;
+  size_t na = nfun(a), nb = nfun(b), n = na*nb, i, blk = 9*n;
+  int c, u, v, shla[2] = { a, b }, shlb[2] = { b, a };
+  double *w = (double *)malloc(9*n*sizeof(double)), *AA = (double *)malloc(9*n*sizeof(double));
+  double *AB = (double *)malloc(9*n*sizeof(double)), *BB = (double *)malloc(9*n*sizeof(double));
+  double *tA = (double *)malloc(9*n*sizeof(double)), *tAB = (double *)malloc(9*n*sizeof(double));
+  double *tB = (double *)malloc(9*n*sizeof(double));
+  double *VA = (double *)calloc(9*n, sizeof(double)), *VAB = (double *)calloc(9*n, sizeof(double));
+  double *VB = (double *)calloc(9*n, sizeof(double));
+  if (doS) {
+    drive(int1e_ipipovlp_cart, shla, n, 9, w, NULL);  d2_1e_store(w, na, nb, 1, S);
+    drive(int1e_ipovlpip_cart, shla, n, 9, w, NULL);  d2_1e_store(w, na, nb, 1, S + blk);
+    memcpy(S + 2*blk, S + blk, blk*sizeof(double));
+    drive(int1e_ipipovlp_cart, shlb, n, 9, w, NULL);  d2_1e_store(w, na, nb, 0, S + 3*blk);
+  }
+  if (nat <= 0) {   /* overlap only */
+    free(w); free(AA); free(AB); free(BB); free(tA); free(tAB); free(tB);
+    free(VA); free(VAB); free(VB);
+    return 1;
+  }
+  memset(H, 0, (size_t)(3*nat + 3)*blk*sizeof(double));
+  for (c = 0; c < nat; c++) {
+    double z = zq[c];
+    if (z == 0.0) continue;
+    env[PTR_RINV_ORIG]   = xyz[3*c];
+    env[PTR_RINV_ORIG+1] = xyz[3*c+1];
+    env[PTR_RINV_ORIG+2] = xyz[3*c+2];
+    drive(int1e_ipiprinv_cart, shla, n, 9, w, NULL);  d2_1e_store(w, na, nb, 1, AA);
+    drive(int1e_iprinvip_cart, shla, n, 9, w, NULL);  d2_1e_store(w, na, nb, 1, AB);
+    drive(int1e_ipiprinv_cart, shlb, n, 9, w, NULL);  d2_1e_store(w, na, nb, 0, BB);
+    for (v = 0; v < 3; v++) for (u = 0; u < 3; u++) {
+      const double *fa = AA + (size_t)(u+3*v)*n, *fb = AB + (size_t)(u+3*v)*n;
+      const double *fba = AB + (size_t)(v+3*u)*n;          /* d_B,u d_A,v = AB(v,u) */
+      const double *fbb = BB + (size_t)(u+3*v)*n;
+      double *hf = H + (size_t)c*blk + (size_t)(u+3*v)*n;
+      double *g2 = H + ((size_t)nat + c)*blk + (size_t)(u+3*v)*n;
+      double *g3 = H + (2*(size_t)nat + c)*blk + (size_t)(u+3*v)*n;
+      double *va = VA + (size_t)(u+3*v)*n, *vab = VAB + (size_t)(u+3*v)*n, *vb = VB + (size_t)(u+3*v)*n;
+      for (i = 0; i < n; i++) {
+        hf[i] = -z*(fa[i] + fb[i] + fba[i] + fbb[i]);
+        g2[i] =  z*(fa[i] + fb[i]);
+        g3[i] =  z*(fba[i] + fbb[i]);
+        va[i]  -= z*fa[i];
+        vab[i] -= z*fb[i];
+        vb[i]  -= z*fbb[i];
+      }
+    }
+  }
+  if (doT) {
+    drive(int1e_ipipkin_cart, shla, n, 9, w, NULL);  d2_1e_store(w, na, nb, 1, tA);
+    drive(int1e_ipkinip_cart, shla, n, 9, w, NULL);  d2_1e_store(w, na, nb, 1, tAB);
+    drive(int1e_ipipkin_cart, shlb, n, 9, w, NULL);  d2_1e_store(w, na, nb, 0, tB);
+    for (i = 0; i < 9*n; i++) { VA[i] += tA[i]; VAB[i] += tAB[i]; VB[i] += tB[i]; }
+  }
+  memcpy(H + 3*(size_t)nat*blk,         VA,  blk*sizeof(double));
+  memcpy(H + (3*(size_t)nat + 1)*blk,   VAB, blk*sizeof(double));
+  memcpy(H + (3*(size_t)nat + 2)*blk,   VB,  blk*sizeof(double));
+  free(w); free(AA); free(AB); free(BB); free(tA); free(tAB); free(tB);
+  free(VA); free(VAB); free(VB);
+  return 1;
 }
 
 /* ------------------------------------------------------------------

@@ -1,0 +1,37 @@
+echo
+title "SCF and DFT analytic Hessians with libcint via int:prefer_cint"
+# Needs a build with USE_LIBCINT=y.  Not part of doqmtests.
+# int:prefer_cint t sends the 2e second derivatives, the overlap and
+# one-electron Hamiltonian second derivatives, and the first-derivative
+# integrals of the CPHF step to libcint.  The reference values are the
+# ones the default code gives for the same input to about 1d-9.
+start libcint_prefer_hess
+
+geometry units angstrom noautosym
+ O  0.000000  0.000000  0.117300
+ H  0.000000  0.757200 -0.469200
+ H  0.100000 -0.757200 -0.469200
+end
+
+basis spherical
+ * library cc-pvdz
+end
+
+set int:prefer_cint t
+
+scf
+ rhf
+ thresh 1d-10
+ tol2e 1d-12
+ noprint "final vectors analysis" "final vector symmetries"
+end
+task scf hessian
+
+dft
+ xc slater vwn_5
+ direct
+ grid fine
+ convergence density 1d-9 energy 1d-10
+ noprint "final vectors analysis" "final vector symmetries"
+end
+task dft hessian

@@ -73,6 +73,8 @@ cc AJL/Begin
 cc AJL/End
 c:tex-\end{verbatim}
       implicit none
+      logical nwccint_dd_on
+      external nwccint_dd_on
 #include "nwc_const.fh"
 #include "errquit.fh"
 #include "basP.fh"
@@ -271,7 +273,7 @@ c     Simint cannot do: keep the NWChem code whenever any basis has an ECP
 c     int:prefer_cint: libcint does the bare S, T and point-nucleus V
 c     (no ECP/spin-orbit/finite nuclei/relativistic); V needs the same
 c     nuclei that nwccint_init registered
-      ocint_ok = cando_cint(i_basis,ish,0)
+      ocint_ok = nwccint_dd_on(16).and.cando_cint(i_basis,ish,0)
      &    .and. cando_cint(j_basis,jsh,0)
      &    .and. (.not.orel) .and. (.not.any_ecp) .and. (.not.any_so)
      &    .and. (.not.geom_any_finuc(i_geom))
