@@ -1,0 +1,33 @@
+echo
+title "int:prefer_cint with an ECP"
+# Needs a build with USE_LIBCINT=y.  Not part of doqmtests.
+# int_hf1sp adds the ECP matrix elements to the nuclear attraction V; libcint
+# cannot, so the libcint 1e path must be skipped when any basis has an ECP.
+# Regression for HBr/lanl2dz coming out 10.7 Eh too low with prefer_cint.
+# Same input without the "set int:prefer_cint t" line gives the same
+# energy and gradient.
+start libcint_prefer_ecp
+
+geometry units angstrom noautosym noautoz
+  Br   0.0000000000 0.0000000000 0.0000000000
+  H   -0.3617344240 1.2662085279 -0.7007799583
+end
+
+basis "ao basis" spherical
+  Br library lanl2dz_ecp
+  H library 6-31g
+end
+ecp
+  Br library lanl2dz_ecp
+end
+
+set int:prefer_cint t
+
+scf
+  rhf
+  thresh 1e-9
+  tol2e 1e-14
+  maxiter 100
+  noprint "final vectors analysis" "final vector symmetries"
+end
+task scf gradient

@@ -111,3 +111,26 @@ integrals, nuc/ECP/spin-orbit.  These use NWChem's own code.
 5. Verification
 ---------------
 See the end of this file.
+
+Verification record (libcint 6.2.1, gfortran, 64-bit integers)
+-------------------------------------------------------------
+- Energies: H2 (one s primitive per atom) -0.535738820253 = the analytic
+  value; water cc-pVDZ/cc-pVQZ and Roos ANO agree with Simint to 1e-12
+  and with the default codes to their own ~1e-9 Boys-function error.
+- Gradients (SCF, DFT with cd fit, ECP, mixed bases, Roos, Cartesian and
+  spherical): agree with the default code to the printed 1e-6.
+  QA/tests/libcint_prefer_{roos,ecp,mixed,grad,charges} are the saved cases.
+- Full QA (doqmtests.mpi, np=2, 3600 s limit, USE_CINT_PREFER=1): every test
+  that finished passes.  Not run: the ~28 heaviest jobs.  Two failures
+  (localize-ibo-aa/-allyl: basis created after int_init) were found and
+  fixed (cando_cint now declines bases not registered at init); both pass
+  with the fixed binary.
+- Fuzz (QA/cint_fuzz, prefer_cint vs default, 120 cases, seed 707, np=1):
+  109 ok, 11 skip (case itself unconvergeable), 0 mismatch, 0 crash.
+- Bugs found by this process (invariants): libcint takes abs() of the integer
+  charge slot (use FRAC_CHARGE_NUC); bases created after int_init must not
+  be sent to libcint; the Fortran integer kind must be converted to c_int at
+  every call.
+- Speed (cc-pVQZ water SCF gradient, one core): 8.3 s with prefer_cint,
+  8.8 s default.  libcint's integral optimizer is used for the 4c energies
+  only; derivative integrals and 3c/2c use none yet.
