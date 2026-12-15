@@ -171,3 +171,15 @@ Verification record (libcint 6.2.1, gfortran, 64-bit integers)
 - Speed (cc-pVQZ water SCF gradient, one core): 8.3 s with prefer_cint,
   8.8 s default.  libcint's integral optimizer is used for the 4c energies
   only; derivative integrals and 3c/2c use none yet.
+- Second derivatives, optimizers and point charges (binary with all of
+  the above, np=2, 3600 s limit, USE_CINT_PREFER=1, the same 24 heaviest
+  tests skipped): 331 tests OK.  Not OK: ecp_freq (fails with the default
+  code too: new_fock cannot allocate its labels / intd_1eov finds no
+  integral code with int:txs:limxmem set), pyqa3 (no Python in the
+  build), esp (output matches its reference; the classifier misses it),
+  h2o2-response (time limit), o2_ccca.
+- Hessians (water cc-pVDZ, cc-pVTZ, Cartesian 6-31G*, np=1..4, libcint vs
+  default): largest difference 6e-11 to 2.3e-10 (the default code's Boys
+  error).  Analytic DFT Hessian (slater vwn_5, direct): 4.6e-9.  The 3c
+  and 2c second derivative routines (intdd_2e3c/2e2c) are not reached by
+  any production module and have not been run.
