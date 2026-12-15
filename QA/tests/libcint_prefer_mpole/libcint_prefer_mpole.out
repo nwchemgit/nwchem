@@ -1,0 +1,1399 @@
+ARMCI-MPI initialized with 2 processes, MPI v3.1
+  Open MPI version       = 4.1.6
+  PROGRESS_THREAD        = DISABLED
+  EXPLICIT_NB_PROGRESS   = ENABLED
+  SHM_LIMIT              = UNLIMITED
+  WINDOW type used       = ALLOCATE
+  STRIDED_METHOD         = IOV
+  IOV_METHOD             = BATCHED
+  IOV_BATCHED_LIMIT      = UNLIMITED
+  RMA_ATOMICITY          = FALSE
+  NO_FLUSH_LOCAL         = FALSE
+  RMA_NOCHECK            = TRUE
+  MSG_BARRIER_SYNCS      = FALSE
+  USE_REQUEST_ATOMICS    = FALSE
+  FLUSH_REQUEST_ATOMICS  = FALSE
+  USE_RMA_REQUESTS       = TRUE
+  USE_ALLOC_SHM          = TRUE
+  DISABLE_SHM_ACC        = FALSE
+  USE_SAME_OP            = FALSE
+  ACCUMULATE_GRANULARITY = 1048576
+  RMA_ORDERING           = rar,raw,war,waw
+  IOV_CHECKS             = FALSE
+  SHR_BUF_METHOD         = NOGUARD
+  NONCOLLECTIVE_GROUPS   = FALSE
+  CACHE_RANK_TRANSLATION = TRUE
+  DEBUG_ALLOC            = FALSE
+
+  Warning: MPI_Win_allocate can lead to correctness issues.
+
+ argument  1 = libcint_prefer_mpole.nw
+  NWChem w/ OpenMP: maximum threads =    1
+
+
+
+============================== echo of input deck ==============================
+echo
+title "Multipole integrals with libcint via int:prefer_cint"
+# Needs a build with USE_LIBCINT=y.
+# Dipole, quadrupole and octupole analysis of an SCF density in a
+# cc-pVTZ basis (up to f functions), spherical and Cartesian, with
+# the multipole integrals done by libcint.  The values are those of
+# the same input without the rtdb switch.
+start libcint_prefer_mpole
+
+geometry units angstrom noautosym
+ O 0.0 0.1 0.1173
+ H 0.2 0.7572 -0.4692
+ H 0.1 -0.7572 -0.5692
+end
+
+basis "ao basis" spherical
+ * library cc-pvtz
+end
+
+set int:prefer_cint t
+
+scf
+ thresh 1e-10
+ tol2e 1e-12
+end
+
+property
+ dipole
+ quadrupole
+ octupole
+end
+task scf property
+
+basis "ao basis" cartesian
+ * library cc-pvtz
+end
+task scf property
+================================================================================
+
+
+                                         
+                                         
+
+
+             Northwest Computational Chemistry Package (NWChem) 7.3.1
+             --------------------------------------------------------
+
+
+                    Environmental Molecular Sciences Laboratory
+                       Pacific Northwest National Laboratory
+                                Richland, WA 99352
+
+                              Copyright (c) 1994-2025
+                       Pacific Northwest National Laboratory
+                            Battelle Memorial Institute
+
+             NWChem is an open-source computational chemistry package
+                        distributed under the terms of the
+                      Educational Community License (ECL) 2.0
+             A copy of the license is included with this distribution
+                              in the LICENSE.TXT file
+
+                                  ACKNOWLEDGMENT
+                                  --------------
+
+            This software and its documentation were developed at the
+            EMSL at Pacific Northwest National Laboratory, a multiprogram
+            national laboratory, operated for the U.S. Department of Energy
+            by Battelle under Contract Number DE-AC05-76RL01830. Support
+            for this work was provided by the Department of Energy Office
+            of Biological and Environmental Research, Office of Basic
+            Energy Sciences, and the Office of Advanced Scientific Computing.
+
+
+           Job information
+           ---------------
+
+    hostname        = oppenheimer
+    program         = ../nwchem.c30
+    date            = Tue Dec 15 22:18:10 2026
+
+    compiled        = Tue_Dec_15_22:10:35_2026
+    source          = /home/jehammond/NWChem/github
+    nwchem branch   = 7.3.1
+    nwchem revision = v7.2.0-beta1-1994-g1e4a9155ee
+    ga revision     = 5.9.2
+    use scalapack   = F
+    input           = libcint_prefer_mpole.nw
+    prefix          = libcint_prefer_mpole.
+    data base       = ./libcint_prefer_mpole.db
+    status          = startup
+    nproc           =        2
+    time left       =     -1s
+
+
+
+           Memory information
+           ------------------
+
+    heap     =     26214400 doubles =      200.0 Mbytes
+    stack    =     26214397 doubles =      200.0 Mbytes
+    global   =     52428800 doubles =      400.0 Mbytes (distinct from heap & stack)
+    total    =    104857597 doubles =      800.0 Mbytes
+    verify   = yes
+    hardfail = no 
+
+
+           Directory information
+           ---------------------
+
+  0 permanent = .
+  0 scratch   = .
+
+
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+               Multipole integrals with libcint via int:prefer_cint
+               ----------------------------------------------------
+
+ Scaling coordinates for geometry "geometry" by  1.889725989
+ (inverse scale =  0.529177249)
+
+
+          ------
+          auto-z
+          ------
+  no constraints, skipping    0.0000000000000000     
+  no constraints, skipping    0.0000000000000000     
+
+
+                             Geometry "geometry" -> ""
+                             -------------------------
+
+ Output coordinates in angstroms (scale by  1.889725989 to convert to a.u.)
+
+  No.       Tag          Charge          X              Y              Z
+ ---- ---------------- ---------- -------------- -------------- --------------
+    1 O                    8.0000    -0.03000000     0.02000000     0.12730000
+    2 H                    1.0000     0.17000000     0.67720000    -0.45920000
+    3 H                    1.0000     0.07000000    -0.83720000    -0.55920000
+
+      Atomic Mass 
+      ----------- 
+
+      O                 15.994910
+      H                  1.007825
+
+
+ Effective nuclear repulsion energy (a.u.)       8.8736315283
+
+            Nuclear Dipole moment (a.u.) 
+            ----------------------------
+        X                 Y               Z
+ ---------------- ---------------- ----------------
+    -0.0000000000     0.0000000000     0.0000000000
+
+
+
+                                Z-matrix (autoz)
+                                -------- 
+
+ Units are Angstrom for bonds and degrees for angles
+
+      Type          Name      I     J     K     L     M      Value
+      ----------- --------  ----- ----- ----- ----- ----- ----------
+    1 Stretch                  1     2                       0.90327
+    2 Stretch                  1     3                       1.10276
+    3 Bend                     2     1     3                98.12149
+
+
+            XYZ format geometry
+            -------------------
+     3
+ geometry
+ O                    -0.03000000     0.02000000     0.12730000
+ H                     0.17000000     0.67720000    -0.45920000
+ H                     0.07000000    -0.83720000    -0.55920000
+
+ ==============================================================================
+                                internuclear distances
+ ------------------------------------------------------------------------------
+       center one      |      center two      | atomic units |  angstroms
+ ------------------------------------------------------------------------------
+    2 H                |   1 O                |     1.70693  |     0.90327
+ ------------------------------------------------------------------------------
+                         number of included internuclear distances:          1
+ ==============================================================================
+
+
+
+  library name resolved from: environment
+  library file name is: </home/jehammond/NWChem/github_cint/src/basis/libraries/>
+  
+
+
+ Summary of "ao basis" -> "" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ *                          cc-pvtz                   on all atoms 
+
+
+                              NWChem Property Module
+                              ----------------------
+
+
+               Multipole integrals with libcint via int:prefer_cint
+
+                      Basis "ao basis" -> "ao basis" (spherical)
+                      -----
+  O (Oxygen)
+  ----------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  1.53300000E+04  0.000508
+  1 S  2.29900000E+03  0.003929
+  1 S  5.22400000E+02  0.020243
+  1 S  1.47300000E+02  0.079181
+  1 S  4.75500000E+01  0.230687
+  1 S  1.67600000E+01  0.433118
+  1 S  6.20700000E+00  0.350260
+  1 S  6.88200000E-01 -0.008154
+
+  2 S  1.53300000E+04 -0.000115
+  2 S  2.29900000E+03 -0.000895
+  2 S  5.22400000E+02 -0.004636
+  2 S  1.47300000E+02 -0.018724
+  2 S  4.75500000E+01 -0.058463
+  2 S  1.67600000E+01 -0.136463
+  2 S  6.20700000E+00 -0.175740
+  2 S  6.88200000E-01  0.603418
+
+  3 S  1.75200000E+00  1.000000
+
+  4 S  2.38400000E-01  1.000000
+
+  5 P  3.44600000E+01  0.015928
+  5 P  7.74900000E+00  0.099740
+  5 P  2.28000000E+00  0.310492
+
+  6 P  7.15600000E-01  1.000000
+
+  7 P  2.14000000E-01  1.000000
+
+  8 D  2.31400000E+00  1.000000
+
+  9 D  6.45000000E-01  1.000000
+
+ 10 F  1.42800000E+00  1.000000
+
+  H (Hydrogen)
+  ------------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  3.38700000E+01  0.006068
+  1 S  5.09500000E+00  0.045308
+  1 S  1.15900000E+00  0.202822
+
+  2 S  3.25800000E-01  1.000000
+
+  3 S  1.02700000E-01  1.000000
+
+  4 P  1.40700000E+00  1.000000
+
+  5 P  3.88000000E-01  1.000000
+
+  6 D  1.05700000E+00  1.000000
+
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                          cc-pvtz                 10       30   4s3p2d1f
+ H                          cc-pvtz                  6       14   3s2p1d
+
+
+                                 NWChem SCF Module
+                                 -----------------
+
+
+               Multipole integrals with libcint via int:prefer_cint
+
+
+
+  ao basis        = "ao basis"
+  functions       =    58
+  atoms           =     3
+  closed shells   =     5
+  open shells     =     0
+  charge          =   0.00
+  wavefunction    = RHF 
+  input vectors   = atomic
+  output vectors  = ./libcint_prefer_mpole.movecs
+  use symmetry    = F
+  symmetry adapt  = F
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                          cc-pvtz                 10       30   4s3p2d1f
+ H                          cc-pvtz                  6       14   3s2p1d
+
+
+
+  Using libcint integral package
+  cint: max angular momentum                     3
+
+
+ Forming initial guess at       0.0s
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:         -75.78028790
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =     -75.868707
+ 1-e energy   =    -121.202959
+ 2-e energy   =      36.460621
+ HOMO         =      -0.468500
+ LUMO         =       0.043982
+
+
+ Starting SCF solution at       0.1s
+
+
+
+ ----------------------------------------------
+         Quadratically convergent ROHF
+
+ Convergence threshold     :          1.000E-10
+ Maximum no. of iterations :           30
+ Final Fock-matrix accuracy:          1.000E-12
+ ----------------------------------------------
+
+ Local filesystem for scratch_dir
+
+ Integral file          = ./libcint_prefer_mpole.aoints.0
+ Record size in doubles =  65536        No. of integs per rec  =  43688
+ Max. records in memory =     26        Max. records in file   = 871122
+ No. of bits per label  =      8        No. of bits per value  =     64
+
+
+ #quartets = 3.213D+04 #integrals = 1.484D+06 #direct =  0.0% #cached =100.0%
+
+
+File balance: exchanges=     0  moved=     0  time=   0.0
+
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1      -75.9948111045  8.72D-01  2.58D-01      0.1
+                 2      -76.0316719823  2.10D-01  5.74D-02      0.1
+                 3      -76.0344379614  2.06D-02  9.03D-03      0.2
+                 4      -76.0344830194  9.56D-05  3.83D-05      0.2
+                 5      -76.0344830203  2.89D-09  8.36D-10      0.2
+                 6      -76.0344830203  4.05D-12  1.08D-12      0.3
+
+
+       Final RHF  results 
+       ------------------ 
+
+         Total SCF energy =    -76.034483020331
+      One-electron energy =   -122.492935912868
+      Two-electron energy =     37.584821364249
+ Nuclear repulsion energy =      8.873631528288
+
+        Time for solution =      0.2s
+
+
+             Final eigenvalues
+             -----------------
+
+              1      
+    1  -20.5642
+    2   -1.3367
+    3   -0.6797
+    4   -0.5767
+    5   -0.5044
+    6    0.1310
+    7    0.2012
+    8    0.4899
+    9    0.6199
+   10    0.6764
+   11    0.7656
+   12    0.7727
+   13    0.8221
+   14    0.8729
+   15    0.9309
+
+                       ROHF Final Molecular Orbital Analysis
+                       -------------------------------------
+
+ Vector    2  Occ=2.000000D+00  E=-1.336725D+00
+              MO Center=  1.6D-02,  7.2D-02, -4.2D-02, r^2= 5.0D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      0.504110  1 O  s                  4      0.282827  1 O  s          
+
+ Vector    3  Occ=2.000000D+00  E=-6.796553D-01
+              MO Center=  1.1D-02, -4.3D-02, -5.9D-02, r^2= 7.8D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     9      0.329912  1 O  py                 6      0.270057  1 O  py         
+    32      0.243688  2 H  s                 46     -0.172187  3 H  s          
+    12      0.167845  1 O  py                31      0.156990  2 H  s          
+
+ Vector    4  Occ=2.000000D+00  E=-5.766765D-01
+              MO Center= -2.9D-02, -5.2D-02,  9.8D-02, r^2= 7.8D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    10      0.350606  1 O  pz                 7      0.285173  1 O  pz         
+     4      0.257289  1 O  s                 13      0.252908  1 O  pz         
+    46     -0.195018  3 H  s                  2      0.171292  1 O  s          
+
+ Vector    5  Occ=2.000000D+00  E=-5.043510D-01
+              MO Center= -2.1D-02,  2.3D-02,  9.4D-02, r^2= 6.3D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     8      0.431176  1 O  px                11      0.363129  1 O  px         
+     5      0.347090  1 O  px         
+
+ Vector    6  Occ=0.000000D+00  E= 1.309664D-01
+              MO Center=  1.3D-01, -4.4D-01, -6.6D-01, r^2= 3.4D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      1.297009  1 O  s                 47     -1.067709  3 H  s          
+    33     -0.637346  2 H  s                 13     -0.427570  1 O  pz         
+    32     -0.279344  2 H  s                 10     -0.188259  1 O  pz         
+
+ Vector    7  Occ=0.000000D+00  E= 2.012350D-01
+              MO Center=  2.1D-01,  4.0D-01, -7.0D-01, r^2= 4.3D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    33      1.944467  2 H  s                 47     -1.432786  3 H  s          
+    12     -0.770115  1 O  py                 4     -0.604737  1 O  s          
+    32      0.254784  2 H  s                  9     -0.199756  1 O  py         
+    38     -0.174458  2 H  py         
+
+ Vector    8  Occ=0.000000D+00  E= 4.898576D-01
+              MO Center=  1.7D-02, -6.8D-01, -2.9D-01, r^2= 2.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    46      1.397464  3 H  s                 47     -1.200267  3 H  s          
+    32     -0.965324  2 H  s                 12      0.693086  1 O  py         
+     4      0.646122  1 O  s                 33      0.350157  2 H  s          
+     9      0.209437  1 O  py                52     -0.182083  3 H  py         
+    53     -0.150766  3 H  pz         
+
+ Vector    9  Occ=0.000000D+00  E= 6.199150D-01
+              MO Center=  8.7D-02,  9.4D-02, -3.2D-01, r^2= 2.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    32      2.616097  2 H  s                  4     -1.332593  1 O  s          
+    13      1.002073  1 O  pz                12     -0.967788  1 O  py         
+    46      0.673533  3 H  s                 47     -0.464647  3 H  s          
+    33     -0.449606  2 H  s                 11     -0.328926  1 O  px         
+     2     -0.216103  1 O  s                 52     -0.183732  3 H  py         
+
+ Vector   10  Occ=0.000000D+00  E= 6.764123D-01
+              MO Center= -6.7D-02,  1.8D-01,  3.3D-01, r^2= 2.3D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      3.923368  1 O  s                 13     -2.378790  1 O  pz         
+    32     -2.231842  2 H  s                 46     -1.542593  3 H  s          
+    38      0.983592  2 H  py                33     -0.764147  2 H  s          
+    39     -0.756145  2 H  pz                52     -0.612802  3 H  py         
+    11      0.604091  1 O  px                53     -0.521743  3 H  pz         
+
+ Vector   11  Occ=0.000000D+00  E= 7.656119D-01
+              MO Center=  5.0D-02, -8.6D-02, -2.3D-01, r^2= 2.0D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    13      1.329977  1 O  pz                32      1.206710  2 H  s          
+     4     -1.001610  1 O  s                 46      0.808714  3 H  s          
+    52      0.634039  3 H  py                38     -0.611814  2 H  py         
+    39     -0.550187  2 H  pz                53     -0.488303  3 H  pz         
+    11     -0.325731  1 O  px                33     -0.310218  2 H  s          
+
+ Vector   12  Occ=0.000000D+00  E= 7.726950D-01
+              MO Center= -8.5D-03, -3.0D-01, -6.6D-02, r^2= 1.7D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    11      0.946316  1 O  px                 8     -0.674727  1 O  px         
+    51      0.395972  3 H  px                13      0.235271  1 O  pz         
+     5     -0.234073  1 O  px                10     -0.167749  1 O  pz         
+
+ Vector   13  Occ=0.000000D+00  E= 8.221061D-01
+              MO Center= -1.7D-03,  3.0D-01,  1.0D-01, r^2= 2.8D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    12      2.673208  1 O  py                32     -1.490630  2 H  s          
+    33     -1.489916  2 H  s                 46      1.224131  3 H  s          
+    47      1.203779  3 H  s                 38      0.831427  2 H  py         
+     4      0.707603  1 O  s                 39     -0.709798  2 H  pz         
+    52      0.709921  3 H  py                53      0.682893  3 H  pz         
+
+ Vector   14  Occ=0.000000D+00  E= 8.729006D-01
+              MO Center=  8.0D-02, -1.0D-01, -3.6D-01, r^2= 1.8D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    51      0.909361  3 H  px                11     -0.598182  1 O  px         
+    37     -0.517032  2 H  px                 8      0.333492  1 O  px         
+    53      0.226083  3 H  pz         
+
+ Vector   15  Occ=0.000000D+00  E= 9.309436D-01
+              MO Center=  8.3D-02,  2.8D-01, -2.4D-01, r^2= 1.8D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    37      1.209298  2 H  px                11     -1.059068  1 O  px         
+    51      0.609787  3 H  px                39      0.300653  2 H  pz         
+    13     -0.263303  1 O  pz                53      0.151604  3 H  pz         
+
+
+ center of mass
+ --------------
+ x =  -0.02496851 y =   0.01664567 z =   0.10594969
+
+ moments of inertia (a.u.)
+ ------------------
+           6.798703020654          -0.176630118854           0.592324178967
+          -0.176630118854           2.769608100272          -0.679396356388
+           0.592324178967          -0.679396356388           4.352745275050
+
+  Mulliken analysis of the total density
+  --------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 O    8     8.48   1.95  1.00  0.23  0.61  1.24  2.12  1.29  0.00  0.02  0.00
+    2 H    1     0.78   0.28  0.37  0.03  0.03  0.07  0.01
+    3 H    1     0.74   0.20  0.39  0.08  0.01  0.05  0.00
+
+       Multipole analysis of the density wrt the origin
+       ------------------------------------------------
+
+     L   x y z        total         open         nuclear
+     -   - - -        -----         ----         -------
+     0   0 0 0      0.000000      0.000000     10.000000
+
+     1   1 0 0      0.198539      0.000000     -0.000000
+     1   0 1 0     -0.078540      0.000000      0.000000
+     1   0 0 1     -0.824621      0.000000      0.000000
+
+     2   2 0 0     -5.415312      0.000000      0.146414
+     2   1 1 0      0.134702      0.000000      0.184695
+     2   1 0 1     -0.245868      0.000000     -0.527660
+     2   0 2 0     -3.228602      0.000000      4.152090
+     2   0 1 1      0.207337      0.000000      0.634078
+     2   0 0 2     -4.429843      0.000000      2.332661
+
+
+ Parallel integral file used      35 records with       0 large values
+
+
+          -------------
+          Dipole Moment
+          -------------
+
+  Using libcint integral package
+  cint: max angular momentum                     3
+
+
+ Center of charge (in au) is the expansion point
+         X =      -0.0000000 Y =       0.0000000 Z =       0.0000000
+
+   Dipole moment        0.8518132469 A.U.
+             DMX        0.1985394898 DMXEFC        0.0000000000
+             DMY       -0.0785396508 DMYEFC        0.0000000000
+             DMZ       -0.8246207625 DMZEFC        0.0000000000
+   -EFC- dipole         0.0000000000 A.U.
+   Total dipole         0.8518132469 A.U.
+
+   Dipole moment        2.1651096769 Debye(s)
+             DMX        0.5046408612 DMXEFC        0.0000000000
+             DMY       -0.1996293889 DMYEFC        0.0000000000
+             DMZ       -2.0959927531 DMZEFC        0.0000000000
+   -EFC- dipole         0.0000000000 DEBYE(S)
+   Total dipole         2.1651096769 DEBYE(S)
+
+ 1 a.u. = 2.541766 Debyes 
+
+          -----------------
+          Quadrupole Moment
+          -----------------
+
+  Using libcint integral package
+  cint: max angular momentum                     3
+
+
+ Center of charge (in au) is the expansion point
+         X =      -0.0000000 Y =       0.0000000 Z =       0.0000000
+
+ < R**2 > =  19.704920 a.u.  ( 1 a.u. = 0.280023 10**(-16) cm**2 ) 
+ ( also called diamagnetic susceptibility ) 
+
+   Second moments in atomic units
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XX           -5.4153123672          0.0000000000         -5.4153123672
+      YY           -3.2286015048          0.0000000000         -3.2286015048
+      ZZ           -4.4298425510          0.0000000000         -4.4298425510
+      XY            0.1347015067          0.0000000000          0.1347015067
+      XZ           -0.2458684970          0.0000000000         -0.2458684970
+      YZ            0.2073371888          0.0000000000          0.2073371888
+
+   Second moments in buckingham(s)
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XX           -7.2831131711          0.0000000000         -7.2831131711
+      YY           -4.3421816784          0.0000000000         -4.3421816784
+      ZZ           -5.9577439751          0.0000000000         -5.9577439751
+      XY            0.1811615381          0.0000000000          0.1811615381
+      XZ           -0.3306712461          0.0000000000         -0.3306712461
+      YZ            0.2788500659          0.0000000000          0.2788500659
+
+   Quadrupole moments in atomic units
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XX           -1.5860903393          0.0000000000         -1.5860903393
+      YY            1.6939759543          0.0000000000          1.6939759543
+      ZZ           -0.1078856150          0.0000000000         -0.1078856150
+      XY            0.2020522600          0.0000000000          0.2020522600
+      XZ           -0.3688027454          0.0000000000         -0.3688027454
+      YZ            0.3110057832          0.0000000000          0.3110057832
+
+   Quadrupole moments in buckingham(s)
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XX           -2.1331503443          0.0000000000         -2.1331503443
+      YY            2.2782468947          0.0000000000          2.2782468947
+      ZZ           -0.1450965504          0.0000000000         -0.1450965504
+      XY            0.2717423071          0.0000000000          0.2717423071
+      XZ           -0.4960068692          0.0000000000         -0.4960068692
+      YZ            0.4182750989          0.0000000000          0.4182750989
+
+ 1 a.u. = 1.344911 Buckinghams = 1.344911 10**(-26) esu*cm**2 
+
+          ---------------
+          Octupole Moment
+          ---------------
+
+  Using libcint integral package
+  cint: max angular momentum                     3
+
+
+ Center of charge (in au) is the expansion point
+         X =      -0.0000000 Y =       0.0000000 Z =       0.0000000
+
+   Third moments in atomic units
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XXX           0.3125398237          0.0000000000          0.3125398237
+      YYY          -0.4434027853          0.0000000000         -0.4434027853
+      ZZZ          -1.7439065215          0.0000000000         -1.7439065215
+      XXY           0.1703836244          0.0000000000          0.1703836244
+      XXZ          -0.3973929968          0.0000000000         -0.3973929968
+      YYX           0.4567836121          0.0000000000          0.4567836121
+      YYZ          -2.0691872154          0.0000000000         -2.0691872154
+      ZZX           0.2361434719          0.0000000000          0.2361434719
+      ZZY          -0.2282963535          0.0000000000         -0.2282963535
+      XYZ          -0.0524275588          0.0000000000         -0.0524275588
+
+   Third moments in 10**(-34) esu*cm**3
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XXX           0.2224308420          0.0000000000          0.2224308420
+      YYY          -0.3155644415          0.0000000000         -0.3155644415
+      ZZZ          -1.2411173444          0.0000000000         -1.2411173444
+      XXY           0.1212599809          0.0000000000          0.1212599809
+      XXZ          -0.2828198271          0.0000000000         -0.2828198271
+      YYX           0.3250874153          0.0000000000          0.3250874153
+      YYZ          -1.4726157109          0.0000000000         -1.4726157109
+      ZZX           0.1680604753          0.0000000000          0.1680604753
+      ZZY          -0.1624757753          0.0000000000         -0.1624757753
+      XYZ          -0.0373120645          0.0000000000         -0.0373120645
+
+   Octupole moments in atomic units
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XXX          -0.7268508024          0.0000000000         -0.7268508024
+      YYY          -0.3565336917          0.0000000000         -0.3565336917
+      ZZZ           1.9559637969          0.0000000000          1.9559637969
+      XXY           0.6766168183          0.0000000000          0.6766168183
+      XXZ           1.1117608747          0.0000000000          1.1117608747
+      YYX           0.6392255764          0.0000000000          0.6392255764
+      YYZ          -3.0677246716          0.0000000000         -3.0677246716
+      ZZX           0.0876252260          0.0000000000          0.0876252260
+      ZZY          -0.3200831266          0.0000000000         -0.3200831266
+      XYZ          -0.1310688971          0.0000000000         -0.1310688971
+
+   Octupole moments in 10**(-34) esu*cm**3
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XXX          -0.5172909938          0.0000000000         -0.5172909938
+      YYY          -0.2537407500          0.0000000000         -0.2537407500
+      ZZZ           1.3920359627          0.0000000000          1.3920359627
+      XXY           0.4815400702          0.0000000000          0.4815400702
+      XXZ           0.7912268734          0.0000000000          0.7912268734
+      YYX           0.4549291720          0.0000000000          0.4549291720
+      YYZ          -2.1832628361          0.0000000000         -2.1832628361
+      ZZX           0.0623618218          0.0000000000          0.0623618218
+      ZZY          -0.2277993202          0.0000000000         -0.2277993202
+      XYZ          -0.0932801612          0.0000000000         -0.0932801612
+
+ 1 a.u. = 0.711688 10**(-34) esu*cm**3 
+
+ Task  times  cpu:        0.3s     wall:        0.3s
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+  library name resolved from: environment
+  library file name is: </home/jehammond/NWChem/github_cint/src/basis/libraries/>
+  
+
+
+ Summary of "ao basis" -> "" (cartesian)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ *                          cc-pvtz                   on all atoms 
+
+
+                              NWChem Property Module
+                              ----------------------
+
+
+               Multipole integrals with libcint via int:prefer_cint
+
+                      Basis "ao basis" -> "ao basis" (cartesian)
+                      -----
+  O (Oxygen)
+  ----------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  1.53300000E+04  0.000508
+  1 S  2.29900000E+03  0.003929
+  1 S  5.22400000E+02  0.020243
+  1 S  1.47300000E+02  0.079181
+  1 S  4.75500000E+01  0.230687
+  1 S  1.67600000E+01  0.433118
+  1 S  6.20700000E+00  0.350260
+  1 S  6.88200000E-01 -0.008154
+
+  2 S  1.53300000E+04 -0.000115
+  2 S  2.29900000E+03 -0.000895
+  2 S  5.22400000E+02 -0.004636
+  2 S  1.47300000E+02 -0.018724
+  2 S  4.75500000E+01 -0.058463
+  2 S  1.67600000E+01 -0.136463
+  2 S  6.20700000E+00 -0.175740
+  2 S  6.88200000E-01  0.603418
+
+  3 S  1.75200000E+00  1.000000
+
+  4 S  2.38400000E-01  1.000000
+
+  5 P  3.44600000E+01  0.015928
+  5 P  7.74900000E+00  0.099740
+  5 P  2.28000000E+00  0.310492
+
+  6 P  7.15600000E-01  1.000000
+
+  7 P  2.14000000E-01  1.000000
+
+  8 D  2.31400000E+00  1.000000
+
+  9 D  6.45000000E-01  1.000000
+
+ 10 F  1.42800000E+00  1.000000
+
+  H (Hydrogen)
+  ------------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  3.38700000E+01  0.006068
+  1 S  5.09500000E+00  0.045308
+  1 S  1.15900000E+00  0.202822
+
+  2 S  3.25800000E-01  1.000000
+
+  3 S  1.02700000E-01  1.000000
+
+  4 P  1.40700000E+00  1.000000
+
+  5 P  3.88000000E-01  1.000000
+
+  6 D  1.05700000E+00  1.000000
+
+
+
+ Summary of "ao basis" -> "ao basis" (cartesian)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                          cc-pvtz                 10       35   4s3p2d1f
+ H                          cc-pvtz                  6       15   3s2p1d
+
+
+                                 NWChem SCF Module
+                                 -----------------
+
+
+               Multipole integrals with libcint via int:prefer_cint
+
+
+
+  ao basis        = "ao basis"
+  functions       =    65
+  atoms           =     3
+  closed shells   =     5
+  open shells     =     0
+  charge          =   0.00
+  wavefunction    = RHF 
+  input vectors   = ./libcint_prefer_mpole.movecs
+  output vectors  = ./libcint_prefer_mpole.movecs
+  use symmetry    = F
+  symmetry adapt  = F
+
+
+ Summary of "ao basis" -> "ao basis" (cartesian)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                          cc-pvtz                 10       35   4s3p2d1f
+ H                          cc-pvtz                  6       15   3s2p1d
+
+
+
+  Using libcint integral package
+  cint: max angular momentum                     3
+
+
+ Forming initial guess at       0.3s
+
+
+ !! nbf/nmo/basis-name mismatch 
+           nbf=  65 nbf_file=  58
+           nmo=  65 nmo_file=  58
+           basis="ao basis" basis_file="ao basis"
+
+  Either an incorrect movecs file was specified, or linear dependence has changed,
+  or the basis name was changed. 
+
+ Loading old vectors from job with title :
+
+Multipole integrals with libcint via int:prefer_cint
+
+
+  Load of old vectors failed.   Forcing atomic density guess
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:         -75.78028790
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =     -75.868707
+ 1-e energy   =    -121.202959
+ 2-e energy   =      36.460621
+ HOMO         =      -0.468543
+ LUMO         =       0.041215
+
+
+ Starting SCF solution at       0.3s
+
+
+
+ ----------------------------------------------
+         Quadratically convergent ROHF
+
+ Convergence threshold     :          1.000E-10
+ Maximum no. of iterations :           30
+ Final Fock-matrix accuracy:          1.000E-12
+ ----------------------------------------------
+
+ Local filesystem for scratch_dir
+
+ Integral file          = ./libcint_prefer_mpole.aoints.0
+ Record size in doubles =  65536        No. of integs per rec  =  43688
+ Max. records in memory =     39        Max. records in file   = 871119
+ No. of bits per label  =      8        No. of bits per value  =     64
+
+
+ #quartets = 3.213D+04 #integrals = 2.358D+06 #direct =  0.0% #cached =100.0%
+
+
+File balance: exchanges=     0  moved=     0  time=   0.0
+
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1      -75.9953410052  8.72D-01  2.52D-01      0.4
+                 2      -76.0322001758  2.11D-01  6.19D-02      0.4
+                 3      -76.0349706739  2.07D-02  8.72D-03      0.4
+                 4      -76.0350161265  9.86D-05  3.76D-05      0.5
+                 5      -76.0350161275  3.05D-09  8.82D-10      0.5
+                 6      -76.0350161275  4.54D-12  1.36D-12      0.6
+
+
+       Final RHF  results 
+       ------------------ 
+
+         Total SCF energy =    -76.035016127483
+      One-electron energy =   -122.485829121956
+      Two-electron energy =     37.577181466184
+ Nuclear repulsion energy =      8.873631528288
+
+        Time for solution =      0.3s
+
+
+             Final eigenvalues
+             -----------------
+
+              1      
+    1  -20.5649
+    2   -1.3376
+    3   -0.6806
+    4   -0.5774
+    5   -0.5052
+    6    0.1220
+    7    0.1969
+    8    0.4681
+    9    0.5908
+   10    0.6572
+   11    0.7328
+   12    0.7587
+   13    0.8085
+   14    0.8460
+   15    0.8656
+
+                       ROHF Final Molecular Orbital Analysis
+                       -------------------------------------
+
+ Vector    2  Occ=2.000000D+00  E=-1.337615D+00
+              MO Center=  1.6D-02,  7.2D-02, -4.2D-02, r^2= 5.0D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      0.495893  1 O  s                  4      0.281262  1 O  s          
+
+ Vector    3  Occ=2.000000D+00  E=-6.806265D-01
+              MO Center=  1.1D-02, -4.3D-02, -5.8D-02, r^2= 7.8D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     9      0.307201  1 O  py                 6      0.273858  1 O  py         
+    37      0.245625  2 H  s                 12      0.169198  1 O  py         
+    52     -0.165119  3 H  s                 36      0.160565  2 H  s          
+
+ Vector    4  Occ=2.000000D+00  E=-5.774457D-01
+              MO Center= -2.9D-02, -5.1D-02,  9.8D-02, r^2= 7.9D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    10      0.322837  1 O  pz                 4      0.305343  1 O  s          
+     7      0.289830  1 O  pz                13      0.250567  1 O  pz         
+    52     -0.199508  3 H  s                  2      0.176867  1 O  s          
+
+ Vector    5  Occ=2.000000D+00  E=-5.051887D-01
+              MO Center= -2.1D-02,  2.3D-02,  9.4D-02, r^2= 6.4D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     8      0.401293  1 O  px                11      0.369704  1 O  px         
+     5      0.351869  1 O  px         
+
+ Vector    6  Occ=0.000000D+00  E= 1.220307D-01
+              MO Center=  1.5D-01, -3.9D-01, -7.5D-01, r^2= 3.6D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      1.727391  1 O  s                 53     -1.125709  3 H  s          
+    38     -0.768901  2 H  s                 13     -0.422069  1 O  pz         
+    20     -0.222643  1 O  dxx               23     -0.180504  1 O  dyy        
+    25     -0.176611  1 O  dzz                2      0.172916  1 O  s          
+
+ Vector    7  Occ=0.000000D+00  E= 1.969177D-01
+              MO Center=  2.1D-01,  3.7D-01, -7.1D-01, r^2= 4.4D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    38      2.013236  2 H  s                 53     -1.507033  3 H  s          
+    12     -0.756242  1 O  py                 4     -0.724985  1 O  s          
+    43     -0.153637  2 H  py                 6     -0.150704  1 O  py         
+
+ Vector    8  Occ=0.000000D+00  E= 4.681324D-01
+              MO Center=  2.6D-02, -6.8D-01, -3.3D-01, r^2= 2.4D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    52      2.010480  3 H  s                 53     -1.345080  3 H  s          
+    37     -0.789240  2 H  s                 12      0.665432  1 O  py         
+     4      0.560184  1 O  s                 38      0.352156  2 H  s          
+
+ Vector    9  Occ=0.000000D+00  E= 5.907699D-01
+              MO Center=  8.0D-02,  1.3D-01, -2.8D-01, r^2= 2.4D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    37      3.120569  2 H  s                 13      1.069259  1 O  pz         
+    12     -0.943232  1 O  py                 4     -0.923792  1 O  s          
+    52      0.874844  3 H  s                 38     -0.686017  2 H  s          
+    53     -0.448450  3 H  s                 11     -0.343605  1 O  px         
+    45     -0.166664  2 H  dxx                2     -0.160578  1 O  s          
+
+ Vector   10  Occ=0.000000D+00  E= 6.572496D-01
+              MO Center= -1.1D-01,  1.5D-01,  4.9D-01, r^2= 2.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      2.036116  1 O  s                 13     -2.034738  1 O  pz         
+    37     -1.592757  2 H  s                 52     -1.161331  3 H  s          
+    43      0.869233  2 H  py                44     -0.688655  2 H  pz         
+    38     -0.580312  2 H  s                 58     -0.524551  3 H  py         
+    11      0.515198  1 O  px                23      0.503312  1 O  dyy        
+
+ Vector   11  Occ=0.000000D+00  E= 7.327608D-01
+              MO Center= -1.7D-02, -1.7D-01,  9.1D-03, r^2= 1.9D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     8      1.440364  1 O  px                11     -1.149693  1 O  px         
+    26     -0.361283  1 O  fxxx              29     -0.361468  1 O  fxyy       
+    31     -0.362212  1 O  fxzz              10      0.358100  1 O  pz         
+    13     -0.285834  1 O  pz                57     -0.260211  3 H  px         
+
+ Vector   12  Occ=0.000000D+00  E= 7.587272D-01
+              MO Center=  6.6D-02, -7.1D-02, -2.9D-01, r^2= 2.0D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    13      0.890019  1 O  pz                37      0.682070  2 H  s          
+    44     -0.639376  2 H  pz                 4      0.617140  1 O  s          
+    58      0.614160  3 H  py                52      0.606727  3 H  s          
+    38     -0.570206  2 H  s                 59     -0.466902  3 H  pz         
+    43     -0.455295  2 H  py                25     -0.388107  1 O  dzz        
+
+ Vector   13  Occ=0.000000D+00  E= 8.084726D-01
+              MO Center=  1.9D-02,  4.6D-01,  7.7D-02, r^2= 2.7D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      2.736911  1 O  s                 12      2.600323  1 O  py         
+    37     -1.980654  2 H  s                 38     -1.636915  2 H  s          
+    53      1.074377  3 H  s                 43      0.989923  2 H  py         
+    44     -0.687480  2 H  pz                24     -0.678903  1 O  dyz        
+    59      0.584353  3 H  pz                13     -0.542726  1 O  pz         
+
+ Vector   14  Occ=0.000000D+00  E= 8.460304D-01
+              MO Center=  1.6D-02, -2.4D-01, -1.4D-01, r^2= 2.4D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      7.705971  1 O  s                 37     -2.441003  2 H  s          
+    13     -2.094026  1 O  pz                52     -2.038506  3 H  s          
+    20     -1.315658  1 O  dxx               23     -1.165861  1 O  dyy        
+    25     -1.151901  1 O  dzz                3     -1.014083  1 O  s          
+    53     -0.750370  3 H  s                 58     -0.661527  3 H  py         
+
+ Vector   15  Occ=0.000000D+00  E= 8.656196D-01
+              MO Center=  8.6D-02, -2.4D-01, -4.2D-01, r^2= 1.8D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    57      0.961995  3 H  px                42     -0.523856  2 H  px         
+    11     -0.511181  1 O  px                 8      0.484418  1 O  px         
+    59      0.239169  3 H  pz         
+
+
+ center of mass
+ --------------
+ x =  -0.02496851 y =   0.01664567 z =   0.10594969
+
+ moments of inertia (a.u.)
+ ------------------
+           6.798703020654          -0.176630118854           0.592324178967
+          -0.176630118854           2.769608100272          -0.679396356388
+           0.592324178967          -0.679396356388           4.352745275050
+
+  Mulliken analysis of the total density
+  --------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 O    8     8.44   1.94  1.00  0.23  0.62  1.26  1.96  1.30  0.01  0.01  0.10
+    2 H    1     0.81   0.29  0.37  0.03  0.03  0.07  0.02
+    3 H    1     0.75   0.21  0.38  0.08  0.01  0.05  0.01
+
+       Multipole analysis of the density wrt the origin
+       ------------------------------------------------
+
+     L   x y z        total         open         nuclear
+     -   - - -        -----         ----         -------
+     0   0 0 0      0.000000      0.000000     10.000000
+
+     1   1 0 0      0.198782      0.000000     -0.000000
+     1   0 1 0     -0.079443      0.000000      0.000000
+     1   0 0 1     -0.825896      0.000000      0.000000
+
+     2   2 0 0     -5.432666      0.000000      0.146414
+     2   1 1 0      0.135466      0.000000      0.184695
+     2   1 0 1     -0.245648      0.000000     -0.527660
+     2   0 2 0     -3.239467      0.000000      4.152090
+     2   0 1 1      0.206418      0.000000      0.634078
+     2   0 0 2     -4.448398      0.000000      2.332661
+
+
+ Parallel integral file used      55 records with       0 large values
+
+
+          -------------
+          Dipole Moment
+          -------------
+
+  Using libcint integral package
+  cint: max angular momentum                     3
+
+
+ Center of charge (in au) is the expansion point
+         X =      -0.0000000 Y =       0.0000000 Z =       0.0000000
+
+   Dipole moment        0.8531880770 A.U.
+             DMX        0.1987821293 DMXEFC        0.0000000000
+             DMY       -0.0794425391 DMYEFC        0.0000000000
+             DMZ       -0.8258961452 DMZEFC        0.0000000000
+   -EFC- dipole         0.0000000000 A.U.
+   Total dipole         0.8531880770 A.U.
+
+   Dipole moment        2.1686041726 Debye(s)
+             DMX        0.5052575940 DMXEFC        0.0000000000
+             DMY       -0.2019243194 DMYEFC        0.0000000000
+             DMZ       -2.0992344772 DMZEFC        0.0000000000
+   -EFC- dipole         0.0000000000 DEBYE(S)
+   Total dipole         2.1686041726 DEBYE(S)
+
+ 1 a.u. = 2.541766 Debyes 
+
+          -----------------
+          Quadrupole Moment
+          -----------------
+
+  Using libcint integral package
+  cint: max angular momentum                     3
+
+
+ Center of charge (in au) is the expansion point
+         X =      -0.0000000 Y =       0.0000000 Z =       0.0000000
+
+ < R**2 > =  19.751696 a.u.  ( 1 a.u. = 0.280023 10**(-16) cm**2 ) 
+ ( also called diamagnetic susceptibility ) 
+
+   Second moments in atomic units
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XX           -5.4326663375          0.0000000000         -5.4326663375
+      YY           -3.2394671357          0.0000000000         -3.2394671357
+      ZZ           -4.4483982378          0.0000000000         -4.4483982378
+      XY            0.1354656172          0.0000000000          0.1354656172
+      XZ           -0.2456475059          0.0000000000         -0.2456475059
+      YZ            0.2064181669          0.0000000000          0.2064181669
+
+   Second moments in buckingham(s)
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XX           -7.3064527167          0.0000000000         -7.3064527167
+      YY           -4.3567949850          0.0000000000         -4.3567949850
+      ZZ           -5.9826997224          0.0000000000         -5.9826997224
+      XY            0.1821891987          0.0000000000          0.1821891987
+      XZ           -0.3303740327          0.0000000000         -0.3303740327
+      YZ            0.2776140633          0.0000000000          0.2776140633
+
+   Quadrupole moments in atomic units
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XX           -1.5887336508          0.0000000000         -1.5887336508
+      YY            1.7010651520          0.0000000000          1.7010651520
+      ZZ           -0.1123315012          0.0000000000         -0.1123315012
+      XY            0.2031984258          0.0000000000          0.2031984258
+      XZ           -0.3684712588          0.0000000000         -0.3684712588
+      YZ            0.3096272504          0.0000000000          0.3096272504
+
+   Quadrupole moments in buckingham(s)
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XX           -2.1367053630          0.0000000000         -2.1367053630
+      YY            2.2877812346          0.0000000000          2.2877812346
+      ZZ           -0.1510758716          0.0000000000         -0.1510758716
+      XY            0.2732837980          0.0000000000          0.2732837980
+      XZ           -0.4955610491          0.0000000000         -0.4955610491
+      YZ            0.4164210949          0.0000000000          0.4164210949
+
+ 1 a.u. = 1.344911 Buckinghams = 1.344911 10**(-26) esu*cm**2 
+
+          ---------------
+          Octupole Moment
+          ---------------
+
+  Using libcint integral package
+  cint: max angular momentum                     3
+
+
+ Center of charge (in au) is the expansion point
+         X =      -0.0000000 Y =       0.0000000 Z =       0.0000000
+
+   Third moments in atomic units
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XXX           0.3183904607          0.0000000000          0.3183904607
+      YYY          -0.4420011904          0.0000000000         -0.4420011904
+      ZZZ          -1.7481055425          0.0000000000         -1.7481055425
+      XXY           0.1686266118          0.0000000000          0.1686266118
+      XXZ          -0.4050630570          0.0000000000         -0.4050630570
+      YYX           0.4585972940          0.0000000000          0.4585972940
+      YYZ          -2.0747081873          0.0000000000         -2.0747081873
+      ZZX           0.2330171402          0.0000000000          0.2330171402
+      ZZY          -0.2253391326          0.0000000000         -0.2253391326
+      XYZ          -0.0533768181          0.0000000000         -0.0533768181
+
+   Third moments in 10**(-34) esu*cm**3
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XXX           0.2265946702          0.0000000000          0.2265946702
+      YYY          -0.3145669432          0.0000000000         -0.3145669432
+      ZZZ          -1.2441057373          0.0000000000         -1.2441057373
+      XXY           0.1200095361          0.0000000000          0.1200095361
+      XXZ          -0.2882785169          0.0000000000         -0.2882785169
+      YYX           0.3263781910          0.0000000000          0.3263781910
+      YYZ          -1.4765449204          0.0000000000         -1.4765449204
+      ZZX           0.1658355025          0.0000000000          0.1658355025
+      ZZY          -0.1603711566          0.0000000000         -0.1603711566
+      XYZ          -0.0379876409          0.0000000000         -0.0379876409
+
+   Octupole moments in atomic units
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XXX          -0.7190311906          0.0000000000         -0.7190311906
+      YYY          -0.3569324092          0.0000000000         -0.3569324092
+      ZZZ           1.9715513240          0.0000000000          1.9715513240
+      XXY           0.6709233851          0.0000000000          0.6709233851
+      XXZ           1.1012807509          0.0000000000          1.1012807509
+      YYX           0.6414907876          0.0000000000          0.6414907876
+      YYZ          -3.0728320749          0.0000000000         -3.0728320749
+      ZZX           0.0775404030          0.0000000000          0.0775404030
+      ZZY          -0.3139909759          0.0000000000         -0.3139909759
+      XYZ          -0.1334420453          0.0000000000         -0.1334420453
+
+   Octupole moments in 10**(-34) esu*cm**3
+
+   Component  Electronic+nuclear     Point charges             Total
+  --------------------------------------------------------------------------
+      XXX          -0.5117258700          0.0000000000         -0.5117258700
+      YYY          -0.2540245125          0.0000000000         -0.2540245125
+      ZZZ           1.4031294187          0.0000000000          1.4031294187
+      XXY           0.4774881221          0.0000000000          0.4774881221
+      XXZ           0.7837682950          0.0000000000          0.7837682950
+      YYX           0.4565412956          0.0000000000          0.4565412956
+      YYZ          -2.1868977137          0.0000000000         -2.1868977137
+      ZZX           0.0551845743          0.0000000000          0.0551845743
+      ZZY          -0.2234636096          0.0000000000         -0.2234636096
+      XYZ          -0.0949691023          0.0000000000         -0.0949691023
+
+ 1 a.u. = 0.711688 10**(-34) esu*cm**3 
+
+ Task  times  cpu:        0.3s     wall:        0.3s
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+ Summary of allocated global arrays
+-----------------------------------
+  No active global arrays
+
+
+MA_summarize_allocated_blocks: starting scan ...
+MA_summarize_allocated_blocks: scan completed: 0 heap blocks, 0 stack blocks
+MA usage statistics:
+
+	allocation statistics:
+					      heap	     stack
+					      ----	     -----
+	current number of blocks	         0	         0
+	maximum number of blocks	        17	        14
+	current total bytes		         0	         0
+	maximum total bytes		  20467432	  22510600
+	maximum total K-bytes		     20468	     22511
+	maximum total M-bytes		        21	        23
+
+
+                                     CITATION
+                                     --------
+                Please cite the following reference when publishing
+                           results obtained with NWChem:
+
+          E. Apra, E. J. Bylaska, W. A. de Jong, N. Govind, K. Kowalski,
+       T. P. Straatsma, M. Valiev, H. J. J. van Dam, Y. Alexeev, J. Anchell,
+       V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman,
+     J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski,
+         J. Boschen, J. Brabec, A. Bruner, E. Cauet, Y. Chen, G. N. Chuev,
+      C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning Jr., M. Dupuis,
+   K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Fruchtl, L. Gagliardi,
+      J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Gotz, J. Hammond,
+       V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen,
+   B. G. Johnson, H. Jonsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov,
+      S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield,
+      A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin del Campo,
+   D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento,
+    J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer,
+    A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack,
+   R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein,
+   D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas,
+            V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis,
+      A. Vazquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis,
+        D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Wolinski,
+        A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao,
+                                and R. J. Harrison
+                        "NWChem: Past, present, and future
+                         J. Chem. Phys. 152, 184102 (2020)
+                               doi:10.1063/5.0004997
+
+                                      AUTHORS
+                                      -------
+        E. Apra, E. J. Bylaska, N. Govind, K. Kowalski, D. Mejia-Rodriguez,
+        N. P. Bauman, A. Panyala, R. J. Harrison, M. Valiev, W. A. de Jong,
+       T. P. Straatsma, H. J. J. van Dam, D. Wang, T. L. Windus, J. Hammond,
+     J. Autschbach, R. de P. Soares, A. Kunitsa, K. Bhaskaran-Nair, J. Brabec,
+      K. Lopata, S. A. Fischer, S. Krishnamoorthy, M. Jacquelin, R. Goswami,
+       A. Woods, W. Ma, M. Klemm, O. Villa, Y. Chen, V. Anisimov, F. Aquino,
+     S. Hirata, M. T. Hackler, E. Hermes, L. Jensen, J. E. Moore, J. C. Becca,
+      V. Konjkov, T. Risthaus, M. Malagoli, A. Marenich, A. Otero-de-la-Roza,
+        J. Mullin, P. Nichols, R. Peverati, J. Pittner, Y. Zhao, P.-D. Fan,
+        A. Fonari, M. J. Williamson, J. R. Rehr, M. Dupuis, D. Silverstein,
+    D. M. A. Smith, J. Nieplocha, V. Tipparaju, M. Krishnan, B. E. Van Kuiken,
+        A. Vazquez-Mayagoitia, M. Swart, Q. Wu, T. Van Voorhis, A. A. Auer,
+     M. Nooijen, L. D. Crosby, E. Brown, G. Cisneros, G. I. Fann, H. Fruchtl,
+   J. Garza, K. Hirao, R. A. Kendall, J. A. Nichols, K. Tsemekhman, K. Wolinski,
+     J. Anchell, D. E. Bernholdt, P. Borowski, T. Clark, D. Clerc, H. Dachsel,
+   M. J. O. Deegan, K. Dyall, D. Elwood, E. Glendening, M. Gutowski, A. C. Hess,
+         J. Jaffe, B. G. Johnson, J. Ju, R. Kobayashi, R. Kutteh, Z. Lin,
+   R. Littlefield, X. Long, B. Meng, T. Nakajima, S. Niu, L. Pollack, M. Rosing,
+   K. Glaesemann, G. Sandrone, M. Stave, H. Taylor, G. Thomas, J. H. van Lenthe,
+                               A. T. Wong, Z. Zhang.
+
+ Total times  cpu:        0.6s     wall:        0.6s

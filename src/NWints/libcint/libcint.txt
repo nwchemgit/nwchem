@@ -33,10 +33,8 @@ Disk and build time are small (about 15 s).
 
 libcint is then tried first, per shell quartet/triplet/pair, wherever it
 can do the job; everything else (SP shells, ECP, spin-orbit, finite
-nuclei, relativistic, multipoles, ...) is done by the usual codes in the
-same run.  It is ignored for CAM/LC functionals (dft:cam_exch), whose
-attenuated integrals only NWChem's own code provides.  Without
-USE_LIBCINT=y the flag has no effect.
+nuclei, relativistic, ...) is done by the usual codes in the same run.
+Without USE_LIBCINT=y the flag has no effect.
 When libcint is active the output contains "Using libcint integral
 package".  NWCCINT_STATS=1 in the environment prints, at termination of
 each integral initialisation, how many calls each libcint entry point
@@ -76,12 +74,18 @@ QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
  intdd_1eov, intdd_1eh1           nwccint_1edd    int1e_ipipovlp/ipovlpip,
  (S, T+V second derivatives)                      ipipkin/ipkinip,
                                                   ipiprinv/iprinvip
+ int_mpole, int_mpolel            nwccint_mpole   int1e_ovlp/r/rr/rrr_cart
+ (multipoles, L = 0..3)                           (L > 3 and relativistic
+                                                  use the usual code)
+ every 2e entry point above       nwccint_rs_set  Coulomb attenuation, see 4
  cando_cint(basis,ish,jsh) is false for SP shells (type -1) and when
  libcint is not initialised.  General contractions (ANO/Roos) and l up to
  15 are handled natively by libcint.
 
-Not (yet) done by libcint: 1e multipoles, range-separated integrals,
-ECP/spin-orbit.  These use NWChem's own code.
+Not done by libcint: ECP and spin-orbit integrals (libcint has no ECP
+integral code at all; PySCF's ECP integrals live in PySCF), the velocity
+dipole (int_dipvel), multipoles above the octupole, and the relativistic
+integrals.  These use NWChem's own code.
 
 4. Design (follows the Simint interface)
 ----------------------------------------
@@ -150,10 +154,27 @@ ECP/spin-orbit.  These use NWChem's own code.
   atom move together).  When both shells sit on the same atom hf1d_cosmo
   puts dA + dB in the first block and zeros in the second; nwccint_c_1ecosd
   does the same, which the force loop in grad_hnd_cos depends on.
-- NWCCINT_DD_MASK (default 63) switches parts of the back end off to
+- Coulomb attenuation (CAM/LC/HSE): NWChem keeps the state in case.fh
+  (doscreen, cam_alpha, cam_beta, cam_omega, cam_srhf).  nwccint_rs_set
+  passes it to the C layer before every 2e call.  With doscreen the
+  operator is alpha/r + beta erf(omega r)/r, or erfc(omega r)/r when
+  cam_srhf is set, exactly as hf2mkr builds it.  libcint takes omega from
+  env[PTR_RANGE_OMEGA] (omega > 0 selects erf(omega r)/r), one call per
+  operator, so a combination costs two calls (one when alpha = 0).  The
+  short-range operator is formed as 1/r - erf(omega r)/r: a first version
+  that passed a negative omega to libcint gave a total energy of -1.6e7 Ha
+  for HSE.  The wrappers around
+  all nine 2e integral functions (energies, first and second derivatives,
+  4c/3c/2c) share this code.
+- Multipoles: the pole integrals are the Cartesian monomials
+  (x-Cx)^a (y-Cy)^b (z-Cz)^c.  int_mpole returns the block as (i, pole, j)
+  with j fastest, int_mpolel as (i, j, pole) with the pole fastest; both
+  are followed by NWChem's own spcart_3ctran.  libcint's int1e_r, rr, rrr
+  take the origin from env[PTR_COMMON_ORIG].  Only L <= 3 is routed.
+- NWCCINT_DD_MASK (default 127) switches parts of the back end off to
   locate a wrong integral: 1 2e second derivatives, 2 T+V second
   derivatives, 4 overlap second derivatives, 8 first-derivative 1e,
-  16 S/T/V, 32 2e energies.
+  16 S/T/V, 32 2e energies, 64 multipoles.
 
 5. Verification
 ---------------
@@ -207,6 +228,18 @@ Verification record (libcint 6.2.1, gfortran, 64-bit integers)
   3c and 2c integrals, all ten centre pairs: with h = 2e-3, 1e-3, 5e-4 the
   largest error falls 2.4e-5, 6.0e-6, 1.5e-6 (3c) and 9.3e-6, 2.3e-6,
   5.8e-7 (2c), i.e. by 4 per halving, for values up to 4.6.
+- Multipoles (water cc-pVTZ, spherical and Cartesian, dipole to octupole
+  analysis): all 300 printed values agree with the default to the printed
+  digits (8e-9, the default code's Boys error in the density).
+  libcint_prefer_mpole.
+- Coulomb attenuation (water cc-pVTZ, direct, energy and gradient): xcamb88
+  (alpha 0.19, beta 0.46 form), xwpbe long-range exact exchange and hse03
+  (short-range exchange) agree with the default to 2e-9 in energy and to
+  the printed digits in the gradient.  libcint_prefer_rs.  QA with
+  USE_CINT_PREFER=1 on the 28 tests that use CAM/LC/HSE functionals or
+  the property module (acr-camb3lyp-*, ch3f-lc-wpbe*, h2o-hse*,
+  h2o-camb3lyp-pol*, dft_*_wb97*, h2_bnl*, o2_bnl*, tddftgrad_n2*, ...):
+  all pass.
 - COSMO and Bq gradients (water cc-pVDZ, COSMO alone, and COSMO with two
   Bq charges, np=2): identical to the default to the printed digits;
   libcint_prefer_cosmo covers both.

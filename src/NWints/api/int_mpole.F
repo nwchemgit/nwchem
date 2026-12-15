@@ -107,6 +107,9 @@ c::local
       logical inline_chk_sh      
       integer lpole
       integer lmpsiz            ! Local copy of lmpint
+      logical ocint_ok
+      logical cando_cint, nwccint_dd_on
+      external cando_cint, nwccint_dd_on
 c
       integer WarnP
       save WarnP
@@ -274,7 +277,14 @@ c
           call errquit('int_mpole: lmpint too small ',911, INT_ERR)
         endif
         num_int = num_int + l_int*ij_int
-        if (orel) then
+c       int:prefer_cint: libcint multipoles up to the octupole
+        ocint_ok = nwccint_dd_on(64).and.cando_cint(i_basis,ish,0)
+     &      .and.cando_cint(j_basis,jsh,0).and.(.not.orel)
+     &      .and.(lval.le.3)
+        if (ocint_ok) then
+          call nwccint_mpole(ibas,ish,jbas,jsh,lval,centerl,.true.,
+     &        MP(int_point))
+        else if (orel) then
           call rel_mpole (
      &        coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),
      &        dbl_mb(mb_exndcf(i_icfp,ibas)),
