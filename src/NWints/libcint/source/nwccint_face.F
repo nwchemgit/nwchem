@@ -9,6 +9,7 @@ c
 #include "nwccint.fh"
       data cint_initialized /.false./
       data cint_nbas /0/, cint_maxl /0/, cint_nnuc /0/
+      data cint_noshell /cint_max_bases*0/
       end
 c
       subroutine nwccint_init(rtdb,nbas,bases,num_der)
@@ -52,40 +53,47 @@ c
       integer k_coef, ii
       character*16 tag
       double precision coord(3), q
-      integer idum
+      integer idum, nnew
       character*14 pname
       pname = 'nwccint_init  '
 c
-      if (cint_initialized) return
       if (nbas.gt.cint_max_bases) call errquit(
      &    pname//' too many basis sets',nbas,0)
-      call c_reset()
+      if (.not.cint_initialized) then
+        call c_reset()
 c
-c     nuclei first (all bases share the geometry of the first one)
-      bas = bases(1) + BASIS_HANDLE_OFFSET
-      geom = ibs_geom(bas)
-      natoms = ncenter(geom)
-      if (natoms.gt.cint_nuc_max) call errquit(
-     &    pname//' too many centres',natoms,0)
-      cint_nnuc = natoms
-      do iat = 1, natoms
-        if (.not.geom_cent_get(geom,iat,tag,coord,q))
-     &      call errquit(pname//' geom_cent_get',iat,GEOM_ERR)
-        cint_nuc_q(iat) = charge(iat,geom)
-        cint_nuc_xyz(1,iat) = coord(1)
-        cint_nuc_xyz(2,iat) = coord(2)
-        cint_nuc_xyz(3,iat) = coord(3)
-        idum = c_atom(real(charge(iat,geom),c_double),
-     &      real(coord(1),c_double),real(coord(2),c_double),
-     &      real(coord(3),c_double))
-      enddo
+c       nuclei first (all bases share the geometry of the first one)
+        bas = bases(1) + BASIS_HANDLE_OFFSET
+        geom = ibs_geom(bas)
+        natoms = ncenter(geom)
+        if (natoms.gt.cint_nuc_max) call errquit(
+     &      pname//' too many centres',natoms,0)
+        cint_nnuc = natoms
+        do iat = 1, natoms
+          if (.not.geom_cent_get(geom,iat,tag,coord,q))
+     &        call errquit(pname//' geom_cent_get',iat,GEOM_ERR)
+          cint_nuc_q(iat) = charge(iat,geom)
+          cint_nuc_xyz(1,iat) = coord(1)
+          cint_nuc_xyz(2,iat) = coord(2)
+          cint_nuc_xyz(3,iat) = coord(3)
+          idum = c_atom(real(charge(iat,geom),c_double),
+     &        real(coord(1),c_double),real(coord(2),c_double),
+     &        real(coord(3),c_double))
+        enddo
+        cint_nbas = 0
+        cint_maxl = 0
+      endif
 c
-      cint_nbas = nbas
-      cint_maxl = 0
+c     register the bases not seen yet (int_init can be called again with
+c     other bases, e.g. the IAO localisation, before int_terminate)
+      nnew = 0
       do ibasis = 1, nbas
         basis = bases(ibasis)
         bas = basis + BASIS_HANDLE_OFFSET
-        cint_bas(ibasis) = bas
+        if (cint_noshell(bas).gt.0) cycle
+        nnew = nnew + 1
+        cint_nbas = cint_nbas + 1
+        cint_bas(cint_nbas) = bas
         if (.not.bas_nprim_cn_max(basis,mxmx))
      &      call errquit(pname//' bas_nprim_cn_max',0,BASIS_ERR)
 c       general contractions: the coefficient array is nprim*ngen
@@ -139,6 +147,7 @@ c             SP shell: not available, keep a placeholder index
         if (.not.ma_chop_stack(l_exp))
      &      call errquit(pname//' ma_chop_stack',0,MA_ERR)
       enddo
+      if (nnew.eq.0) return
       call c_commit()
       cint_initialized = .true.
       if (ga_nodeid().eq.0) then
@@ -155,9 +164,14 @@ c
       implicit none
 #include "nwc_const.fh"
 #include "nwccint.fh"
+      integer i
       if (cint_initialized) then
         call nwccint_reset_c()
         cint_initialized = .false.
+        do i = 1, cint_max_bases
+          cint_noshell(i) = 0
+        enddo
+        cint_nbas = 0
       endif
       return
       end
@@ -177,6 +191,19 @@ c
 #include "nwc_const.fh"
 #include "nwccint.fh"
       nwccint_initdone = cint_initialized
+      return
+      end
+c
+c     was this basis (handle + BASIS_HANDLE_OFFSET) registered at init?
+c     bases created after int_init (e.g. the IAO basis) were not
+      logical function nwccint_has_basis(bas)
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+      integer bas
+      nwccint_has_basis = .false.
+      if (bas.lt.1 .or. bas.gt.cint_max_bases) return
+      nwccint_has_basis = cint_noshell(bas).gt.0
       return
       end
 c
@@ -515,6 +542,10 @@ c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
       end
       integer function nwccint_maxam()
       nwccint_maxam = -1
+      end
+      logical function nwccint_has_basis(bas)
+      integer bas
+      nwccint_has_basis = .false.
       end
       logical function nwccint_nuc_match(n,q,xyz)
       integer n

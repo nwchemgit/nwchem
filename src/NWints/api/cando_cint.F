@@ -30,8 +30,8 @@ c::passed
 c:tex-A zero [i|j]sh means ignore this shell.
 c::local
       integer basis, mytype, ucont
-      logical nwccint_initdone
-      external nwccint_initdone
+      logical nwccint_initdone, nwccint_has_basis
+      external nwccint_initdone, nwccint_has_basis
 c
 #include "bas_ibs_sfn.fh"
 #ifdef USE_LIBCINT
@@ -41,6 +41,10 @@ c
       cando_cint = .true.
 c
       basis = basisin + BASIS_HANDLE_OFFSET
+      if (.not.nwccint_has_basis(basis)) then
+        cando_cint = .false.
+        return
+      endif
       if (ish.lt.0 .or. ish.gt.ncont_tot_gb(basis))
      $     call errquit('cando_cint: bad ish =', ish, UNKNOWN_ERR)
       if (jsh.lt.0 .or. jsh.gt.ncont_tot_gb(basis))
