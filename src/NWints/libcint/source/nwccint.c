@@ -29,7 +29,7 @@
 
 /* call counters, printed by nwccint_reset when NWCCINT_STATS is set */
 static long ncall[14];
-static const char *cname[14] = {"eri4","eri3","eri2","1e S/T/V","eri4d","eri3d","eri2d","1e deriv","eri4dd","eri3dd","eri2dd","1e dd","1e pot"};
+static const char *cname[14] = {"eri4","eri3","eri2","1e S/T/V","eri4d","eri3d","eri2d","1e deriv","eri4dd","eri3dd","eri2dd","1e dd","1e pot","1e mpole"};
 
 static int     *atm = NULL, *bas = NULL;
 static double  *env = NULL;
@@ -61,14 +61,15 @@ static void grow_env(size_t need)
   }
 }
 
-/* NWCCINT_DD_MASK (default 63) switches parts of the libcint back end
+/* NWCCINT_DD_MASK (default 127) switches parts of the libcint back end
    off for debugging; bits left out fall back to the default code:
    1 2e second derivatives, 2 T+V second derivatives, 4 overlap second
-   derivatives, 8 first-derivative 1e, 16 S/T/V energies, 32 2e energies */
+   derivatives, 8 first-derivative 1e, 16 S/T/V energies, 32 2e energies,
+   64 multipoles */
 int nwccint_c_ddon(int bit)
 {
   static int mask = -1;
-  if (mask < 0) { const char *e = getenv("NWCCINT_DD_MASK"); mask = e ? atoi(e) : 63; }
+  if (mask < 0) { const char *e = getenv("NWCCINT_DD_MASK"); mask = e ? atoi(e) : 127; }
   return (mask & bit) != 0;
 }
 
@@ -76,7 +77,7 @@ void nwccint_reset(void)
 {
   if (getenv("NWCCINT_STATS")) {
     int k;
-    for (k = 0; k < 13; k++)
+    for (k = 0; k < 14; k++)
       if (ncall[k]) fprintf(stderr, "nwccint: %-9s calls %ld\n", cname[k], ncall[k]);
   }
   memset(ncall, 0, sizeof(ncall));
@@ -207,7 +208,7 @@ static int drive(intfn fn, int *shls, size_t nout, int ncomp, double *out, CINTO
 static size_t nfun(int sh) { return (size_t)CINTcgto_cart(sh, bas); }
 
 /* (ab|cd) -> out(d,c,b,a) */
-int nwccint_eri4(int a, int b, int c, int d, double *out)
+static int plain_eri4(int a, int b, int c, int d, double *out)
 {
   ncall[0]++;
   int shls[4] = { d, c, b, a };
@@ -216,7 +217,7 @@ int nwccint_eri4(int a, int b, int c, int d, double *out)
 }
 
 /* (a|bc) -> out(c,b,a) : 3-centre, a is the "auxiliary" shell */
-int nwccint_eri3(int a, int b, int c, double *out)
+static int plain_eri3(int a, int b, int c, double *out)
 {
   ncall[1]++;
   int shls[3] = { c, b, a };
@@ -225,7 +226,7 @@ int nwccint_eri3(int a, int b, int c, double *out)
 }
 
 /* (a|b) -> out(b,a) */
-int nwccint_eri2(int a, int b, double *out)
+static int plain_eri2(int a, int b, double *out)
 {
   ncall[2]++;
   int shls[2] = { b, a };
@@ -263,7 +264,7 @@ extern CINTIntegralFunction int2c2e_ip2_cart;
 static void scale_neg(double *p, size_t n) { size_t i; for (i = 0; i < n; i++) p[i] = -p[i]; }
 
 /* (ab|cd) derivatives: out(nint,3,4) */
-int nwccint_eri4d(int a, int b, int c, int d, double *out)
+static int plain_eri4d(int a, int b, int c, int d, double *out)
 {
   ncall[4]++;
   size_t na = nfun(a), nb = nfun(b), nc = nfun(c), nd = nfun(d);
@@ -299,7 +300,7 @@ int nwccint_eri4d(int a, int b, int c, int d, double *out)
 
 /* (a|bc) derivatives as the 4-centre-like eri(nint,3,4): slots
    1 = a (auxiliary), 2 = 0 (dummy), 3 = b, 4 = c */
-int nwccint_eri3d(int a, int b, int c, double *out)
+static int plain_eri3d(int a, int b, int c, double *out)
 {
   ncall[5]++;
   size_t n = nfun(a)*nfun(b)*nfun(c), i;
@@ -315,7 +316,7 @@ int nwccint_eri3d(int a, int b, int c, double *out)
 }
 
 /* (a|b) derivatives: eri(nint,3,4), slots 1 = a, 3 = b, 2 and 4 zero */
-int nwccint_eri2d(int a, int b, double *out)
+static int plain_eri2d(int a, int b, double *out)
 {
   ncall[6]++;
   size_t n = nfun(a)*nfun(b), i;
@@ -412,7 +413,7 @@ static int d2_comp(d2set *t, intfn fn, CINTOpt *opt, const int *sh, const int *p
   return not0;
 }
 
-int nwccint_eri4dd(int a, int b, int c, int d, double *out)
+static int plain_eri4dd(int a, int b, int c, int d, double *out)
 {
   ncall[8]++;
   size_t dims[4] = { nfun(a), nfun(b), nfun(c), nfun(d) };
@@ -444,7 +445,7 @@ int nwccint_eri4dd(int a, int b, int c, int d, double *out)
 }
 
 /* (a|bc), a auxiliary: slots A = a, B = none (zero), C = b, D = c */
-int nwccint_eri3dd(int a, int b, int c, double *out)
+static int plain_eri3dd(int a, int b, int c, double *out)
 {
   ncall[9]++;
   size_t dims[4] = { nfun(a), 1, nfun(b), nfun(c) };
@@ -471,7 +472,7 @@ int nwccint_eri3dd(int a, int b, int c, double *out)
 }
 
 /* (a|b): slots A = a, C = b */
-int nwccint_eri2dd(int a, int b, double *out)
+static int plain_eri2dd(int a, int b, double *out)
 {
   ncall[10]++;
   size_t dims[4] = { nfun(a), 1, nfun(b), 1 };
@@ -691,5 +692,102 @@ int nwccint_c_1ecosd(int a, int b, int nq, const double *q, const double *xyz, d
     }
   }
   free(tr);
+  return 1;
+}
+
+/* ------------------------------------------------------------------
+ * Coulomb attenuation (the case.fh state of NWChem, set by the Fortran
+ * wrappers before every 2e call).  mode 1: alpha/r + beta erf(w r)/r
+ * (libcint: omega > 0 is the long-range erf part); mode 2: the pure
+ * short-range operator erfc(w r)/r (cam_srhf) = 1/r - erf(w r)/r.  libcint
+ * reads omega from env[PTR_RANGE_OMEGA], so a combination needs one call
+ * per operator.
+ * ---------------------------------------------------------------- */
+static int    rs_mode = 0;
+static double rs_alpha = 0.0, rs_beta = 0.0, rs_omega = 0.0;
+
+void nwccint_c_rs(int mode, double alpha, double beta, double omega)
+{
+  rs_mode = (omega > 0.0 && mode != 0) ? 1 : 0;
+  rs_alpha = alpha; rs_beta = beta; rs_omega = omega;
+  /* the short-range operator erfc(w r)/r is 1/r - erf(w r)/r: libcint's
+     own negative-omega form is not used */
+  if (mode == 2) { rs_alpha = 1.0; rs_beta = -1.0; }
+}
+
+#define RS_RUN(CALL_OUT, CALL_TMP, NT, OUT)                                  \
+  if (rs_mode == 0) return CALL_OUT;                                         \
+  else {                                                                     \
+    int r1 = 0, r2; size_t i_; double *tmp_ = NULL;                          \
+    if (rs_alpha != 0.0) { tmp_ = (double *)malloc((NT)*sizeof(double));     \
+      r1 = CALL_TMP; }                                                       \
+    env[PTR_RANGE_OMEGA] = rs_omega;                                         \
+    r2 = CALL_OUT; env[PTR_RANGE_OMEGA] = 0.0;                               \
+    for (i_ = 0; i_ < (size_t)(NT); i_++)                                    \
+      OUT[i_] = rs_beta*OUT[i_] + (tmp_ ? rs_alpha*tmp_[i_] : 0.0);          \
+    free(tmp_);                                                              \
+    return r1 | r2;                                                          \
+  }
+
+#define RS4(PUB, PLAIN, NC) \
+int PUB(int a, int b, int c, int d, double *out) { \
+  size_t nt_ = nfun(a)*nfun(b)*nfun(c)*nfun(d)*(NC); \
+  RS_RUN(PLAIN(a,b,c,d,out), PLAIN(a,b,c,d,tmp_), nt_, out) }
+#define RS3(PUB, PLAIN, NC) \
+int PUB(int a, int b, int c, double *out) { \
+  size_t nt_ = nfun(a)*nfun(b)*nfun(c)*(NC); \
+  RS_RUN(PLAIN(a,b,c,out), PLAIN(a,b,c,tmp_), nt_, out) }
+#define RS2(PUB, PLAIN, NC) \
+int PUB(int a, int b, double *out) { \
+  size_t nt_ = nfun(a)*nfun(b)*(NC); \
+  RS_RUN(PLAIN(a,b,out), PLAIN(a,b,tmp_), nt_, out) }
+
+RS4(nwccint_eri4,   plain_eri4,   1)
+RS3(nwccint_eri3,   plain_eri3,   1)
+RS2(nwccint_eri2,   plain_eri2,   1)
+RS4(nwccint_eri4d,  plain_eri4d,  12)
+RS3(nwccint_eri3d,  plain_eri3d,  12)
+RS2(nwccint_eri2d,  plain_eri2d,  12)
+RS4(nwccint_eri4dd, plain_eri4dd, 78)
+RS3(nwccint_eri3dd, plain_eri3dd, 78)
+RS2(nwccint_eri2dd, plain_eri2dd, 78)
+
+/* ------------------------------------------------------------------
+ * multipole integrals <i| (r-C)^L |j>, L = 0..3, the Cartesian
+ * monomials x^a y^b z^c in NWChem's component order (xx xy xz yy yz zz,
+ * ...).  pole_mid = 1: block (i, pole, j) with j fastest (int_mpole);
+ * 0: block (i, j, pole) with the pole fastest (int_mpolel).
+ * libcint: int1e_ovlp, int1e_r, int1e_rr, int1e_rrr with the origin in
+ * env[PTR_COMMON_ORIG].
+ * ---------------------------------------------------------------- */
+extern CINTIntegralFunction int1e_rr_cart;
+extern CINTIntegralFunction int1e_rrr_cart;
+
+int nwccint_c_mpole(int a, int b, int lval, const double *cen, int pole_mid, double *out)
+{
+  ncall[13]++;
+  size_t na = nfun(a), nb = nfun(b), n = na*nb, ia, jb;
+  int sh[2] = { a, b }, np, p, u, v, w, k = 0, idx[10];
+  double *raw;
+  if (lval < 0 || lval > 3) return 0;
+  env[PTR_COMMON_ORIG]   = cen[0];
+  env[PTR_COMMON_ORIG+1] = cen[1];
+  env[PTR_COMMON_ORIG+2] = cen[2];
+  np = (lval+1)*(lval+2)/2;
+  if (lval == 0) idx[0] = 0;
+  else if (lval == 1) for (u = 0; u < 3; u++) idx[k++] = u;
+  else if (lval == 2) for (u = 0; u < 3; u++) for (v = u; v < 3; v++) idx[k++] = 3*u + v;
+  else for (u = 0; u < 3; u++) for (v = u; v < 3; v++) for (w = v; w < 3; w++) idx[k++] = 9*u + 3*v + w;
+  raw = (double *)malloc((size_t)(lval == 0 ? 1 : lval == 1 ? 3 : lval == 2 ? 9 : 27) * n * sizeof(double));
+  if (lval == 0)      drive(int1e_ovlp_cart, sh, n, 1, raw, NULL);
+  else if (lval == 1) drive(int1e_r_cart,    sh, n, 3, raw, NULL);
+  else if (lval == 2) drive(int1e_rr_cart,   sh, n, 9, raw, NULL);
+  else                drive(int1e_rrr_cart,  sh, n, 27, raw, NULL);
+  for (p = 0; p < np; p++)
+    for (ia = 0; ia < na; ia++) for (jb = 0; jb < nb; jb++) {
+      size_t o = pole_mid ? (ia*np + p)*nb + jb : (ia*nb + jb)*np + p;
+      out[o] = raw[(size_t)idx[p]*n + ia + na*jb];
+    }
+  free(raw);
   return 1;
 }

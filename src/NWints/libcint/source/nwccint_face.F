@@ -195,13 +195,10 @@ c     if int:prefer_cint is on
 #include "rtdb.fh"
 #include "nwccint.fh"
       integer rtdb, nbas, bases(*)
-      logical on, cam
+      logical on
       on = .false.
-      if (rtdb_get(rtdb,'int:prefer_cint',MT_LOG,1,on)) then
-        if (rtdb_get(rtdb,'dft:cam_exch',MT_LOG,1,cam)) then
-          if (cam) on = .false.
-        endif
-      endif
+      if (.not.rtdb_get(rtdb,'int:prefer_cint',MT_LOG,1,on))
+     &    on = .false.
       if (on .and. .not.cint_initialized)
      &    call nwccint_init(rtdb,nbas,bases,1)
       return
@@ -254,6 +251,30 @@ c     are the point charges the ones registered with libcint?
       return
       end
 c
+c     pass the Coulomb attenuation state (case.fh) to the C layer
+      subroutine nwccint_rs_set()
+      use iso_c_binding
+      implicit none
+#include "case.fh"
+      interface
+        subroutine c_rs(mode,alpha,beta,omega)
+     &      bind(C,name='nwccint_c_rs')
+          use iso_c_binding
+          integer(c_int), value :: mode
+          real(c_double), value :: alpha,beta,omega
+        end subroutine
+      end interface
+      integer(c_int) mode
+      mode = 0
+      if (doscreen) then
+        mode = 1
+        if (cam_srhf) mode = 2
+      endif
+      call c_rs(mode,real(cam_alpha,c_double),real(cam_beta,c_double),
+     &    real(cam_omega,c_double))
+      return
+      end
+c
       subroutine nwccint_hf2(ij_basis,i_sh,j_sh,kl_basis,k_sh,l_sh,
      &    ncomputed,eri,leri,scr,lscr)
       use iso_c_binding
@@ -284,6 +305,7 @@ c
       ncomputed = c_ncart(a)*c_ncart(b)*c_ncart(c)*c_ncart(d)
       if (ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2: block larger than leri',ncomputed,INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri4(a,b,c,d,eri)
       return
       end
@@ -317,6 +339,7 @@ c
       ncomputed = c_ncart(a)*c_ncart(b)*c_ncart(c)
       if (ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2_3c: block larger than leri',ncomputed,INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri3(a,b,c,eri)
       return
       end
@@ -349,6 +372,7 @@ c
       ncomputed = c_ncart(a)*c_ncart(b)
       if (ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2_2c: block larger than leri',ncomputed,INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri2(a,b,eri)
       return
       end
@@ -433,6 +457,7 @@ c     first derivatives, eri(nint,3,4) in NWChem's layout (see nwccint.c)
       ncomputed = c_ncart(a)*c_ncart(b)*c_ncart(c)*c_ncart(d)
       if (12*ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2d: block larger than leri',12*ncomputed,INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri4d(a,b,c,d,eri)
       return
       end
@@ -467,6 +492,7 @@ c
       if (12*ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2d_3c: block larger than leri',12*ncomputed,
      &    INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri3d(a,b,c,eri)
       return
       end
@@ -500,6 +526,7 @@ c
       if (12*ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2d_2c: block larger than leri',12*ncomputed,
      &    INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri2d(a,b,eri)
       return
       end
@@ -534,6 +561,7 @@ c
       ncomputed = c_ncart(a)*c_ncart(b)*c_ncart(c)*c_ncart(d)
       if (78*ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2dd: block larger than leri',78*ncomputed,INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri4dd(a,b,c,d,eri)
       return
       end
@@ -568,6 +596,7 @@ c
       if (78*ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2dd_3c: block larger than leri',78*ncomputed,
      &    INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri3dd(a,b,c,eri)
       return
       end
@@ -601,6 +630,7 @@ c
       if (78*ncomputed.gt.leri) call errquit(
      &    'nwccint_hf2dd_2c: block larger than leri',78*ncomputed,
      &    INT_ERR)
+      call nwccint_rs_set()
       idum = c_eri2dd(a,b,eri)
       return
       end
@@ -723,6 +753,35 @@ c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
       return
       end
 c
+c     multipole integrals <i|(r-C)^L|j> in the Cartesian layout of
+c     int_mpole (pole_mid) or int_mpolel (see nwccint.c)
+      subroutine nwccint_mpole(i_basis,i_sh,j_basis,j_sh,lval,cen,
+     &    pole_mid,mp)
+      use iso_c_binding
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+      integer i_basis,i_sh,j_basis,j_sh,lval
+      double precision cen(3), mp(*)
+      logical pole_mid
+      interface
+        integer(c_int) function c_mpole(a,b,l,c,mid,o)
+     &      bind(C,name='nwccint_c_mpole')
+          use iso_c_binding
+          integer(c_int), value :: a,b,l,mid
+          real(c_double) :: c(*), o(*)
+        end function
+      end interface
+      integer(c_int) a,b,mid
+      integer idum
+      a = cint_sh(i_sh,i_basis)
+      b = cint_sh(j_sh,j_basis)
+      mid = 0
+      if (pole_mid) mid = 1
+      idum = c_mpole(a,b,int(lval,c_int),cen,mid,mp)
+      return
+      end
+c
 c     derivatives of the COSMO charge potential, H(nint,3,3) = d/dA,
 c     d/dB, d/dC (see nwccint.c)
       subroutine nwccint_1ecosd(i_basis,i_sh,j_basis,j_sh,nq,q,xyz,H)
@@ -795,6 +854,9 @@ c     d/dB, d/dC (see nwccint.c)
       call nwccint_stub()
       end
       subroutine nwccint_1ecosd()
+      call nwccint_stub()
+      end
+      subroutine nwccint_mpole()
       call nwccint_stub()
       end
       subroutine nwccint_hf2d()

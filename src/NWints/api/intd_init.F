@@ -289,15 +289,10 @@ c
 *
 c
 c     set int:prefer_cint t: try libcint first for every shell it can do
-c     (see src/NWints/libcint/libcint.txt); off for CAM/LC functionals
+c     (see src/NWints/libcint/libcint.txt)
       prefer_cint = .false.
       if (rtdb_get(rtdb,'int:prefer_cint',MT_LOG,1,status))
      &    prefer_cint = status
-      if (prefer_cint) then
-        if (rtdb_get(rtdb,'dft:cam_exch',MT_LOG,1,status)) then
-          if (status) prefer_cint = .false.
-        endif
-      endif
 c
       if (.not.user_cando_txs) then
         if (.not.texas_check_basis_ok(nbas,bases)) then
