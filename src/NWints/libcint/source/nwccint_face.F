@@ -687,20 +687,22 @@ c     can nwccint_1eh1d do this pair? (same conditions as the energies)
 c
 c     kinetic and nuclear attraction derivatives (see nwccint.c);
 c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
-      subroutine nwccint_1eh1d(i_basis,i_sh,j_basis,j_sh,nat,xyz,zq,
+      subroutine nwccint_1eh1d(i_basis,i_sh,j_basis,j_sh,nat,nout,xyz,
+     &    zq,
      &    iatom,jatom,dot,nint,H1a,Ta)
       use iso_c_binding
       implicit none
 #include "nwc_const.fh"
 #include "nwccint.fh"
-      integer i_basis,i_sh,j_basis,j_sh,nat,iatom,jatom,nint
+      integer i_basis,i_sh,j_basis,j_sh,nat,nout,iatom,jatom,nint
       double precision xyz(3,*), zq(*), H1a(*), Ta(*)
       logical dot
       interface
-        integer(c_int) function c_1eh1d(a,b,nat,zq,xyz,ia,ja,dot,h,t)
+        integer(c_int) function c_1eh1d(a,b,nat,nout,zq,xyz,ia,ja,dot,
+     &      h,t)
      &      bind(C,name='nwccint_c_1eh1d')
           use iso_c_binding
-          integer(c_int), value :: a,b,nat,ia,ja,dot
+          integer(c_int), value :: a,b,nat,nout,ia,ja,dot
           real(c_double) :: zq(*), xyz(*), h(*), t(*)
         end function
         integer(c_int) function c_ncart(s) bind(C,name='nwccint_ncart')
@@ -715,8 +717,34 @@ c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
       nint = c_ncart(a)*c_ncart(b)
       idot = 0
       if (dot) idot = 1
-      idum = c_1eh1d(a,b,int(nat,c_int),zq,xyz,int(iatom-1,c_int),
+      idum = c_1eh1d(a,b,int(nat,c_int),int(nout,c_int),zq,xyz,
+     &    int(iatom-1,c_int),
      &    int(jatom-1,c_int),idot,H1a,Ta)
+      return
+      end
+c
+c     derivatives of the COSMO charge potential, H(nint,3,3) = d/dA,
+c     d/dB, d/dC (see nwccint.c)
+      subroutine nwccint_1ecosd(i_basis,i_sh,j_basis,j_sh,nq,q,xyz,H)
+      use iso_c_binding
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+      integer i_basis,i_sh,j_basis,j_sh,nq
+      double precision q(*), xyz(*), H(*)
+      interface
+        integer(c_int) function c_1ecosd(a,b,nq,q,xyz,h)
+     &      bind(C,name='nwccint_c_1ecosd')
+          use iso_c_binding
+          integer(c_int), value :: a,b,nq
+          real(c_double) :: q(*), xyz(*), h(*)
+        end function
+      end interface
+      integer(c_int) a,b
+      integer idum
+      a = cint_sh(i_sh,i_basis)
+      b = cint_sh(j_sh,j_basis)
+      idum = c_1ecosd(a,b,int(nq,c_int),q,xyz,H)
       return
       end
 #else
@@ -764,6 +792,9 @@ c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
       nwccint_1eh1d_ok = .false.
       end
       subroutine nwccint_1eh1d()
+      call nwccint_stub()
+      end
+      subroutine nwccint_1ecosd()
       call nwccint_stub()
       end
       subroutine nwccint_hf2d()
