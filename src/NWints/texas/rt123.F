@@ -1,4 +1,15 @@
       SUBROUTINE FT0
+c     F0,F1 (scaled by 2/sqrt(pi)); uses the accurate fm (the rational
+c     fits kept below in ft0_old are good to only ~1e-10)
+      IMPLICIT REAL*8(A-H,O-Z)
+      COMMON /RYS/ T,RYSR(10),RYSW(10),XX,F0,F1,F2,F3,F4,F5,NROOTS
+      dimension ff(0:1)
+      call fm(T,1,ff)
+      F0=ff(0)
+      F1=ff(1)
+      RETURN
+      END
+      SUBROUTINE FT0_OLD
       IMPLICIT REAL*8(A-H,O-Z)
       COMMON /RYS/ T,RYSR(10),RYSW(10),XX,F0,F1,F2,F3,F4,F5,NROOTS
       if (t.le.0.0d0) then
@@ -117,11 +128,102 @@ C
       subroutine fm(x,m,f)
 c     this subroutine returns the incomplete gamma function fm(x)
 c     in t.  x must be non-negative, m is a non-negative integer
+c
+c     f(i) = (2/sqrt(pi)) * Int_0^1 u**(2i) exp(-x u**2) du
+c
+c     For 0 < x <= 30 and m <= mfmax the value is obtained from an
+c     8-term Taylor expansion about the nearest point of a table with
+c     spacing 0.05 (error < 1e-16 relative), followed by stable
+c     downward recursion.  The previous implementation (rational fits
+c     and a quartic table) was only good to 1e-11 - 1e-10 relative,
+c     which showed up as ~1e-10 Eh errors in SCF energies.  The
+c     original code is kept as fm_old for reference.
+      implicit real*8 (a-h,o-z)
+      dimension f(0:*)
+      integer mfmax, nfx, nfterm
+      parameter (mfmax=40, nfx=600, nfterm=8)
+      double precision twopi
+      parameter (twopi=1.1283791670955126d0)
+      double precision ftab(0:mfmax+nfterm,0:nfx)
+      logical fminit
+      save ftab, fminit
+      data fminit/.false./
+c
+      if (x.le.0.0d0) then
+        do 100 i=0,m
+          f(i)=twopi/(2*i+1)
+ 100    continue
+        return
+      else if (x.gt.30.0d0) then
+        f(0)=1.0d0/sqrt(x)
+        rx=1.0d0/x
+        do 300 i=1,m
+           f(i)=f(i-1)*rx*(i-0.5d0)
+ 300    continue
+        return
+      else if (m.gt.mfmax) then
+        call fm_old(x,m,f)
+        return
+      end if
+      if (.not.fminit) then
+        call fm_mktab(ftab,mfmax+nfterm,nfx)
+        fminit=.true.
+      end if
+      ix=int(x*20.0d0+0.5d0)
+      dx=ix*0.05d0-x
+      ff=ftab(m+nfterm,ix)
+      do 110 k=nfterm-1,0,-1
+        ff=ftab(m+k,ix)+ff*dx/dble(k+1)
+ 110  continue
+      f(m)=ff
+      ex=exp(-x)*twopi
+      twox=x+x
+      do 120 j=m-1,0,-1
+        f(j)=(ex+twox*f(j+1))/dble(2*j+1)
+ 120  continue
+      return
+      end
+      subroutine fm_mktab(ftab,jmax,nx)
+c     table of F_j(x_i), x_i=0.05*i, j=0..jmax, including the 2/sqrt(pi)
+      implicit real*8 (a-h,o-z)
+      integer jmax, nx
+      double precision ftab(0:jmax,0:nx)
+      double precision twopi
+      parameter (twopi=1.1283791670955126d0)
+      do 100 i=0,nx
+        x=0.05d0*i
+        if (i.eq.0) then
+          do 10 j=0,jmax
+            ftab(j,0)=twopi/(2*j+1)
+ 10       continue
+        else
+c         F_jmax from the (convergent, all-positive) series
+c         F_j(x)=exp(-x) sum_k (2x)^k / ((2j+1)(2j+3)...(2j+2k+1))
+          t2=2*x
+          term=1.0d0/(2*jmax+1)
+          sum=term
+          do 20 k=1,2000
+            term=term*t2/dble(2*(jmax+k)+1)
+            sum=sum+term
+            if (term.lt.1.0d-18*sum) go to 25
+ 20       continue
+ 25       ex=exp(-x)
+          ftab(jmax,i)=twopi*ex*sum
+          do 30 j=jmax-1,0,-1
+            ftab(j,i)=(twopi*ex+t2*ftab(j+1,i))/dble(2*j+1)
+ 30       continue
+        end if
+ 100  continue
+      return
+      end
+      subroutine fm_old(x,m,f)
+c     this subroutine returns the incomplete gamma function fm(x)
+c     in t.  x must be non-negative, m is a non-negative integer
       implicit real*8 (a-h,o-z)
       dimension f(0:*)
       common /fmtable/fx(5,600),gx(5,600)
 c
-      data twopi/1.128379167096d0/
+      data twopi/1.1283791670955126d0/
 c
       if (x.le.0.0d0) then
 c       write(*,*) 'Fm(x) called with negative argument, x=',x
@@ -290,7 +392,7 @@ c
       subroutine fm0(x,m,f)
       implicit real*8 (a-h,o-z)
       dimension f(0:*)
-      data twopi/1.128379167096d0/
+      data twopi/1.1283791670955126d0/
       if (x.le.0.0d0) then
 c       write(*,*) 'Fm(x) called with negative argument, x=',x
         do 100 i=0,m
