@@ -1,4 +1,7 @@
 /* $Id$ */
+#include "ga.h"
+#include "macdecls.h"
+#include "typesf2c.h"
 /**
  * NXTVAL Atomic Counter:
  * ----------------------
@@ -27,10 +30,7 @@
  * Build with -DNWCHEM_USE_MPI_RMW to use it.
  */
 #include <mpi.h>
-#include "ga.h"
 #include "ga-mpi.h"
-#include "macdecls.h"
-#include "typesf2c.h"
 
 static MPI_Win  g_win = MPI_WIN_NULL;
 static long    *g_ctr = NULL;
@@ -49,7 +49,19 @@ Integer util_gnxtval_(Integer *val) {
        MPI_Comm comm = GA_MPI_Comm_pgroup_default();
        int me;
        MPI_Comm_rank(comm, &me);
-       MPI_Win_allocate(me == 0 ? (MPI_Aint) sizeof(long) : 0, (int) sizeof(long), MPI_INFO_NULL, comm, &g_ctr, &g_win);
+       /* Only MPI_Fetch_and_op on MPI_LONG ever touches this window, so tell MPI
+          it may use a native, lock-free atomic instead of its per-window accumulate lock.
+	  Unknown keys are ignored silently, so we can set everything that might work. */
+       MPI_Info info;
+       MPI_Info_create(&info);
+       MPI_Info_set(info, "accumulate_ops", "same_op");           // MPI standard - only one access type (RMW)
+       MPI_Info_set(info, "mpi_accumulate_granularity", "1");     // MPI standard - rounds up from 1 to element size
+       MPI_Info_set(info, "accumulate_noncontig_dtype", "false"); // MPICH
+       MPI_Info_set(info, "accumulate_max_bytes", "8");           // MPICH
+       MPI_Info_set(info, "which_accumulate_ops", "sum");         // MPICH
+       MPI_Info_set(info, "acc_single_intrinsic", "true");        // Open-MPI UCX MCA
+       MPI_Win_allocate(me == 0 ? (MPI_Aint) sizeof(long) : 0, (int) sizeof(long), info, comm, &g_ctr, &g_win);
+       MPI_Info_free(&info);
        MPI_Win_lock_all(0, g_win);
        if(me == 0) { *g_ctr = 0; MPI_Win_sync(g_win); }
        MPI_Barrier(comm);
