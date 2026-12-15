@@ -38,7 +38,7 @@ endif
           intd_2e3c.o    intd_2e4c.o    intd_init.o \
           intd_1e3ov.o   intbd_init4c.o intbd_2e4c.o \
           intbdd_init4c.o intbdd_2e4c.o intd_mpolel.o \
-          intdd_1eh1.o   intdd_1eov.o   intdd_2e2c.o \
+          intdd_1eh1.o   intdd_1eov.o   intdd_2e2c.o intdd_cint.o \
           intdd_2e4c.o   intdd_2e3c.o   intdd_init.o \
           intp_1eke.o    intp_1eov.o    intp_1epe.o \
           intp_2e2c.o    intp_2e3c.o    intp_mpole.o \

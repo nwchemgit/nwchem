@@ -206,6 +206,8 @@ c
         call texas_terminate()
       endif
 c
+      call nwccint_terminate()
+c
       if (any_ecp) then
         call int_ecp_terminate()
         ecp_bsh = 0

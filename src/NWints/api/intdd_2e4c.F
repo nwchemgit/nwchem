@@ -95,6 +95,10 @@ ckw
       integer int_nint
       external int_nint
 c
+      logical nwccint_dd_on
+      external nwccint_dd_on
+      logical cando_cint
+      external cando_cint
       logical cando_nw
       logical cando_txs
       external cando_nw
@@ -182,6 +186,14 @@ c
       status_txs =.true.
       status_txs = status_txs .and.
      &    cando_txs(brain,ish,jsh).and.cando_txs(ketin,ksh,lsh)
+c
+c... int:prefer_cint: libcint second derivatives, already spherical and
+c    in the eri(78,nint) layout of the Texas code
+      if (nwccint_dd_on(1).and.cando_cint(brain,ish,jsh)
+     &    .and.cando_cint(ketin,ksh,lsh)) then
+        call intdd_cint(4,brain,ish,jsh,ketin,ksh,lsh,lscr,scr,leri,eri)
+        return
+      endif
 c
       if (status_txs) then
         call dcopy(3,0.0d00,0,roff,1)

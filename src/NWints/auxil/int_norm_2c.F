@@ -103,4 +103,7 @@ c
 c... free memory used for 2c2e integrals
       int_norm_2c = MA_pop_stack(h_scr)
 c
+c     libcint keeps its own copy of the contraction data
+      call nwccint_terminate()
+c
       end

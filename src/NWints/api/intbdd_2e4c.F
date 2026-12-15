@@ -81,6 +81,13 @@ c
      &      eri,l_erilab, ilab, jlab, klab, llab, nint, .true.,
      &      more_ints_txs, scr, lscr, zerotol,'der2_int')
         intbdd_2e4c = more_ints_txs
+      else if (cint_b2e4c) then
+c... int:prefer_cint: one quartet per call through intdd_2e4c
+        intbdd_2e4c = intbdd_nw_2e4c(
+     &      brain, icl, jcl, ketin, kcl, lcl,
+     &      num_q, q4, use_q4, zerotol, canonicalize,
+     &      ilab, jlab, klab, llab, eri,
+     &      l_erilab, nint, lscr, scr)
       else
 c
 c currently, only texas 2 e- 2nd derivative integrals are available.  The rest
@@ -240,7 +247,7 @@ c
         write(luout,*)' numint = ',numint
         call errquit('intbdd_nw_2e4c: fatal error ',911, INT_ERR)
       endif
-* scr has integral derivatives in nwchem order (nint_s,3,4)      
+* scr has the second derivatives as (78,nint_s), the Texas layout      
       nint = 0
       call intbdd_nw_label_copy(scr,eri,nint_s,nint,idatom,
      &    ilo,ihi,jlo,jhi,klo,khi,llo,lhi,
@@ -275,12 +282,12 @@ c::passed
       integer llab(nint_s)
       double precision zerotol
       logical canonicalize
-      double precision eri_nworder(llo:lhi,klo:khi,jlo:jhi,ilo:ihi,3,4)
-      double precision eri(3,4,nint_s)
+c     second derivatives of one quartet as intdd_2e4c returns them
+      double precision eri_nworder(78,llo:lhi,klo:khi,jlo:jhi,ilo:ihi)
+      double precision eri(78,nint_s)
 c::local
-      integer i, xyz, ii, jj, kk, ll
+      integer i, ii, jj, kk, ll
       double precision val_max
-      double precision vals(3,4)
       integer numgt1
 *
       call dcopy((78*nint_s),0.0d00,0,eri,1)
@@ -291,31 +298,13 @@ c::local
       enddo
       if (numgt1.eq.0) return
 *
-c right now there doesn't seem to be any logic in intdd_2e4c to set idatom
-c correctly.  May have to zero the buffer before making the call to that
-c routine.
-c     do i = 1,4
-c       if (idatom(i).lt.1) then   ! ensure that unused buffers from idatom are zero
-c         call dcopy((3*nint_s),0.0d00,0,
-c    &        eri_nworder(llo,klo,jlo,ilo,1,i),1)
-c       endif
-c     enddo
-c
-c  The do loop structure needs to be fixed to handle getting 78 matrices
-c  The current setup is for the gradient code.
-c
       do ii = ilo,ihi
         do jj = jlo,jhi
           do kk = klo,khi
             do ll = llo,lhi
               val_max = 0.0d00
-              do i = 1,4
-                do xyz = 1,3
-*assume: memory copy is cheaper than 2 memory access with stride nint_s ?
-*check this out
-                  vals(xyz,i) = eri_nworder(ll,kk,jj,ii,xyz,i)
-                  val_max = max(val_max,abs(vals(xyz,i)))
-                enddo
+              do i = 1,78
+                val_max = max(val_max,abs(eri_nworder(i,ll,kk,jj,ii)))
               enddo
               if (val_max.gt.zerotol) then
                 nint = nint + 1
@@ -329,10 +318,8 @@ c
                   klab(nint) = kk
                   llab(nint) = ll
                 endif
-                do i = 1,4
-                  do xyz = 1,3
-                    eri(xyz,i,nint) = vals(xyz,i)
-                  enddo
+                do i = 1,78
+                  eri(i,nint) = eri_nworder(i,ll,kk,jj,ii)
                 enddo
               endif
             enddo

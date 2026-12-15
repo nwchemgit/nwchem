@@ -101,6 +101,10 @@ c::functions
       logical cando_nw
       external cando_hnd_1edd
       external cando_nw
+      logical nwccint_dd_on
+      external nwccint_dd_on
+      logical cando_cint
+      external cando_cint
 c::passed
       integer i_basis   ! [input] ish basis set handle
       integer ish       ! [input] "i" contraction index
@@ -203,7 +207,12 @@ c
         call errquit('intdd_1eovP: geom error ',911, GEOM_ERR)
       endif
 c
-      if (cando_hnd_1edd(i_basis,ish,0).and.
+c     int:prefer_cint: libcint overlap second derivatives
+      if (nwccint_dd_on(4).and.cando_cint(i_basis,ish,0)
+     &    .and.cando_cint(j_basis,jsh,0)) then
+        call nwccint_1edd(ibas,ish,jbas,jsh,0,coords(1,1,igeom),
+     &      charge(1,igeom),.true.,.false.,Ova,scr)
+      else if (cando_hnd_1edd(i_basis,ish,0).and.
      &    cando_hnd_1edd(j_basis,jsh,0)) then
         call hnd_stvintdd(
      &       coords(1,iatom,igeom),

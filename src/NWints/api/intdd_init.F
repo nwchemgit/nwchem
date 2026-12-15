@@ -234,6 +234,18 @@ c.. input memory in words should be scaled by 1/12 for same range
         intd_memthresh = intd_memtmp/12
       endif
 c
+c
+c     int:prefer_cint: libcint second derivatives (see intd_init); registered before the
+c     Texas setup, which can change the contraction data
+      prefer_cint = .false.
+      if (rtdb_get(rtdb,'int:prefer_cint',MT_LOG,1,status))
+     &    prefer_cint = status
+      if (prefer_cint) then
+        if (rtdb_get(rtdb,'dft:cam_exch',MT_LOG,1,status)) then
+          if (status) prefer_cint = .false.
+        endif
+      endif
+      if (prefer_cint) call nwccint_init(rtdb,nbas,bases,1)
 c... generate memory requirements and store in structures in apiP.fh
 c
       call exactd_mem(rtdb,bases,nbas)

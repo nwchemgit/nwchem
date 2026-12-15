@@ -81,8 +81,10 @@ c:tex-\end{verbatim}
 c
       logical status
 c
-      logical cando_txs
-      external cando_txs
+      logical nwccint_dd_on
+      external nwccint_dd_on
+      logical cando_txs, cando_cint
+      external cando_txs, cando_cint
 c
       integer iq
 c
@@ -94,7 +96,23 @@ c
       if (num_q.eq.0) return
       block_eff = -1.0d00
 c
+*.... int:prefer_cint: libcint one quartet at a time when it can do
+*.... the first 20 quartets (every other one); the rest are checked per
+*.... quartet by cando_cint in intdd_2e4c
+      if (prefer_cint .and. nwccint_dd_on(1)) then
+        status = .true.
+        do iq = 1,min(20,num_q),2
+          status = status.and.cando_cint(brain,icl(iq),jcl(iq))
+          status = status.and.cando_cint(ketin,kcl(iq),lcl(iq))
+        enddo
+        if (status) then
+          cint_b2e4c = .true.
+          txs_b2e4c = .false.
+          return
+        endif
+      endif
 *.... check shells for txs only after intbdd_init is called and established        
+      cint_b2e4c = .false.
       txs_b2e4c = .true.
       status = .true.
 *.... check first 20 quartets but every other one

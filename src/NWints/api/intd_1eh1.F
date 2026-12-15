@@ -117,6 +117,8 @@ c
      &       nint,H1a,Ta,ecp_channel)
 cc AJL/End
       implicit none
+      logical nwccint_dd_on
+      external nwccint_dd_on
 #include "stdio.fh"
 #include "errquit.fh"
 #include "apiP.fh"
@@ -297,7 +299,8 @@ c     integrals (angular momentum ladder); no finite nuclei
 c        
 c     int:prefer_cint: libcint 1e derivatives (bare kinetic and point
 c     nuclei; the ECP part is added below as usual)
-      ocint_ok = cando_cint(i_basis,ish,0).and.cando_cint(j_basis,jsh,0)
+      ocint_ok = nwccint_dd_on(8).and.cando_cint(i_basis,ish,0)
+     &    .and.cando_cint(j_basis,jsh,0)
      &    .and. (.not.orel) .and. (.not.geom_any_finuc(igeom))
      &    .and. (.not.geom_any_finuc(jgeom))
       if (ocint_ok) ocint_ok = nwccint_1eh1d_ok(ncenter(igeom),

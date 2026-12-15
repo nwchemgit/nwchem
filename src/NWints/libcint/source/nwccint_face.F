@@ -186,6 +186,27 @@ c
       return
       end
 c
+c     re-register after the contraction data changed (see int_normalize)
+c     if int:prefer_cint is on
+      subroutine nwccint_reinit(rtdb,nbas,bases)
+      implicit none
+#include "nwc_const.fh"
+#include "mafdecls.fh"
+#include "rtdb.fh"
+#include "nwccint.fh"
+      integer rtdb, nbas, bases(*)
+      logical on, cam
+      on = .false.
+      if (rtdb_get(rtdb,'int:prefer_cint',MT_LOG,1,on)) then
+        if (rtdb_get(rtdb,'dft:cam_exch',MT_LOG,1,cam)) then
+          if (cam) on = .false.
+        endif
+      endif
+      if (on .and. .not.cint_initialized)
+     &    call nwccint_init(rtdb,nbas,bases,1)
+      return
+      end
+c
       logical function nwccint_initdone()
       implicit none
 #include "nwc_const.fh"
@@ -483,6 +504,152 @@ c
       return
       end
 c
+      subroutine nwccint_hf2dd(ij_basis,i_sh,j_sh,kl_basis,k_sh,l_sh,
+     &    ncomputed,eri,leri,scr,lscr)
+      use iso_c_binding
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+#include "errquit.fh"
+      integer ij_basis,kl_basis,i_sh,j_sh,k_sh,l_sh,ncomputed,leri,lscr
+      double precision eri(*), scr(*)
+      interface
+        integer(c_int) function c_eri4dd(a,b,c,d,o)
+     &      bind(C,name='nwccint_eri4dd')
+          use iso_c_binding
+          integer(c_int), value :: a,b,c,d
+          real(c_double) :: o(*)
+        end function
+        integer(c_int) function c_ncart(s) bind(C,name='nwccint_ncart')
+          use iso_c_binding
+          integer(c_int), value :: s
+        end function
+      end interface
+      integer(c_int) a,b,c,d
+      integer idum
+      a = cint_sh(i_sh,ij_basis)
+      b = cint_sh(j_sh,ij_basis)
+      c = cint_sh(k_sh,kl_basis)
+      d = cint_sh(l_sh,kl_basis)
+      ncomputed = c_ncart(a)*c_ncart(b)*c_ncart(c)*c_ncart(d)
+      if (78*ncomputed.gt.leri) call errquit(
+     &    'nwccint_hf2dd: block larger than leri',78*ncomputed,INT_ERR)
+      idum = c_eri4dd(a,b,c,d,eri)
+      return
+      end
+c
+      subroutine nwccint_hf2dd_3c(i_basis,i_sh,jk_basis,j_sh,k_sh,
+     &    ncomputed,eri,leri,scr,lscr)
+      use iso_c_binding
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+#include "errquit.fh"
+      integer i_basis,jk_basis,i_sh,j_sh,k_sh,ncomputed,leri,lscr
+      double precision eri(*), scr(*)
+      interface
+        integer(c_int) function c_eri3dd(a,b,c,o)
+     &      bind(C,name='nwccint_eri3dd')
+          use iso_c_binding
+          integer(c_int), value :: a,b,c
+          real(c_double) :: o(*)
+        end function
+        integer(c_int) function c_ncart(s) bind(C,name='nwccint_ncart')
+          use iso_c_binding
+          integer(c_int), value :: s
+        end function
+      end interface
+      integer(c_int) a,b,c
+      integer idum
+      a = cint_sh(i_sh,i_basis)
+      b = cint_sh(j_sh,jk_basis)
+      c = cint_sh(k_sh,jk_basis)
+      ncomputed = c_ncart(a)*c_ncart(b)*c_ncart(c)
+      if (78*ncomputed.gt.leri) call errquit(
+     &    'nwccint_hf2dd_3c: block larger than leri',78*ncomputed,
+     &    INT_ERR)
+      idum = c_eri3dd(a,b,c,eri)
+      return
+      end
+c
+      subroutine nwccint_hf2dd_2c(i_basis,i_sh,j_basis,j_sh,
+     &    ncomputed,eri,leri,scr,lscr)
+      use iso_c_binding
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+#include "errquit.fh"
+      integer i_basis,j_basis,i_sh,j_sh,ncomputed,leri,lscr
+      double precision eri(*), scr(*)
+      interface
+        integer(c_int) function c_eri2dd(a,b,o)
+     &      bind(C,name='nwccint_eri2dd')
+          use iso_c_binding
+          integer(c_int), value :: a,b
+          real(c_double) :: o(*)
+        end function
+        integer(c_int) function c_ncart(s) bind(C,name='nwccint_ncart')
+          use iso_c_binding
+          integer(c_int), value :: s
+        end function
+      end interface
+      integer(c_int) a,b
+      integer idum
+      a = cint_sh(i_sh,i_basis)
+      b = cint_sh(j_sh,j_basis)
+      ncomputed = c_ncart(a)*c_ncart(b)
+      if (78*ncomputed.gt.leri) call errquit(
+     &    'nwccint_hf2dd_2c: block larger than leri',78*ncomputed,
+     &    INT_ERR)
+      idum = c_eri2dd(a,b,eri)
+      return
+      end
+c
+c     second derivatives of S, and of T+V (buffers of hnd_stvintdd),
+c     see nwccint.c
+      logical function nwccint_dd_on(bit)
+      use iso_c_binding
+      implicit none
+      integer bit
+      interface
+        integer(c_int) function c_ddon(b) bind(C,name='nwccint_c_ddon')
+          use iso_c_binding
+          integer(c_int), value :: b
+        end function
+      end interface
+      nwccint_dd_on = c_ddon(int(bit,c_int)).ne.0
+      return
+      end
+c
+      subroutine nwccint_1edd(i_basis,i_sh,j_basis,j_sh,nat,xyz,zq,
+     &    dos,dot,sder,hder)
+      use iso_c_binding
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+      integer i_basis,i_sh,j_basis,j_sh,nat
+      double precision xyz(3,*), zq(*), sder(*), hder(*)
+      logical dos, dot
+      interface
+        integer(c_int) function c_1edd(a,b,nat,zq,xyz,dos,dot,s,h)
+     &      bind(C,name='nwccint_c_1edd')
+          use iso_c_binding
+          integer(c_int), value :: a,b,nat,dos,dot
+          real(c_double) :: zq(*), xyz(*), s(*), h(*)
+        end function
+      end interface
+      integer(c_int) a,b,nat_c,ds,dt,idum
+      a = cint_sh(i_sh,i_basis)
+      b = cint_sh(j_sh,j_basis)
+      nat_c = nat
+      ds = 0
+      dt = 0
+      if (dos) ds = 1
+      if (dot) dt = 1
+      idum = c_1edd(a,b,nat_c,zq,xyz,ds,dt,sder,hder)
+      return
+      end
+c
 c     can nwccint_1eh1d do this pair? (same conditions as the energies)
       logical function nwccint_1eh1d_ok(n,q,xyz)
       implicit none
@@ -537,6 +704,9 @@ c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
       end
       subroutine nwccint_terminate()
       end
+      subroutine nwccint_reinit(rtdb,nbas,bases)
+      integer rtdb,nbas,bases(*)
+      end
       logical function nwccint_initdone()
       nwccint_initdone = .false.
       end
@@ -580,6 +750,22 @@ c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
       end
       subroutine nwccint_hf2d_2c()
       call nwccint_stub()
+      end
+      subroutine nwccint_hf2dd()
+      call nwccint_stub()
+      end
+      subroutine nwccint_hf2dd_3c()
+      call nwccint_stub()
+      end
+      subroutine nwccint_hf2dd_2c()
+      call nwccint_stub()
+      end
+      subroutine nwccint_1edd()
+      call nwccint_stub()
+      end
+      logical function nwccint_dd_on(bit)
+      integer bit
+      nwccint_dd_on = .true.
       end
       subroutine nwccint_stub()
       implicit none

@@ -63,14 +63,20 @@ QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
  intb_init4c / intbd_init4c       skip the Texas blocking when
                                   prefer_cint, so the per-quartet route
                                   (and thus libcint) is taken
+ intdd_2e4c / 2e3c / 2e2c         intdd_cint       int2e_ipip1/ipvip1/ip1ip2
+ (2e second derivatives)                           (and the 3c and 2c
+                                                  versions)
+ intbdd_init4c / intbdd_2e4c      one quartet per call through intdd_2e4c
+ intdd_1eov, intdd_1eh1           nwccint_1edd    int1e_ipipovlp/ipovlpip,
+ (S, T+V second derivatives)                      ipipkin/ipkinip,
+                                                  ipiprinv/iprinvip
  cando_cint(basis,ish,jsh) is false for SP shells (type -1) and when
  libcint is not initialised.  General contractions (ANO/Roos) and l up to
  15 are handled natively by libcint.
 
 Not (yet) done by libcint: int_1eefc/int_1eefc1/int_1efde (COSMO, Bq,
-FDE point-charge potentials), 1e multipoles, second derivatives
-(Hessians: intdd_*, libcint has ipip/ipvip integrals), range-separated
-integrals, nuc/ECP/spin-orbit.  These use NWChem's own code.
+FDE point-charge potentials), 1e multipoles, range-separated integrals,
+ECP/spin-orbit.  These use NWChem's own code.
 
 4. Design (follows the Simint interface)
 ----------------------------------------
@@ -107,6 +113,26 @@ integrals, nuc/ECP/spin-orbit.  These use NWChem's own code.
 - nwccint_nuc_match compares the point charges int_1estv is asked for with
   the ones registered at init; if they differ (external charges added
   elsewhere) libcint is not used for V.
+
+- Second derivatives are returned in the layout of the Texas code,
+  eri(78,nint): the ten centre pairs AA AB AC AD BB BC BD CC CD DD (6
+  components for a pair on the same centre, 9 otherwise).  libcint
+  supplies AA, AB, AC, BB, BC, CC; the pairs with D follow from
+  translational invariance (d_A+d_B+d_C+d_D = 0).  The 3c and 2c
+  versions compute the cross terms and get the diagonal ones the same
+  way.  The result is transformed to spherical functions by intdd_cint.
+- The T+V buffer of intdd_1eh1 is the one hnd_stvintdd fills: for every
+  atom (i|d2V|j), (di|dV|j), (i|dV|dj), then the V+T basis-centre
+  blocks.  d_C = -(d_A+d_B) gives the operator-centre terms.
+- hess_init calls int_normalize after intdd_init.  libcint keeps its own
+  copy of the contraction data, so int_normalize and int_norm_2c switch
+  libcint off (nwccint_terminate) and hess_init registers it again with
+  nwccint_reinit.  Without this the Hessian used the unnormalized
+  coefficients.
+- NWCCINT_DD_MASK (default 63) switches parts of the back end off to
+  locate a wrong integral: 1 2e second derivatives, 2 T+V second
+  derivatives, 4 overlap second derivatives, 8 first-derivative 1e,
+  16 S/T/V, 32 2e energies.
 
 5. Verification
 ---------------
