@@ -426,6 +426,14 @@ jobs:
             cc: gcc-15
             blas: "build_openblas"
             blas_size: 8
+          - os: ubuntu-latest
+            experimental: true
+            mpi_impl: openmpi
+            armci_network: MPI-TS
+            nwchem_modules: "nwdft driver solvation"
+            blas: libopenblas64-serial-dev
+            blas_size: 8
+            build_moist: 1
       fail-fast: false
     env:
       MPI_IMPL: ${{ matrix.mpi_impl }}
@@ -437,6 +445,7 @@ jobs:
       USE_TBLITE: ${{ matrix.use_tblite }}
       USE_DFTD4: ${{ matrix.use_dftd4 }}
       BUILD_PLUMED: ${{ matrix.build_plumed }}
+      BUILD_MOIST: ${{ matrix.build_moist }}
       FC: ${{ matrix.fc }}
       CC: ${{ matrix.cc }}
       COMEX_MAX_NB_OUTSTANDING: 4

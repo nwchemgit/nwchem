@@ -613,7 +613,7 @@ let "myexit+=$?"
 let "myexit+=$?"
 fi
 # MOIST cavities (needs NWChem built with MOIST_HOME, see src/config/makefile.h)
-if [[ ! -z "${USE_MOIST}" ]]; then
+if [[ ! -z "${MOIST_HOME}" ]] || [[ ! -z "${BUILD_MOIST}" ]]; then
 ./runtests.mpi.unix procs $np moist_h2o_svdw moist_h2o_iso
 let "myexit+=$?"
 ./runtests.mpi.unix procs $np moist_h2ocat_uks_cfc moist_h2ocat_rohf
