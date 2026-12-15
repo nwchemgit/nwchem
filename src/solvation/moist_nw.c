@@ -28,7 +28,7 @@ extern int64_t moist_host_nnodes_(void);
 
 static void no_moist(void)
 {
-    fprintf(stderr, "moist_nw: NWChem was built without MOIST (rebuild with USE_MOIST=1 and MOIST_HOME)\n");
+    fprintf(stderr, "moist_nw: NWChem was built without MOIST (rebuild with MOIST_HOME set to the MOIST install prefix)\n");
     int64_t code = 1;
     moist_host_errquit_(&code);
 }

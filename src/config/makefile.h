@@ -3756,6 +3756,21 @@ ifdef USE_DFTD4
                   -ldftd4 -lmulticharge -lmctc-lib -lmstore
 endif
 
+# MOIST cavities for COSMO/CPCM (src/solvation/moist_*)
+# MOIST_HOME is the MOIST install prefix; the link flags come from its
+# moist.pc unless MOIST_LIBS is set
+ifdef MOIST_HOME
+    ifndef MOIST_LIBS
+        MOIST_PC := $(firstword $(wildcard $(MOIST_HOME)/lib/pkgconfig/moist.pc $(MOIST_HOME)/lib64/pkgconfig/moist.pc))
+        ifneq ($(MOIST_PC),)
+            MOIST_LIBS := $(shell PKG_CONFIG_PATH=$(dir $(MOIST_PC)) pkg-config --libs --static moist)
+        else
+            MOIST_LIBS := -L$(MOIST_HOME)/lib -lmoist -lstdc++
+        endif
+    endif
+    EXTRA_LIBS += $(MOIST_LIBS)
+endif
+
 # CUDA
 ifndef CUDA
     CUDA = nvcc
