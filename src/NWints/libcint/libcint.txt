@@ -217,6 +217,12 @@ Verification record (libcint 6.2.1, gfortran, 64-bit integers)
   integral code with int:txs:limxmem set), pyqa3 (no Python in the
   build), esp (output matches its reference; the classifier misses it),
   h2o2-response (time limit), o2_ccca.
+- Full QA again with the multipole, attenuation, point-charge derivative
+  and optimizer code (np=2, 3600 s limit, USE_CINT_PREFER=1, the same 24
+  heaviest tests skipped): 330 tests OK.  Not OK: ecp_freq and pyqa3 as
+  above, esp and h2o2-response as above, o2_ccca, and hess_nh3, which hit
+  the time limit with eight jobs sharing the machine and passes in 995 s
+  on four free cores.
 - Hessians (water cc-pVDZ, cc-pVTZ, Cartesian 6-31G*, np=1..4, libcint vs
   default): largest difference 6e-11 to 2.3e-10 (the default code's Boys
   error).  Analytic DFT Hessian (slater vwn_5, direct): 4.6e-9.
