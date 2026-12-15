@@ -30,16 +30,16 @@
 #   LIB_DEFINES = -DJEFF_OUTPUT
 
    LIB_INCLUDES = -I../nwdft/include -I../ddscf
-ifdef MOIST_HOME
-   LIB_INCLUDES += -I$(MOIST_HOME)/include
-   LIB_DEFINES  += -DUSE_MOIST
-endif
 
 USES_BLAS = hnd_cosmo_lib.F cosmo_lebedev.F cosmo_thomson.F grad_hnd_cos.F hnd_coschg.F
 
 HEADERS = ../property/prop.fh ../property/atomdata.fh cosmoP.fh cosmo_params.fh
 
 include ../config/makefile.h
+ifdef MOIST_HOME
+   LIB_INCLUDES += -I$(MOIST_HOME)/include
+   LIB_DEFINES  += -DUSE_MOIST
+endif
 include ../config/makelib.h
 
 ifdef MOIST_HOME

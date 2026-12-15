@@ -408,7 +408,6 @@ ifdef BUILD_ELPA
 endif
 
 
-
 ifndef EXTERNAL_GA_PATH
     NW_CORE_SUBDIRS += tools
 endif
@@ -3759,6 +3758,9 @@ endif
 # MOIST cavities for COSMO/CPCM (src/solvation/moist_*)
 # MOIST_HOME is the MOIST install prefix; the link flags come from its
 # moist.pc unless MOIST_LIBS is set
+ifdef BUILD_MOIST
+     MOIST_HOME := $(NWCHEM_TOP)/src/libext
+endif
 ifdef MOIST_HOME
     ifndef MOIST_LIBS
         MOIST_PC := $(firstword $(wildcard $(MOIST_HOME)/lib/pkgconfig/moist.pc $(MOIST_HOME)/lib64/pkgconfig/moist.pc))
