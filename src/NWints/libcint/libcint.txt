@@ -60,6 +60,9 @@ QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
                                    nuclei registered at init)
  intd_1eh1 (1e derivatives)       nwccint_1eh1d   int1e_ipkin_cart,
                                                   int1e_iprinv_cart
+ intd_1epot (derivatives with     nwccint_1eh1d   same, with the Bq centres
+ Bq charges)                                      added to the nuclei
+ intd_1epot_cosmo                 nwccint_1ecosd  int1e_iprinv_cart
  intb_init4c / intbd_init4c       skip the Texas blocking when
                                   prefer_cint, so the per-quartet route
                                   (and thus libcint) is taken
@@ -77,9 +80,8 @@ QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
  libcint is not initialised.  General contractions (ANO/Roos) and l up to
  15 are handled natively by libcint.
 
-Not (yet) done by libcint: first derivatives of the point-charge
-potentials (intd_1epot, intd_1epot_cosmo), 1e multipoles, range-separated
-integrals, ECP/spin-orbit.  These use NWChem's own code.
+Not (yet) done by libcint: 1e multipoles, range-separated integrals,
+ECP/spin-orbit.  These use NWChem's own code.
 
 4. Design (follows the Simint interface)
 ----------------------------------------
@@ -140,6 +142,14 @@ integrals, ECP/spin-orbit.  These use NWChem's own code.
 - The point-charge potentials are -sum_c q_c <i|1/r_c|j> with one
   int1e_rinv call per charge.  int_1efde is wired the same way but no
   test in QA/tests exercises it.
+- intd_1epot returns the derivatives with respect to the two basis
+  function centres and the nuclei; the Bq centres are sources of the
+  potential but their own derivative blocks are not stored (nout in
+  nwccint_c_1eh1d), as the callers do not read them.
+- intd_1epot_cosmo returns d/dA, d/dB and d/dC (all COSMO charges of one
+  atom move together).  When both shells sit on the same atom hf1d_cosmo
+  puts dA + dB in the first block and zeros in the second; nwccint_c_1ecosd
+  does the same, which the force loop in grad_hnd_cos depends on.
 - NWCCINT_DD_MASK (default 63) switches parts of the back end off to
   locate a wrong integral: 1 2e second derivatives, 2 T+V second
   derivatives, 4 overlap second derivatives, 8 first-derivative 1e,
@@ -180,6 +190,15 @@ Verification record (libcint 6.2.1, gfortran, 64-bit integers)
   h2o2-response (time limit), o2_ccca.
 - Hessians (water cc-pVDZ, cc-pVTZ, Cartesian 6-31G*, np=1..4, libcint vs
   default): largest difference 6e-11 to 2.3e-10 (the default code's Boys
-  error).  Analytic DFT Hessian (slater vwn_5, direct): 4.6e-9.  The 3c
-  and 2c second derivative routines (intdd_2e3c/2e2c) are not reached by
-  any production module and have not been run.
+  error).  Analytic DFT Hessian (slater vwn_5, direct): 4.6e-9.
+- The 3c and 2c second derivatives (nwccint_eri3dd/eri2dd) are not
+  reached by any NWChem module: hess_check sends charge-density-fit
+  Hessians to finite differences, and with that guard removed the default
+  code stops in dftg_fitcd ("read failed").  They are checked at the C
+  level by QA/cint_fuzz/dd_fd_check.c against finite differences of the
+  3c and 2c integrals, all ten centre pairs: with h = 2e-3, 1e-3, 5e-4 the
+  largest error falls 2.4e-5, 6.0e-6, 1.5e-6 (3c) and 9.3e-6, 2.3e-6,
+  5.8e-7 (2c), i.e. by 4 per halving, for values up to 4.6.
+- COSMO and Bq gradients (water cc-pVDZ, COSMO alone, and COSMO with two
+  Bq charges, np=2): identical to the default to the printed digits;
+  libcint_prefer_cosmo covers both.

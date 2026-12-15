@@ -307,7 +307,8 @@ c     nuclei; the ECP part is added below as usual)
      &    charge(1,igeom),coords(1,1,igeom))
       if (ocint_ok) then
         call nwccint_1eh1d(ibas,ish,jbas,jsh,ncenter(igeom),
-     &      coords(1,1,igeom),charge(1,igeom),iatom,jatom,doT,nint,
+     &      ncenter(igeom),coords(1,1,igeom),charge(1,igeom),
+     &      iatom,jatom,doT,nint,
      &      H1a,Ta)
       elseif (orel) then
         call rel_oneld (

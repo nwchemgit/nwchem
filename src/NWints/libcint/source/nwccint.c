@@ -619,7 +619,7 @@ int nwccint_c_pot(int a, int b, int nq, const double *q, const double *xyz, doub
 extern CINTIntegralFunction int1e_ipkin_cart;
 extern CINTIntegralFunction int1e_iprinv_cart;
 
-int nwccint_c_1eh1d(int a, int b, int nat, const double *zq, const double *xyz,
+int nwccint_c_1eh1d(int a, int b, int nat, int nout, const double *zq, const double *xyz,
                   int iatom, int jatom, int dot, double *H1a, double *Ta)
 {
   ncall[7]++;
@@ -627,7 +627,7 @@ int nwccint_c_1eh1d(int a, int b, int nat, const double *zq, const double *xyz,
   int c, comp, shla[2] = { a, b }, shlb[2] = { b, a };
   double *w = get_wrk(6*n), *rawA = w, *rawB = w + 3*n;
   double *tr = (double *)malloc(3*n*sizeof(double));
-  memset(H1a, 0, 3*n*(size_t)nat*sizeof(double));
+  memset(H1a, 0, 3*n*(size_t)nout*sizeof(double));
   /* kinetic: d/dA = - <grad i|T|j>, d/dB = -d/dA */
   if (dot) {
     drive(int1e_ipkin_cart, shla, n, 3, rawA, NULL);
@@ -650,7 +650,44 @@ int nwccint_c_1eh1d(int a, int b, int nat, const double *zq, const double *xyz,
       double dA = zq[c] * tr[i], dB = zq[c] * rawB[i];
       H1a[3*n*(size_t)iatom + i] += dA;
       H1a[3*n*(size_t)jatom + i] += dB;
-      H1a[3*n*(size_t)c     + i] -= dA + dB;
+      if (c < nout) H1a[3*n*(size_t)c + i] -= dA + dB;
+    }
+  }
+  free(tr);
+  return 1;
+}
+
+/* derivatives of sum_c q_c <i|1/r_c|j> in the sign convention of
+   hf1d_cosmo (the potential of the charges enters like that of nuclei,
+   -q/r) for a group of point charges that moves as one centre (the COSMO
+   charges tied to one atom): H(nint,3,3) = d/dA, d/dB, d/dC with
+   dC = -(dA + dB).  When both functions sit on the same atom hf1d_cosmo
+   puts dA + dB in the first block and leaves the second empty, and the
+   caller relies on that. */
+int nwccint_c_1ecosd(int a, int b, int nq, const double *q, const double *xyz, double *H)
+{
+  ncall[7]++;
+  size_t na = nfun(a), nb = nfun(b), n = na*nb, i, ia, jb;
+  int c, comp, shla[2] = { a, b }, shlb[2] = { b, a };
+  double *w = get_wrk(6*n), *rawA = w, *rawB = w + 3*n;
+  double *tr = (double *)malloc(3*n*sizeof(double));
+  int same = bas[BAS_SLOTS*a + ATOM_OF] == bas[BAS_SLOTS*b + ATOM_OF];
+  memset(H, 0, 9*n*sizeof(double));
+  for (c = 0; c < nq; c++) {
+    if (q[c] == 0.0) continue;
+    env[PTR_RINV_ORIG]   = xyz[3*c];
+    env[PTR_RINV_ORIG+1] = xyz[3*c+1];
+    env[PTR_RINV_ORIG+2] = xyz[3*c+2];
+    drive(int1e_iprinv_cart, shla, n, 3, rawA, NULL);
+    drive(int1e_iprinv_cart, shlb, n, 3, rawB, NULL);
+    for (comp = 0; comp < 3; comp++)
+      for (ia = 0; ia < na; ia++) for (jb = 0; jb < nb; jb++)
+        tr[comp*n + jb + nb*ia] = rawA[comp*n + ia + na*jb];
+    for (i = 0; i < 3*n; i++) {
+      double dA = q[c] * tr[i], dB = q[c] * rawB[i];
+      if (same) { H[i] += dA + dB; }
+      else { H[i] += dA; H[3*n + i] += dB; }
+      H[6*n + i] -= dA + dB;
     }
   }
   free(tr);

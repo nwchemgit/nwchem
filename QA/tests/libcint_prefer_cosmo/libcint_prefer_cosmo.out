@@ -102,13 +102,13 @@ task scf gradient
            ---------------
 
     hostname        = oppenheimer
-    program         = ../nwchem.c19
-    date            = Tue Dec 15 17:48:10 2026
+    program         = ../nwchem.c25
+    date            = Tue Dec 15 21:45:57 2026
 
-    compiled        = Tue_Dec_15_17:45:21_2026
+    compiled        = Tue_Dec_15_21:45:40_2026
     source          = /home/jehammond/NWChem/github
     nwchem branch   = 7.3.1
-    nwchem revision = v7.2.0-beta1-1990-g188fdb0ae0
+    nwchem revision = v7.2.0-beta1-1992-gf22cb8359c
     ga revision     = 5.9.2
     use scalapack   = F
     input           = libcint_prefer_cosmo.nw
@@ -123,8 +123,8 @@ task scf gradient
            Memory information
            ------------------
 
-    heap     =     26214394 doubles =      200.0 Mbytes
-    stack    =     26214399 doubles =      200.0 Mbytes
+    heap     =     26214398 doubles =      200.0 Mbytes
+    stack    =     26214395 doubles =      200.0 Mbytes
     global   =     52428800 doubles =      400.0 Mbytes (distinct from heap & stack)
     total    =    104857593 doubles =      800.0 Mbytes
     verify   = yes
@@ -431,7 +431,7 @@ task scf gradient
 
  Integral file          = ./libcint_prefer_cosmo.aoints.0
  Record size in doubles =  65536        No. of integs per rec  =  43688
- Max. records in memory =      3        Max. records in file   = 873782
+ Max. records in memory =      3        Max. records in file   = 871936
  No. of bits per label  =      8        No. of bits per value  =     64
 
 
@@ -799,7 +799,7 @@ COSMO and external point charges with libcint via int:prefer_cint
 
  Integral file          = ./libcint_prefer_cosmo.aoints.0
  Record size in doubles =  65536        No. of integs per rec  =  43688
- Max. records in memory =      3        Max. records in file   = 873782
+ Max. records in memory =      3        Max. records in file   = 871936
  No. of bits per label  =      8        No. of bits per value  =     64
 
 
@@ -1073,7 +1073,7 @@ MA usage statistics:
 	current number of blocks	         0	         0
 	maximum number of blocks	        23	        31
 	current total bytes		         0	         0
-	maximum total bytes		   1590384	  22509656
+	maximum total bytes		   1590352	  22509624
 	maximum total K-bytes		      1591	     22510
 	maximum total M-bytes		         2	        23
 

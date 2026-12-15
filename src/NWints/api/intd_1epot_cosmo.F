@@ -162,6 +162,8 @@ c::functions
       logical cando_nw
       external cando_hnd_1e
       external cando_nw
+      logical cando_cint, nwccint_dd_on
+      external cando_cint, nwccint_dd_on
 c::passed
       integer i_basis   ! [input] ish basis set handle
       integer ish       ! [input] ``i'' contraction index
@@ -187,7 +189,7 @@ c::local
 c
       logical any_spherical
       logical orel, oirel, ojrel, oNR
-      logical ohnd_ok, onw_ok
+      logical ohnd_ok, onw_ok, ocint_ok
       integer i_nbf_x, j_nbf_x
       integer i_nbf_s, j_nbf_s
       integer nint_x, nint_s
@@ -373,7 +375,13 @@ c
 c     call dcopy(1,geom_invnucexp(iatom,igeom),1,dbl_mb(i_xbq0),1)
 c     call dcopy(1,geom_invnucexp(jatom,igeom),1,dbl_mb(i_xbq0+1),1)
 c        
-      if (orel) then
+c     int:prefer_cint: libcint derivatives with respect to the two
+c     basis function centres and the group of COSMO charges
+      ocint_ok = nwccint_dd_on(8).and.cando_cint(i_basis,ish,0)
+     &    .and.cando_cint(j_basis,jsh,0).and.(.not.orel)
+      if (ocint_ok) then
+        call nwccint_1ecosd(ibas,ish,jbas,jsh,nefc,efc_q,efc_c,H1a)
+      else if (orel) then
         call rel_oneld_cosmo (
      &      coords(1,iatom,igeom),
      &      dbl_mb(mb_exndcf(iexp,ibas)),
