@@ -1,0 +1,38 @@
+echo
+title "SCF and DFT gradients with libcint via int:prefer_cint"
+# Needs a build with USE_LIBCINT=y and a libsimint with first derivatives.
+# Not part of doqmtests (like h2o_opt_simint).
+# int:prefer_cint t sends the 4-center, 3-center and 2-center
+# derivative integrals, and the overlap/kinetic/potential integrals,
+# to libcint while Texas/NW stay enabled as fallbacks.
+# Reference values come from the same input without the rtdb switch.
+start libcint_prefer_grad
+
+geometry units angstrom noautoz
+ O  0.000000  0.000000  0.117790
+ H  0.000000  0.755453 -0.471161
+ H  0.000000 -0.755453 -0.471161
+end
+
+basis "ao basis" spherical
+ * library cc-pvdz
+end
+
+basis "cd basis" spherical
+ * library "Ahlrichs Coulomb Fitting"
+end
+
+set int:prefer_cint t
+
+scf
+ thresh 1d-9
+ noprint "final vectors analysis" "final vector symmetries"
+end
+task scf gradient
+
+dft
+ xc pbe0
+ convergence density 1d-8
+ noprint "final vectors analysis"
+end
+task dft gradient

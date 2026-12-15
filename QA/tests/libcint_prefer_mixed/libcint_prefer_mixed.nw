@@ -1,0 +1,31 @@
+echo
+title "int:prefer_cint with shells libcint cannot do (g functions) in one run"
+# Needs a build with USE_LIBCINT=y and first derivatives.  Not part of doqmtests.
+# cc-pVQZ contains g shells (> SIMINT_MAXAM=3): they must be computed by the
+# NWChem/Texas codes while the other quartets go to libcint, and the blocked
+# gradient code must unpack each quartet according to who computed it.
+# Regression for: nwcsim_init abort on g shells; intbd_2e4c layout chosen
+# from shell (1,1) (gradient wrong by 2e-3).  Same input without the
+# "set int:prefer_cint t" line gives the same energy and gradient.
+start libcint_prefer_mixed
+
+charge 1
+geometry units angstrom noautosym noautoz
+  F    0.0000000000 0.0000000000 0.0000000000
+  O   -0.4112651877 0.9337431289 -1.3359188724
+end
+
+basis "ao basis" spherical
+  * library cc-pvqz
+end
+
+set int:prefer_cint t
+
+scf
+  rhf
+  thresh 1e-9
+  tol2e 1e-14
+  maxiter 100
+  noprint "final vectors analysis" "final vector symmetries"
+end
+task scf gradient

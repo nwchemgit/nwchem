@@ -1,0 +1,38 @@
+echo
+title "libcint 1e integrals with external point charges"
+# Needs a build with USE_LIBCINT=y.  Not part of doqmtests.
+# int:prefer_cint t sends the overlap/kinetic/nuclear attraction
+# integrals and the integrals with external point charges (Bq) to libcint.  cc-pVDZ has no SP shells.
+start libcint_prefer_charges
+
+set int:prefer_cint t
+
+geometry nocenter noautosym noautoz
+  H    0.290  -1.478   2.133
+  O   -0.526  -1.642   2.602
+  H   -0.729  -0.989   3.278
+end
+
+basis noprint
+  * library cc-pvdz
+end
+
+scf
+  thresh 1d-9
+  noprint "final vectors analysis"
+end
+
+task scf energy
+
+geometry nocenter noautosym noautoz
+  H    0.290  -1.478   2.133
+  O   -0.526  -1.642   2.602
+  H   -0.729  -0.989   3.278
+  Bq   1.491  -1.126   2.485  charge -0.5
+  Bq   0.642  -0.277   2.485  charge  0.5
+end
+basis noprint
+  * library cc-pvdz
+  Bq library h cc-pvdz
+end
+task scf energy

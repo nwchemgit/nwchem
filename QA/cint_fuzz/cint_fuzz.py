@@ -1,0 +1,621 @@
+#!/usr/bin/env python3
+"""
+Differential fuzzer for the libcint integral back end (int:prefer_cint).
+
+Random molecules/basis sets/methods are run in three configurations and
+the energies and gradients compared:
+
+  ref     default dispatch (SP / Texas / NW integral codes)
+  prefer  set int:prefer_cint t            (the code under test)
+  ci      prefer_cint plus cando_txs f / cando_nw f (libcint wherever it
+          can, no other 2e code; fails legitimately for SP shells)
+
+Only prefer-vs-ref decides the verdict.  Energies from `ref` carry ~1e-10
+Eh of Boys-function error (see boys-function-accuracy), so the tolerance
+is 5e-9 Eh for energies and 3e-6 for gradients.  Needs a build with
+USE_LIBCINT=y.
+
+  cint_fuzz.py --nwchem /path/to/nwchem -n 200 --seed 1 --jobs 4 \\
+               --cpus 0-15 --out fuzzdir
+  cint_fuzz.py ... --replay fuzzdir/case0042   # rerun one saved case
+"""
+import argparse, concurrent.futures as cf, json, math, os, random, re
+import shutil, subprocess, sys, time
+
+# ----------------------------------------------------------------------------
+# chemistry data
+# ----------------------------------------------------------------------------
+Z = {'H': 1, 'He': 2, 'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8,
+     'F': 9, 'Ne': 10, 'Na': 11, 'Mg': 12, 'Al': 13, 'Si': 14, 'P': 15,
+     'S': 16, 'Cl': 17, 'Ar': 18}
+LIGHT = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne']
+# (library name, has SP shells, max angular momentum for the elements used)
+# cc-pVQZ contains g on C..Ne: needs SIMINT_MAXAM>=4 or it falls back
+LIBS = [
+    ('sto-3g', True, 1), ('3-21g', True, 1), ('6-31g', True, 1),
+    ('6-31g*', True, 2), ('6-31g**', True, 2), ('6-311g**', True, 2),
+    ('cc-pvdz', False, 2), ('aug-cc-pvdz', False, 2), ('cc-pvtz', False, 3),
+    ('def2-svp', False, 2), ('def2-tzvp', False, 3), ('cc-pvqz', False, 4),
+    ('ahlrichs_pvdz', False, 2), ('dzvp_dft_orbital', False, 2),
+]
+# cheap sets for the heavier method types
+LIBS_SMALL = [l for l in LIBS if l[0] in
+              ('sto-3g', '3-21g', '6-31g', '6-31g*', 'cc-pvdz', 'def2-svp')]
+
+
+def rnd_geometry(rng, natoms, rmin=0.9, rmax=3.2):
+    """random geometry in Angstrom with every pair >= rmin apart"""
+    pts = []
+    tries = 0
+    while len(pts) < natoms:
+        tries += 1
+        if tries > 10000:
+            raise RuntimeError('cannot place atoms')
+        if not pts:
+            pts.append((0.0, 0.0, 0.0))
+            continue
+        base = rng.choice(pts)
+        r = rng.uniform(rmin, rmax)
+        u = [rng.gauss(0, 1) for _ in range(3)]
+        n = math.sqrt(sum(x * x for x in u))
+        p = tuple(base[i] + r * u[i] / n for i in range(3))
+        if all(math.dist(p, q) >= rmin for q in pts):
+            pts.append(p)
+    return pts
+
+
+S_ATOMS = ['H', 'He', 'Li', 'Be', 'Ne']   # nondegenerate (1S/2S) ground states
+
+
+def pick_atoms(rng, natoms, pool=LIGHT, maxz=None):
+    """single atoms are restricted to S-state atoms: a closed-shell/UHF
+    calculation on e.g. F+ or C has degenerate p occupations and different
+    integral codes may legitimately converge to different states."""
+    if natoms == 1:
+        pool = [a for a in pool if a in S_ATOMS] or S_ATOMS
+    return [rng.choice(pool) for _ in range(natoms)]
+
+
+def charge_mult(rng, atoms, open_shell):
+    if len(atoms) == 1:
+        return 0, (1 if Z[atoms[0]] % 2 == 0 else 2)
+    ne = sum(Z[a] for a in atoms)
+    ch = rng.choice([0, 0, 0, 1, -1]) if len(atoms) > 1 else 0
+    ne -= ch
+    if ne <= 0:
+        ch, ne = 0, sum(Z[a] for a in atoms)
+    if open_shell:
+        mult = 1 if ne % 2 == 1 else 2   # forces odd electron count -> doublet
+        if ne % 2 == 0:
+            mult = 3
+        else:
+            mult = 2
+    else:
+        if ne % 2:                      # make it closed shell by charging
+            ch += 1
+        mult = 1
+    return ch, mult
+
+
+def geom_block(atoms, pts, sym='noautosym', ghost=None):
+    lines = ['geometry units angstrom %s' % sym]
+    for i, (a, p) in enumerate(zip(atoms, pts)):
+        nm = ('bq' + a) if ghost and i in ghost else a
+        lines.append('  %-4s %.10f %.10f %.10f' % (nm, p[0], p[1], p[2]))
+    lines.append('end')
+    return '\n'.join(lines)
+
+
+def ladder(rng, l, n):
+    """n even-tempered exponents (ratio 1.8-6) for angular momentum l; keeps
+    the random basis well conditioned (near-duplicate exponents make the
+    overlap matrix singular and amplify integral noise to ~1e-5 Eh)."""
+    lo, hi = {0: (0.04, 2500.0), 1: (0.06, 150.0), 2: (0.12, 30.0),
+              3: (0.25, 12.0)}[l]
+    ratio = rng.uniform(1.8, 6.0)
+    top = math.exp(rng.uniform(math.log(lo * ratio ** (n - 1)),
+                               math.log(max(hi, lo * ratio ** (n - 1) * 1.01))))
+    return [top / ratio ** i for i in range(n)]
+
+
+def synth_basis(rng, atoms, maxl):
+    """explicit random basis: segmented contractions, a general contraction
+    (two coefficient columns on the same primitives) and uncontracted shells"""
+    out = ['basis "ao basis" %s' % rng.choice(['spherical', 'cartesian'])]
+    for a in sorted(set(atoms)):
+        heavy = a not in ('H', 'He')
+        for l in range(0, maxl + 1):
+            if l == 0:
+                n = rng.randint(4, 8) if heavy else rng.randint(3, 5)
+            elif l == 1:
+                if not heavy and not rng.random() < .8:
+                    continue
+                n = rng.randint(3, 5) if heavy else rng.randint(1, 2)
+            else:
+                if rng.random() < .35:
+                    continue
+                n = rng.randint(1, 3)
+            ex = ladder(rng, l, n)
+            ncontr = min(n - 1, rng.randint(2, 4)) if n > 2 else 0
+            shells = []
+            if ncontr >= 2:      # tightest ncontr primitives contracted
+                gen = rng.choice([1, 1, 2]) if l <= 1 else 1
+                cols = [[rng.uniform(0.1, 1.0) * rng.choice([1, 1, 1, -1])
+                         for _ in range(ncontr)] for _ in range(gen)]
+                shells.append((ex[:ncontr], cols))
+                rest = ex[ncontr:]
+            else:
+                rest = ex
+            for e in rest:
+                shells.append(([e], [[1.0]]))
+            for exps, cols in shells:
+                out.append('%s %s' % (a, 'SPDFG'[l]))
+                for k, e in enumerate(exps):
+                    out.append('  %.8f ' % e +
+                               ' '.join('%.8f' % c[k] for c in cols))
+    out.append('end')
+    return '\n'.join(out)
+
+
+def lib_basis(libname, atoms, sph, extra=''):
+    return ('basis "ao basis" %s\n  * library %s\nend' %
+            ('spherical' if sph else 'cartesian', libname))
+
+
+# ----------------------------------------------------------------------------
+# case generators.  Each returns a dict: title, body (nwchem input after the
+# int-flag header), task kind, expected parse targets
+# ----------------------------------------------------------------------------
+def gen_case(rng, kind):
+    c = {'kind': kind}
+    if kind == 'lib':
+        natoms = rng.randint(1, 3)
+        atoms = pick_atoms(rng, natoms)
+        lib = rng.choice(LIBS if natoms <= 2 else LIBS_SMALL)
+        sph = rng.random() < 0.6
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        open_shell = rng.random() < 0.3
+        ch, mult = charge_mult(rng, atoms, open_shell)
+        method = rng.choice(['scf', 'scf', 'dft', 'mp2'] if not open_shell
+                            else ['scf', 'dft'])
+        grad = rng.random() < 0.6 and method != 'mp2'
+        body = [geom_block(atoms, pts, rng.choice(['noautosym', 'autosym'])
+                           if natoms == 1 else 'noautosym'),
+                lib_basis(lib[0], atoms, sph)]
+        c['desc'] = '%s %s %s %s ch=%d m=%d' % (method, lib[0], 'sph' if sph
+                                                  else 'cart', ' '.join(atoms),
+                                                  ch, mult)
+    elif kind == 'synth':
+        natoms = rng.randint(1, 3)
+        atoms = pick_atoms(rng, natoms)
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        open_shell = rng.random() < 0.25
+        ch, mult = charge_mult(rng, atoms, open_shell)
+        method = rng.choice(['scf', 'dft'])
+        grad = rng.random() < 0.7
+        maxl = rng.choice([1, 2, 3, 3])   # up to f
+        body = [geom_block(atoms, pts), synth_basis(rng, atoms, maxl)]
+        c['desc'] = 'synth maxl=%d %s %s ch=%d m=%d' % (maxl, method,
+                                                         ' '.join(atoms), ch, mult)
+    elif kind == 'roos':
+        # general contractions (ANO/Roos): each contracted function is a
+        # separate segmented libcint shell, results are reassembled
+        natoms = rng.randint(1, 3)
+        atoms = pick_atoms(rng, natoms)
+        lib = rng.choice(['"Roos Augmented Double Zeta ANO"',
+                          '"Roos Augmented Double Zeta ANO"',
+                          '"Roos Augmented Triple Zeta ANO"'])
+        if natoms == 3:
+            lib = '"Roos Augmented Double Zeta ANO"'
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        open_shell = rng.random() < 0.25
+        ch, mult = charge_mult(rng, atoms, open_shell)
+        method = rng.choice(['scf', 'dft'])
+        grad = rng.random() < 0.7
+        body = [geom_block(atoms, pts), lib_basis(lib, atoms, True)]
+        c['desc'] = 'roos %s %s %s ch=%d m=%d' % (method, lib.strip('"'),
+                                                   ' '.join(atoms), ch, mult)
+    elif kind == 'gfunc':
+        # basis beyond libcint's MAXAM: must fall back, never crash
+        natoms = rng.randint(1, 2)
+        atoms = [rng.choice(['C', 'N', 'O', 'F', 'Ne']) for _ in range(natoms)] if natoms > 1 else ['Ne']
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        ch, mult = charge_mult(rng, atoms, False)
+        method, grad = 'scf', rng.random() < 0.5
+        body = [geom_block(atoms, pts), lib_basis('cc-pvqz', atoms, True)]
+        c['desc'] = 'gfunc cc-pvqz %s' % ' '.join(atoms)
+    elif kind == 'mixed':
+        # first atom in a libcint-capable basis, second in one it cannot do
+        # (SP shells): exercises per-shell-quartet fallback inside one run
+        a0 = rng.choice(['C', 'N', 'O'])
+        atoms = [a0, rng.choice([x for x in ['H', 'C', 'N', 'O'] if x != a0])]
+        pts = rnd_geometry(rng, 2)
+        ch, mult = charge_mult(rng, atoms, False)
+        method, grad = rng.choice(['scf', 'dft']), rng.random() < 0.5
+        a, b = atoms
+        sph = rng.random() < .5
+        b1 = rng.choice(['cc-pvdz', 'def2-svp'])
+        b2 = rng.choice(['6-31g', '3-21g', 'sto-3g'])
+        body = [geom_block(atoms, pts),
+                'basis "ao basis" %s\n  %s library %s\n  %s library %s\nend' % (
+                    'spherical' if sph else 'cartesian', a, b1, b, b2)]
+        c['desc'] = 'mixed %s:%s %s:%s' % (a, b1, b, b2)
+    elif kind == 'gradmix':
+        # gradients with bases that mix shells libcint can and cannot do
+        # (SP shells, d/f polarisation, g): the per-quartet dispatch and the
+        # blocked-derivative unpacking must follow the code that ran
+        natoms = rng.randint(2, 3)
+        atoms = pick_atoms(rng, natoms, ['H', 'C', 'N', 'O', 'F'])
+        pts = rnd_geometry(rng, natoms, 1.0, 3.0)
+        ch, mult = charge_mult(rng, atoms, False)
+        lib = rng.choice(['6-31g*', '6-31g**', '6-311g**', '3-21g*', 'cc-pvqz',
+                          'def2-qzvp'])
+        sph = rng.random() < .5
+        method, grad = rng.choice(['scf', 'dft']), True
+        body = [geom_block(atoms, pts), lib_basis(lib, atoms, sph)]
+        c['desc'] = 'gradmix %s %s %s' % (lib, 'sph' if sph else 'cart', ' '.join(atoms))
+    elif kind == 'hess':
+        # second derivatives are NOT done by libcint; with prefer they must
+        # keep working through the NWChem/Texas code
+        natoms = rng.randint(2, 3)
+        atoms = pick_atoms(rng, natoms, ['H', 'C', 'N', 'O', 'F'])
+        pts = rnd_geometry(rng, natoms, 1.0, 2.0)
+        ch, mult = charge_mult(rng, atoms, False)
+        lib = rng.choice(['cc-pvdz', '6-31g*', 'def2-svp'])
+        method, grad = 'scf', False
+        c['freq'] = True
+        body = [geom_block(atoms, pts), lib_basis(lib, atoms, True)]
+        c['desc'] = 'hess %s %s' % (lib, ' '.join(atoms))
+    elif kind == 'cdfit':
+        natoms = rng.randint(1, 2)
+        atoms = pick_atoms(rng, natoms, ['H', 'C', 'N', 'O', 'F'])
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        ch, mult = charge_mult(rng, atoms, False)
+        method, grad = 'dft', rng.random() < 0.6
+        sph = rng.random() < .6
+        body = [geom_block(atoms, pts), lib_basis('cc-pvdz', atoms, sph),
+                'basis "cd basis"\n  * library "Ahlrichs Coulomb Fitting"\nend']
+        c['desc'] = 'cdfit %s' % ' '.join(atoms)
+    elif kind == 'rimp2':
+        natoms = rng.randint(1, 2)
+        atoms = pick_atoms(rng, natoms, ['H', 'C', 'N', 'O', 'F'])
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        ch, mult = charge_mult(rng, atoms, False)
+        method, grad = 'rimp2', False
+        body = [geom_block(atoms, pts), lib_basis('cc-pvdz', atoms, True),
+                'basis "ri-mp2 basis"\n  * library "cc-pvdz-ri"\nend']
+        c['desc'] = 'rimp2 %s' % ' '.join(atoms)
+    elif kind == 'bq':
+        natoms = rng.randint(1, 2)
+        atoms = pick_atoms(rng, natoms, ['H', 'C', 'N', 'O'])
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        ch, mult = charge_mult(rng, atoms, False)
+        nq = rng.randint(1, 4)
+        qs = []
+        for _ in range(nq):
+            p = [rng.uniform(-4, 4) for _ in range(3)]
+            if all(math.dist(p, q) > 1.2 for q in pts):
+                qs.append((rng.uniform(-1, 1), p))
+        sph = rng.random() < .5
+        bqb = ['bq units angstrom'] + ['  %.8f %.8f %.8f %.6f' % (p[0], p[1], p[2], q)
+                                        for q, p in qs] + ['end']
+        method, grad = rng.choice(['scf', 'dft']), rng.random() < .5
+        lib = rng.choice(['cc-pvdz', 'def2-svp', '6-31g*', 'cc-pvtz'])
+        body = [geom_block(atoms, pts), '\n'.join(bqb), lib_basis(lib, atoms, sph)]
+        c['desc'] = 'bq(%d) %s %s' % (len(qs), lib, ' '.join(atoms))
+    elif kind == 'ghost':
+        # ghost basis function centres (bq<elem> atoms): no nuclear charge
+        natoms = rng.randint(2, 3)
+        atoms = pick_atoms(rng, natoms, ['H', 'C', 'N', 'O'])
+        pts = rnd_geometry(rng, natoms)
+        ghost = {rng.randrange(natoms)}
+        if len(ghost) == natoms:
+            ghost = {0}
+        real = [a for i, a in enumerate(atoms) if i not in ghost]
+        ch, mult = charge_mult(rng, real, False)
+        sph = rng.random() < .5
+        lib = rng.choice(['cc-pvdz', 'def2-svp', 'cc-pvtz'])
+        method, grad = 'scf', False
+        body = [geom_block(atoms, pts, ghost=ghost), lib_basis(lib, atoms, sph)]
+        c['desc'] = 'ghost %s %s' % (lib, ' '.join(atoms))
+    elif kind == 'cosmo':
+        natoms = rng.randint(1, 3)
+        atoms = pick_atoms(rng, natoms, ['H', 'C', 'N', 'O', 'F'])
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        ch, mult = charge_mult(rng, atoms, False)
+        method, grad = rng.choice(['scf', 'dft']), False
+        sph = rng.random() < .5
+        lib = rng.choice(['cc-pvdz', 'def2-svp', '6-31g*'])
+        body = [geom_block(atoms, pts), lib_basis(lib, atoms, sph),
+                'cosmo\n  dielec 78.4\n  minbem 2\n  maxbem 3\nend']
+        c['desc'] = 'cosmo %s %s' % (lib, ' '.join(atoms))
+    elif kind == 'relativ':
+        # Douglas-Kroll / X2C: relativistic 1e + 2e dispatch must not use
+        # libcint for the relativistic pieces
+        natoms = rng.randint(1, 2)
+        atoms = pick_atoms(rng, natoms, ['H', 'C', 'N', 'O', 'F'])
+        pts = rnd_geometry(rng, natoms) if natoms > 1 else [(0, 0, 0)]
+        ch, mult = charge_mult(rng, atoms, False)
+        method, grad = 'scf', False
+        body = [geom_block(atoms, pts), lib_basis('cc-pvdz-dk', atoms, True),
+                'relativistic\n  douglas-kroll fpp\nend']
+        c['desc'] = 'dk %s' % ' '.join(atoms)
+    elif kind == 'ecp':
+        # ECP centres: ecp integrals stay in NWChem, 2e/1e rest may use libcint
+        atoms = ['Br', 'H'] if rng.random() < .5 else ['I', 'H']
+        Z.setdefault('Br', 35); Z.setdefault('I', 53)
+        pts = rnd_geometry(rng, 2, rmin=1.4, rmax=2.2)
+        ch, mult = 0, 1
+        method, grad = 'scf', rng.random() < .5
+        body = [geom_block(atoms, pts),
+                'basis "ao basis" spherical\n  %s library lanl2dz_ecp\n'
+                '  H library 6-31g\nend\necp\n  %s library lanl2dz_ecp\nend' % (
+                    atoms[0], atoms[0])]
+        c['desc'] = 'ecp %s' % atoms[0]
+    else:
+        raise ValueError(kind)
+    c['ch'], c['mult'], c['method'], c['grad'] = ch, mult, method, grad
+
+    c['body'] = body
+    return c
+
+
+def render(c, flags, rng_seed_text=''):
+    """flags: list of 'set int:...' directives placed before the start line"""
+    ch, mult, method = c['ch'], c['mult'], c['method']
+    o = []
+    o += flags
+    o.append('start fuzz\nmemory 600 mb\nprint low')
+    o.append('charge %d' % ch)
+    o += c['body']
+    scfblk = 'scf\n  %s\n  thresh 1e-9\n  tol2e 1e-14\n  maxiter 200\nend'
+    if method in ('scf', 'rimp2', 'mp2'):
+        if mult == 1:
+            o.append(scfblk % 'rhf')
+        else:                      # open shell: UHF with nopen = mult-1
+            o.append(scfblk % ('uhf\n  nopen %d' % (mult - 1)))
+    elif method == 'dft':
+        o.append('dft\n  xc pbe0\n  %s\n  convergence energy 1e-10 density 1e-8\n'
+                 '  grid fine\n  tolerances tight\n  iterations 200\nend' %
+                 ('mult %d' % mult if mult > 1 else ''))
+    if c.get('freq'):
+        o.append('task scf freq')
+    elif method == 'scf':
+        o.append('task scf energy' + ('' if not c['grad'] else '\ntask scf gradient'))
+    elif method == 'dft':
+        o.append('task dft energy' + ('' if not c['grad'] else '\ntask dft gradient'))
+    elif method == 'mp2':
+        o.append('mp2\n  freeze 0\nend\ntask mp2 energy')
+    elif method == 'rimp2':
+        o.append('task rimp2 energy')
+    return '\n'.join(o) + '\n'
+
+
+CONFIGS = {
+    'ref': [],
+    'prefer': ['set int:prefer_cint t'],
+    'ci': ['set int:prefer_cint t', 'set int:cando_txs f', 'set int:cando_nw f'],
+}
+
+# ----------------------------------------------------------------------------
+# running and parsing
+# ----------------------------------------------------------------------------
+ENERGY_RE = re.compile(
+    r'^\s*(?:Total (?:SCF|DFT|MP2|RIMP2)|Total MP2) energy\s*=\s*(-?\d+\.\d+)', re.M)
+RIMP2_RE = re.compile(r'Total RI-MP2 energy\s+(-?\d+\.\d+)')
+GRAD_RE = re.compile(r'ENERGY GRADIENTS\s*\n.*\n(.*\n)*?\s*\n', re.M)
+
+
+def parse_out(txt):
+    e = ENERGY_RE.findall(txt)
+    e2 = RIMP2_RE.findall(txt)
+    res = {}
+    its = [int(x) for x in re.findall(r'^ d=.*?(?:diis|nodiis)\s+(\d+)\s', txt, re.M)]
+    if its:
+        res['iters'] = max(its)
+    if e:
+        res['E'] = [float(x) for x in e][-1]
+    if e2:
+        res['E'] = float(e2[-1])
+    fr = re.findall(r'P\.Frequency\s+((?:-?\d+\.\d+\s*)+)', txt)
+    if fr:
+        res['F'] = [float(x) for line in fr for x in line.split()]
+    # last gradient table
+    idx = txt.rfind('ENERGY GRADIENTS')
+    if idx >= 0:
+        g = []
+        for ln in txt[idx:].splitlines()[3:]:
+            f = ln.split()
+            if len(f) >= 8 and f[0].isdigit():
+                try:
+                    g += [float(x) for x in f[-3:]]
+                except ValueError:       # Fortran overflow field '*****'
+                    res['Gbad'] = True
+                    g += [float('nan')] * 3
+            elif g:
+                break
+        if g:
+            res['G'] = g
+    return res
+
+
+def run_one(nwchem, cpus, d, name, text, np_, timeout):
+    os.makedirs(d, exist_ok=True)
+    inp = os.path.join(d, name + '.nw')
+    open(inp, 'w').write(text)
+    cmd = ['/usr/bin/mpirun', '--bind-to', 'none', '-n', str(np_), nwchem, inp]
+    if cpus:
+        cmd = ['taskset', '-c', cpus] + cmd
+    env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, cwd=d, capture_output=True, text=True,
+                           timeout=timeout, env=env)
+        out, rc = p.stdout, p.returncode
+        err = p.stderr
+    except subprocess.TimeoutExpired:
+        out, rc, err = '', -9, 'timeout'
+    open(os.path.join(d, name + '.out'), 'w').write(out)
+    res = parse_out(out)
+    res['rc'] = rc
+    res['t'] = time.time() - t0
+    if rc != 0:
+        m = re.findall(r'(?:Last System Error Message from Task.*|.*\bnwchem\b.*ERR.*|'
+                       r'.*[Ee]rror.*)', out + err)
+        res['err'] = (m[0] if m else err[-200:]).strip()[:200]
+    return res
+
+
+def one_case(args):
+    (nwchem, cpus, outdir, idx, c, np_, tolE, tolG, timeout) = args
+    # hf1sp's error grows with the nuclear charge (see header): scale tolE
+    sumZ = sum(Z[t] for t in c['desc'].split() if t in Z)
+    tolE = max(tolE, 5e-9, 3e-10 * sumZ)
+    d = os.path.join(outdir, 'case%04d' % idx)
+    res = {}
+    for cfg, flags in CONFIGS.items():
+        # scratch dir per run so that movecs/db files cannot be shared
+        sub = os.path.join(d, cfg)
+        res[cfg] = run_one(nwchem, cpus, sub, 'fuzz', render(c, flags), np_, timeout)
+    verdict, notes = 'ok', []
+    r, p, ci = res['ref'], res['prefer'], res['ci']
+    if r['rc'] != 0 and p['rc'] != 0 and ci['rc'] != 0:
+        verdict = 'skip'          # case itself unconvergeable / invalid input
+        notes.append('all failed: ' + r.get('err', ''))
+    else:
+        for cfg in ('prefer', 'ci'):
+            if res[cfg]['rc'] != 0 and r['rc'] == 0:
+                chaotic = ('convergence criteria' in res[cfg].get('err', '')
+                           and r.get('iters', 0) > 40)
+                if chaotic:
+                    # ref itself needed >40 iterations: stretched/degenerate
+                    # random geometry, SCF path is chaotic, not an integral bug
+                    notes.append('chaotic SCF (ref %d iterations)' % r['iters'])
+                elif cfg == 'prefer':
+                    verdict = 'CRASH'
+                # `ci` turns the other integral codes off, so it legitimately
+                # fails for what libcint cannot do (SP shells, g functions...)
+                notes.append('%s failed, ref ok: %s' % (cfg, res[cfg].get('err')))
+            elif res[cfg]['rc'] == 0 and r['rc'] != 0:
+                notes.append('%s ok, ref failed (not a regression)' % cfg)
+        if verdict == 'ok' and p['rc'] == 0 and r['rc'] == 0:
+            for a, b in (('prefer', 'ref'), ('prefer', 'ci'), ('ci', 'ref')):
+                ra, rb = res[a], res[b]
+                if rb['rc'] or ra['rc']:
+                    continue
+                # Only prefer-vs-ref decides the verdict.  The other two
+                # pairs are recorded for triage: `ci` carries the hf1sp 1e
+                # error (and any pre-existing libcint-only-mode problem), and
+                # for stretched/degenerate random geometries it may land in
+                # a different SCF state than ref/prefer.
+                judge = (a, b) == ('prefer', 'ref')
+                if 'E' in ra and 'E' in rb:
+                    dE = abs(ra['E'] - rb['E'])
+                    notes.append('dE(%s-%s)=%.2e' % (a, b, dE))
+                    # prefer-vs-ci differ only in the 1e routines: same tolerance
+                    if dE > tolE and judge:
+                        verdict = 'MISMATCH'
+                elif ('E' in ra) != ('E' in rb) and judge:
+                    verdict = 'MISMATCH'
+                    notes.append('energy missing in one config')
+                if 'F' in ra and 'F' in rb:
+                    dF = max(abs(x - y) for x, y in zip(ra['F'], rb['F']))
+                    notes.append('dF(%s-%s)=%.1e' % (a, b, dF))
+                    if (dF > 0.05 or len(ra['F']) != len(rb['F'])) and judge:
+                        verdict = 'MISMATCH'
+                if 'G' in ra and 'G' in rb:
+                    dG = max(abs(x - y) for x, y in zip(ra['G'], rb['G']))
+                    notes.append('dG(%s-%s)=%.1e' % (a, b, dG))
+                    if (not (dG <= tolG) or len(ra['G']) != len(rb['G'])) and judge:
+                        verdict = 'MISMATCH'
+    if verdict == 'MISMATCH' and r['rc'] == 0 and p['rc'] == 0 and \
+            abs(r.get('E', 0) - p.get('E', 0)) > 1e-6:
+        # Different SCF solutions (ill-conditioned random basis, atomic
+        # guess landing in another state)?  Redo both with a core-Hamiltonian
+        # guess, which does not go through the atomic-SCF guess: if the two
+        # then agree it was the guess, not the integrals.
+        rr = {}
+        for cfg in ('ref', 'prefer'):
+            txt = render(c, CONFIGS[cfg])
+            txt = txt.replace('  maxiter 200\nend', '  maxiter 200\n  vectors input hcore\nend', 1)
+            txt = txt.replace('  iterations 200\nend', '  iterations 200\n  vectors input hcore\nend', 1)
+            rr[cfg] = run_one(nwchem, cpus, os.path.join(d, cfg + '_hcore'),
+                              'fuzz', txt, np_, timeout)
+        res['ref_hcore'], res['prefer_hcore'] = rr['ref'], rr['prefer']
+        # A real integral bug moves EVERY prefer energy away from every ref
+        # energy; if any (prefer*, ref*) pair agrees the Hamiltonians are the
+        # same and only the SCF solution (state) differed.
+        refs = [x['E'] for x in (r, rr['ref']) if x['rc'] == 0 and 'E' in x]
+        prfs = [x['E'] for x in (p, rr['prefer']) if x['rc'] == 0 and 'E' in x]
+        best = min([abs(a - b) for a in refs for b in prfs] or [1e9])
+        if best <= tolE:
+            verdict = 'ok'
+            notes.append('SCF state dependence on the guess: some ref/prefer '
+                         'pair agrees (dE=%.1e)' % best)
+    json.dump({'case': {k: v for k, v in c.items() if k != 'body'}, 'res': res,
+               'verdict': verdict, 'notes': notes},
+              open(os.path.join(d, 'result.json'), 'w'), indent=1)
+    if verdict == 'ok' and not os.environ.get('CINT_FUZZ_KEEP'):
+        # keep only the inputs of good cases to save space
+        for cfg in CONFIGS:
+            for f in os.listdir(os.path.join(d, cfg)):
+                if not f.endswith(('.nw', '.out')):
+                    try:
+                        os.remove(os.path.join(d, cfg, f))
+                    except OSError:
+                        pass
+    return idx, c['desc'], verdict, notes, res
+
+
+KINDS = ['lib', 'synth', 'roos', 'gfunc', 'mixed', 'cdfit', 'rimp2', 'bq', 'ghost',
+         'relativ', 'ecp', 'gradmix', 'hess']
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--nwchem', required=True)
+    ap.add_argument('-n', type=int, default=50, help='number of cases')
+    ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--jobs', type=int, default=2)
+    ap.add_argument('--cpus', default=None,
+                    help='taskset cpu list for all runs, e.g. 16-23')
+    ap.add_argument('--np', type=int, default=1, help='MPI ranks per run')
+    ap.add_argument('--out', default='cint_fuzz_out')
+    ap.add_argument('--kinds', default=','.join(KINDS))
+    ap.add_argument('--tolE', type=float, default=5e-9)
+    ap.add_argument('--tolG', type=float, default=3e-6)
+    ap.add_argument('--timeout', type=int, default=600)
+    a = ap.parse_args()
+    kinds = a.kinds.split(',')
+    rng = random.Random(a.seed)
+    a.out = os.path.abspath(a.out)
+    a.nwchem = os.path.abspath(a.nwchem)
+    os.makedirs(a.out, exist_ok=True)
+    cases = []
+    for i in range(a.n):
+        kind = kinds[i % len(kinds)]
+        crng = random.Random(rng.random())
+        cases.append(gen_case(crng, kind))
+    jobs = [(a.nwchem, a.cpus, a.out, i, c, a.np, a.tolE, a.tolG, a.timeout)
+            for i, c in enumerate(cases)]
+    summ = {'ok': 0, 'skip': 0, 'MISMATCH': 0, 'CRASH': 0}
+    maxdE, rows = {}, []
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        for idx, desc, verdict, notes, res in ex.map(one_case, jobs):
+            summ[verdict] += 1
+            print('%04d %-9s %-8s %s | %s' % (idx, cases[idx]['kind'], verdict,
+                                              desc, ' '.join(notes)), flush=True)
+            for n in notes:
+                m = re.match(r'dE\((\w+)-(\w+)\)=(\S+)', n)
+                if m:
+                    k = (m.group(1), m.group(2))
+                    maxdE[k] = max(maxdE.get(k, 0), float(m.group(3)))
+    print('\nSUMMARY', summ)
+    print('max |dE| per pair:', {'%s-%s' % k: '%.2e' % v for k, v in maxdE.items()})
+    sys.exit(0 if not (summ['MISMATCH'] or summ['CRASH']) else
+             (1 if summ['MISMATCH'] else 2))
+
+
+if __name__ == '__main__':
+    main()

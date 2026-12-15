@@ -1,0 +1,36 @@
+echo
+title "libcint with general contractions (Roos ANO), cd fit DFT gradient"
+# Needs a build with USE_LIBCINT=y.  Not part of doqmtests.
+# int:prefer_cint t: general contractions are split into segmented
+# libcint shells; fitting-basis normalisation, int_1cg, direct intd_2e4c
+# callers and the 1e derivative integrals also use libcint.
+start libcint_prefer_roos
+
+set int:prefer_cint t
+
+geometry units angstrom noautosym
+  O 0 0 0
+  H 0 0.76 0.59
+  H 0 -0.76 0.59
+end
+
+basis spherical
+  * library "Roos Augmented Double Zeta ANO"
+end
+scf
+  rhf
+  thresh 1d-9
+  tol2e 1d-13
+  noprint "final vectors analysis"
+end
+task scf gradient
+
+basis "cd basis" spherical
+  * library "DGauss A1 DFT Coulomb Fitting"
+end
+dft
+  xc becke88 lyp
+  grid fine
+  convergence density 1d-8
+end
+task dft gradient
