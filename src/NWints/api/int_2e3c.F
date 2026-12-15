@@ -52,11 +52,13 @@ c::functions
       logical cando_nw
       logical cando_sp
       logical cando_sim
+      logical cando_cint
       logical int_chk_sh
       logical int_chk_init
       external cando_nw
       external cando_sp
       external cando_sim
+      external cando_cint
       external int_chk_sh
       external int_chk_init
 *----------------------------#define USE_TEXAS
@@ -87,6 +89,7 @@ c:: local
       integer Lc, c_prim, c_gen, c_iexp, c_icfp, c_cent
       integer Ld, d_prim, d_gen, d_iexp, d_icfp, d_cent
       logical status_nw, status_sp, status_sim
+      logical status_cint
 cedo#if defined(USE_TEXAS_BROKE)
       logical status_gen
       logical status_txs
@@ -227,7 +230,14 @@ c     set int:prefer_simint t: try Simint before SP/texas/NW
         status_txs = .false.
         status_nw  = .false.
       endif
-      if (status_sp .and. .not.status_rel) then
+c... int:prefer_cint: libcint first, wherever it can do the shells
+      status_cint = cando_cint(brain,ish,0)
+     &    .and.cando_cint(ketin,jsh,ksh)
+     &    .and..not.status_rel
+      if (status_cint) then
+        call nwccint_hf2_3c(bra,ish,ket,jsh,ksh,
+     &        nint, eri, leri, scr, lscr)
+      else if (status_sp .and. .not.status_rel) then
         call genr70(
      &         brain,ish,coords(1,p_cent,p_geom),
      &                 0,coords(1,p_cent,p_geom),

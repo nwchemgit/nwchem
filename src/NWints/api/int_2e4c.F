@@ -95,10 +95,12 @@ c::functions
       logical cando_sp
       logical cando_txs
       logical cando_sim
+      logical cando_cint
       external cando_nw
       external cando_sp
       external cando_txs
       external cando_sim
+      external cando_cint
 #define PERF_NORMAL
 #if defined(PERF_NORMAL)
       logical int_chk_sh
@@ -133,6 +135,7 @@ c.txs
       double precision q4
       integer nint
       logical dum_log
+      logical status_cint
       logical status_sp, status_nw, status_txs, status_gen,
      L     status_sim
       integer texas_ang_limit
@@ -285,7 +288,15 @@ c
         status_rel = status_rel .and. (bra_rel .or. ket_rel)
       end if
 c
-      if (status_sp) then
+c... int:prefer_cint: libcint first, wherever it can do the shells
+      status_cint = cando_cint(brain,ish,jsh)
+     &    .and.cando_cint(ketin,ksh,lsh)
+     &    .and..not.status_rel
+      if (status_cint) then
+        any_spherical = bas_spherical(bra).or.bas_spherical(ket)
+        call nwccint_hf2(bra,ish,jsh,ket,ksh,lsh,
+     &        nint, eri, leri, scr, lscr)
+      else if (status_sp) then
 c
         call genr70(
      &         brain,ish,coords(1,a_cent,ab_geom),
