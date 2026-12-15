@@ -63,6 +63,9 @@ QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
  intb_init4c / intbd_init4c       skip the Texas blocking when
                                   prefer_cint, so the per-quartet route
                                   (and thus libcint) is taken
+ int_1eefc, int_1eefc1, int_1efde  nwccint_1epot    int1e_rinv_cart, summed
+ (COSMO, Bq, FDE potentials; V                    over the charges
+ only, no finite nuclei)
  intdd_2e4c / 2e3c / 2e2c         intdd_cint       int2e_ipip1/ipvip1/ip1ip2
  (2e second derivatives)                           (and the 3c and 2c
                                                   versions)
@@ -74,9 +77,9 @@ QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
  libcint is not initialised.  General contractions (ANO/Roos) and l up to
  15 are handled natively by libcint.
 
-Not (yet) done by libcint: int_1eefc/int_1eefc1/int_1efde (COSMO, Bq,
-FDE point-charge potentials), 1e multipoles, range-separated integrals,
-ECP/spin-orbit.  These use NWChem's own code.
+Not (yet) done by libcint: first derivatives of the point-charge
+potentials (intd_1epot, intd_1epot_cosmo), 1e multipoles, range-separated
+integrals, ECP/spin-orbit.  These use NWChem's own code.
 
 4. Design (follows the Simint interface)
 ----------------------------------------
@@ -134,6 +137,9 @@ ECP/spin-orbit.  These use NWChem's own code.
   and dropped at the next commit.  They made no measurable difference
   on water cc-pVQZ/cc-pVTZ gradients and Hessians on one core (6.5 s vs
   6.6 s, 5.9 s vs 5.9 s); larger systems were not timed.
+- The point-charge potentials are -sum_c q_c <i|1/r_c|j> with one
+  int1e_rinv call per charge.  int_1efde is wired the same way but no
+  test in QA/tests exercises it.
 - NWCCINT_DD_MASK (default 63) switches parts of the back end off to
   locate a wrong integral: 1 2e second derivatives, 2 T+V second
   derivatives, 4 overlap second derivatives, 8 first-derivative 1e,

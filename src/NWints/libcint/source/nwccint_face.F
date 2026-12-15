@@ -605,6 +605,30 @@ c
       return
       end
 c
+c     potential of nq point charges (V only), see nwccint_c_pot
+      subroutine nwccint_1epot(i_basis,i_sh,j_basis,j_sh,nq,q,xyz,v)
+      use iso_c_binding
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+      integer i_basis,i_sh,j_basis,j_sh,nq
+      double precision q(*), xyz(3,*), v(*)
+      interface
+        integer(c_int) function c_pot(a,b,nq,q,xyz,v)
+     &      bind(C,name='nwccint_c_pot')
+          use iso_c_binding
+          integer(c_int), value :: a,b,nq
+          real(c_double) :: q(*), xyz(*), v(*)
+        end function
+      end interface
+      integer(c_int) a,b,nqc,idum
+      a = cint_sh(i_sh,i_basis)
+      b = cint_sh(j_sh,j_basis)
+      nqc = nq
+      idum = c_pot(a,b,nqc,q,xyz,v)
+      return
+      end
+c
 c     second derivatives of S, and of T+V (buffers of hnd_stvintdd),
 c     see nwccint.c
       logical function nwccint_dd_on(bit)
@@ -761,6 +785,9 @@ c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
       call nwccint_stub()
       end
       subroutine nwccint_1edd()
+      call nwccint_stub()
+      end
+      subroutine nwccint_1epot()
       call nwccint_stub()
       end
       logical function nwccint_dd_on(bit)

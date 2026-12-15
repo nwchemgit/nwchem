@@ -28,8 +28,8 @@
 #define NWCCINT_MAXSHELL_AM 15
 
 /* call counters, printed by nwccint_reset when NWCCINT_STATS is set */
-static long ncall[12];
-static const char *cname[12] = {"eri4","eri3","eri2","1e S/T/V","eri4d","eri3d","eri2d","1e deriv","eri4dd","eri3dd","eri2dd","1e dd"};
+static long ncall[14];
+static const char *cname[14] = {"eri4","eri3","eri2","1e S/T/V","eri4d","eri3d","eri2d","1e deriv","eri4dd","eri3dd","eri2dd","1e dd","1e pot"};
 
 static int     *atm = NULL, *bas = NULL;
 static double  *env = NULL;
@@ -76,7 +76,7 @@ void nwccint_reset(void)
 {
   if (getenv("NWCCINT_STATS")) {
     int k;
-    for (k = 0; k < 12; k++)
+    for (k = 0; k < 13; k++)
       if (ncall[k]) fprintf(stderr, "nwccint: %-9s calls %ld\n", cname[k], ncall[k]);
   }
   memset(ncall, 0, sizeof(ncall));
@@ -583,6 +583,27 @@ int nwccint_c_1edd(int a, int b, int nat, const double *zq, const double *xyz,
   memcpy(H + (3*(size_t)nat + 2)*blk,   VB,  blk*sizeof(double));
   free(w); free(AA); free(AB); free(BB); free(tA); free(tAB); free(tB);
   free(VA); free(VAB); free(VB);
+  return 1;
+}
+
+/* potential of external point charges (COSMO surface charges, Bq, FDE
+   nuclei): out(j,i) = -sum_c q_c <i|1/r_c|j>, q as for nuclei */
+extern CINTIntegralFunction int1e_rinv_cart;
+int nwccint_c_pot(int a, int b, int nq, const double *q, const double *xyz, double *out)
+{
+  ncall[12]++;
+  size_t n = nfun(a)*nfun(b), i;
+  int c, shl[2] = { b, a };
+  double *w = get_wrk(n);
+  for (i = 0; i < n; i++) out[i] = 0.0;
+  for (c = 0; c < nq; c++) {
+    if (q[c] == 0.0) continue;
+    env[PTR_RINV_ORIG]   = xyz[3*c];
+    env[PTR_RINV_ORIG+1] = xyz[3*c+1];
+    env[PTR_RINV_ORIG+2] = xyz[3*c+2];
+    if (!drive(int1e_rinv_cart, shl, n, 1, w, NULL)) continue;
+    for (i = 0; i < n; i++) out[i] -= q[c]*w[i];
+  }
   return 1;
 }
 
