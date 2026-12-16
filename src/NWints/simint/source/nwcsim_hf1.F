@@ -54,8 +54,8 @@ c     (j,i) with function index (g-1)*ncart+c, see nwcsim_gen_4c.
             ncmp = simint_compute_potential(ncenters,charges,x,y,z,
      &           shi,shj,nwcsim_gblk(1+nwcsim_gshift))
          endif
-         if (ncmp.le.0) call dcopy(nblk,0.0d0,0,
-     &        nwcsim_gblk(1+nwcsim_gshift),1)
+         if (ncmp.le.0) nwcsim_gblk(1+nwcsim_gshift:
+     &        nblk+nwcsim_gshift) = 0.0d0
          do ci=0,nci-1
           do cj=0,ncj-1
            ib = cj + ncj*ci + 1
@@ -97,8 +97,8 @@ c     block, function index (g-1)*ncart+c for general contractions.
          endif
          ncmp = simint_compute_overlap(shi,zero_sh(i_sh,i_basis),
      &        nwcsim_gblk(1+nwcsim_gshift))
-         if (ncmp.le.0) call dcopy(nc,0.0d0,0,
-     &        nwcsim_gblk(1+nwcsim_gshift),1)
+         if (ncmp.le.0) nwcsim_gblk(1+nwcsim_gshift:
+     &        nc+nwcsim_gshift) = 0.0d0
          do c=1,nc
             g((gi-1)*nc+c) = nwcsim_gblk(nwcsim_gshift+c)
          enddo

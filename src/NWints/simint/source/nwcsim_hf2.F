@@ -534,8 +534,8 @@ c     is a general contraction.
      C            nwcsim_gblk(1+nwcsim_gshift))
           endif
           if (ncmp.le.0) then
-             call dcopy(nblk*mult,0.0d0,0,
-     &            nwcsim_gblk(1+nwcsim_gshift),1)
+             nwcsim_gblk(1+nwcsim_gshift:nblk*mult+nwcsim_gshift)
+     &            = 0.0d0
           endif
           ib = 0
           do c1=0,nc(1)-1
@@ -604,7 +604,7 @@ c     (mult = 1 for integrals, 12 for first derivatives).
       if (ncomputed*mult.gt.leri) call errquit(
      &    'nwcsim_zero_block: buffer too small',ncomputed*mult,
      &    BASIS_ERR)
-      call dcopy(ncomputed*mult,0.0d0,0,eri,1)
+      eri(1:ncomputed*mult) = 0.0d0
       return
       end
       subroutine nwcsim_clearcache()
