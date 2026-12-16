@@ -20,7 +20,7 @@ USE_LIBCINT=y.
   cint_fuzz.py ... --replay fuzzdir/case0042   # rerun one saved case
 """
 import argparse, concurrent.futures as cf, json, math, os, random, re
-import shutil, subprocess, sys, time
+import shutil, signal, sys, time
 
 # ----------------------------------------------------------------------------
 # chemistry data
@@ -439,23 +439,57 @@ def parse_out(txt):
     return res
 
 
+def spawn_wait(cmd, env, outpath, errpath, timeout):
+    """Run cmd with os.posix_spawn, stdout and stderr redirected to files.
+    (posix_spawn cannot change directory; mpirun --wdir does that.)  Returns the exit
+    status, or -9 if the timeout expired and the child had to be stopped."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    actions = [(os.POSIX_SPAWN_OPEN, 0, os.devnull, os.O_RDONLY, 0),
+               (os.POSIX_SPAWN_OPEN, 1, outpath, flags, 0o644),
+               (os.POSIX_SPAWN_OPEN, 2, errpath, flags, 0o644)]
+    pid = os.posix_spawn(cmd[0], cmd, env, file_actions=actions)
+    t0 = time.time()
+    while True:
+        wpid, status = os.waitpid(pid, os.WNOHANG)
+        if wpid:
+            return os.waitstatus_to_exitcode(status)
+        if time.time() - t0 > timeout:
+            os.kill(pid, signal.SIGTERM)
+            time.sleep(5)
+            if not os.waitpid(pid, os.WNOHANG)[0]:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+            return -9
+        time.sleep(0.05)
+
+
+def check_args(nwchem, cpus, np_):
+    if not (os.path.isfile(nwchem) and os.access(nwchem, os.X_OK)):
+        sys.exit('cint_fuzz: --nwchem is not an executable file: ' + nwchem)
+    if np_ < 1:
+        sys.exit('cint_fuzz: --np must be at least 1')
+    if cpus is not None and not re.fullmatch(r'\d+(-\d+)?(,\d+(-\d+)?)*', cpus):
+        sys.exit('cint_fuzz: --cpus must be a cpu list such as 0-3,8')
+
+
 def run_one(nwchem, cpus, d, name, text, np_, timeout):
     os.makedirs(d, exist_ok=True)
     inp = os.path.join(d, name + '.nw')
-    open(inp, 'w').write(text)
-    cmd = ['/usr/bin/mpirun', '--bind-to', 'none', '-n', str(np_), nwchem, inp]
+    with open(inp, 'w') as fh:
+        fh.write(text)
+    cmd = ['/usr/bin/mpirun', '--bind-to', 'none', '--wdir', d,
+           '-n', str(np_), nwchem, inp]
     if cpus:
-        cmd = ['taskset', '-c', cpus] + cmd
+        cmd = [shutil.which('taskset') or '/usr/bin/taskset', '-c', cpus] + cmd
     env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
+    outpath = os.path.join(d, name + '.out')
+    errpath = os.path.join(d, name + '.err')
     t0 = time.time()
-    try:
-        p = subprocess.run(cmd, cwd=d, capture_output=True, text=True,
-                           timeout=timeout, env=env)
-        out, rc = p.stdout, p.returncode
-        err = p.stderr
-    except subprocess.TimeoutExpired:
-        out, rc, err = '', -9, 'timeout'
-    open(os.path.join(d, name + '.out'), 'w').write(out)
+    rc = spawn_wait(cmd, env, outpath, errpath, timeout)
+    with open(outpath, errors='replace') as fh:
+        out = fh.read()
+    with open(errpath, errors='replace') as fh:
+        err = fh.read() if rc != -9 else 'timeout'
     res = parse_out(out)
     res['rc'] = rc
     res['t'] = time.time() - t0
@@ -591,6 +625,7 @@ def main():
     rng = random.Random(a.seed)
     a.out = os.path.abspath(a.out)
     a.nwchem = os.path.abspath(a.nwchem)
+    check_args(a.nwchem, a.cpus, a.np)
     os.makedirs(a.out, exist_ok=True)
     cases = []
     for i in range(a.n):
