@@ -224,6 +224,9 @@ if [[ "$os" == "Linux" ]]; then
 		    pkg_extra+="gcc-${gccver} libstdc++-${gccver}-dev g++-${gccver}"
 		fi
 	    fi
+	    if [[ ! -z "$BUILD_MOIST" ]]; then
+		pkg_extra+="meson ninja-build"
+	    fi
 	    echo "BLAS_ENV is" $BLAS_ENV
 	    if [[ "$BLAS_ENV" == lib*openblas* ]]; then
 		pkg_extra+=" $BLAS_ENV"
