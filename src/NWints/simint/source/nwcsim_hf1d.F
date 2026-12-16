@@ -120,8 +120,8 @@ c     four blocks in one buffer, each starting 64-byte aligned
       cu => wk(s0+o3+1:s0+o3+nci*ncu_j)
       cd => wk(s0+o4+1:s0+o4+nci*ncd_j+1)
       allocate(dA(nint,3),dB(nint,3))
-      call dcopy(nint*3*nat,0.0d0,0,H1a,1)
-      call dcopy(nint*3*2,0.0d0,0,Ta,1)
+      H1a(1:nint,1:3,1:nat) = 0.0d0
+      Ta(1:nint,1:3,1:2) = 0.0d0
 c
 c     iop=1: kinetic (only if dot); iop=2: potential, one charge at a
 c     time (needed for the nuclear-position derivative)
@@ -144,8 +144,8 @@ c           j-ladder blocks:  (i,j+1) and (i,j-1)
             call nwcsim_1e_blk(ibas,ish,jbas,jsh,3,iop,1,qs,xs,ys,zs,cu)
             if (lj.ge.1) call nwcsim_1e_blk(ibas,ish,jbas,jsh,4,iop,1,
      &           qs,xs,ys,zs,cd)
-            call dcopy(nint*3,0.0d0,0,dA,1)
-            call dcopy(nint*3,0.0d0,0,dB,1)
+            dA = 0.0d0
+            dB = 0.0d0
 c           component loops: i components (lx,ly,lz), j components
             ia = 0
             do mx=li,0,-1
@@ -191,13 +191,12 @@ c               derivative wrt B: j raised/lowered, i fixed
              enddo
             enddo
             if (iop.eq.1) then
-               call daxpy(nint*3,1.0d0,dA,1,Ta(1,1,1),1)
-               call daxpy(nint*3,1.0d0,dB,1,Ta(1,1,2),1)
+               Ta(1:nint,1:3,1) = Ta(1:nint,1:3,1) + dA
+               Ta(1:nint,1:3,2) = Ta(1:nint,1:3,2) + dB
             else
-               call daxpy(nint*3,1.0d0,dA,1,H1a(1,1,iatom),1)
-               call daxpy(nint*3,1.0d0,dB,1,H1a(1,1,jatom),1)
-               call daxpy(nint*3,-1.0d0,dA,1,H1a(1,1,c),1)
-               call daxpy(nint*3,-1.0d0,dB,1,H1a(1,1,c),1)
+               H1a(1:nint,1:3,iatom) = H1a(1:nint,1:3,iatom) + dA
+               H1a(1:nint,1:3,jatom) = H1a(1:nint,1:3,jatom) + dB
+               H1a(1:nint,1:3,c) = H1a(1:nint,1:3,c) - dA - dB
             endif
          enddo
       enddo
