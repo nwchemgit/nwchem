@@ -21,6 +21,9 @@ if [[ "$NWCHEM_MODULES" == "tce" ]]; then
 fi
 cd $TRAVIS_BUILD_DIR/src
 #FDOPT="-O0 -g"
+if [[ -z "$FC" ]] ; then
+    FC=gfortran
+fi
 export MPICH_FC=$FC
 export OMPI_FC=$FC
 if [[ "$arch" == "aarch64" ]]; then 
