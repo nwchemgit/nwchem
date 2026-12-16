@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-#set -euo pipefail
 if [[ "$BLAS_SIZE" == 4 ]] && [[ -z "$USE_64TO32"   ]] ; then
     if [[ "$NWCHEM_TARGET" != "LINUX" ]] && [[ "$NWCHEM_TARGET" != "MACX" ]] ; then
     echo USE_64TO32 must be set when BLAS_SIZE=4 on 64-bit architectures
@@ -19,7 +18,7 @@ else
     echo "$mylapack required but not found (exit code $?)"
     exit 2
 fi
-VERSION=v2.0.0-alpha
+VERSION=2.0.0-alpha
 rm -f moist.tar.gz
 if [[  -z "${NWCHEM_TOP}" ]]; then
     dir3=$(dirname `pwd`)
@@ -27,11 +26,10 @@ if [[  -z "${NWCHEM_TOP}" ]]; then
     NWCHEM_TOP=$(dirname "$dir2")
 fi
 echo nt is $NWCHEM_TOP
-wget https://github.com/lukaswittmann/moist/archive/refs/tags/${VERSION}.tar.gz -O moist.tar.gz
-#wget https://github.com/lukaswittmann/moist/archive/refs/tags/${VERSION}.tar.gz
+wget https://github.com/lukaswittmann/moist/archive/refs/tags/v${VERSION}.tar.gz -O moist.tar.gz
 tar xzf moist.tar.gz
 rm moist.tar.gz
-cd mois*
+cd moist-${VERSION}
 if [[ -z "$USE_OPENMP" ]]; then
     MESON_OPT=" -Dopenmp=false"
 else
@@ -42,6 +40,7 @@ if [[ "$BLAS_SIZE" == 8 ]]  ; then
 fi
 MESON_OPT+=" -Dlapack=openblas"
 MESON_OPT+=" -Dlibdir=lib"
+MESON_OPT+=" -Ddefault_library=static"
 meson setup build --prefix=${NWCHEM_TOP}/src/libext/ -Dilp64=true $MESON_OPT 
 meson configure build --prefix=${NWCHEM_TOP}/src/libext/ -Dilp64=true $MESON_OPT
 meson install -C build

@@ -12,7 +12,7 @@ LIB_TARGETS += moist
 include ../../config/makelib.h
 
 clean:
-	@rm -rf  mois* ../lib/libmoist*
+	@rm -rf  mois* ../lib/libmoist* ../lib/pkgconfig/moist.pc
 
 
 
