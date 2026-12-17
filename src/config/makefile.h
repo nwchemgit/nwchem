@@ -309,6 +309,10 @@ ifdef USE_DFTD4
     NW_CORE_SUBDIRS += libext
 endif
 
+ifdef BUILD_MOIST
+    NW_CORE_SUBDIRS += libext
+endif
+
 ifdef BUILD_OPENBLAS
     ifndef BLAS_SIZE
         BLAS_SIZE=8
@@ -3765,8 +3769,9 @@ ifdef MOIST_HOME
     ifndef MOIST_LIBS
         MOIST_PC := $(firstword $(wildcard $(MOIST_HOME)/lib/pkgconfig/moist.pc $(MOIST_HOME)/lib64/pkgconfig/moist.pc))
         ifneq ($(MOIST_PC),)
-            MOIST_LIBS := $(shell PKG_CONFIG_PATH=$(dir $(MOIST_PC)) pkg-config --libs --static moist)
-        else
+            MOIST_LIBS := $(shell PKG_CONFIG_PATH=$(dir $(MOIST_PC)):$$PKG_CONFIG_PATH pkg-config --libs --static moist 2>/dev/null)
+        endif
+        ifeq ($(strip $(MOIST_LIBS)),)
             MOIST_LIBS := -L$(MOIST_HOME)/lib -lmoist -lstdc++
         endif
     endif
