@@ -1,6 +1,6 @@
 echo
 title "int:prefer_simint with shells Simint cannot do (g functions) in one run"
-# Needs a build with USE_SIMINT=y and first derivatives.  Not part of doqmtests.
+# Needs a build with USE_SIMINT=y and first derivatives.  Run by doqmtests.mpi when USE_SIMINT is set.
 # cc-pVQZ contains g shells (> SIMINT_MAXAM=3): they must be computed by the
 # NWChem/Texas codes while the other quartets go to Simint, and the blocked
 # gradient code must unpack each quartet according to who computed it.
