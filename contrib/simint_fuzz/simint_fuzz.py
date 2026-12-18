@@ -37,10 +37,18 @@ file kept on disk.
 Usage:
     simint_fuzz.py --nwchem /path/to/nwchem -n 200 --seed 1 --jobs 4 \
         --cpus 16-23 --out fuzzdir [--kinds lib,synth,bq,...]
-    simint_fuzz.py ... --replay fuzzdir/case0042   # rerun one saved case
+    simint_fuzz.py --nwchem /path/to/nwchem --replay fuzzdir/case0042
+                                       # rerun one saved case, same verdict logic
+
+Each case leaves fuzzdir/caseNNNN/{ref,prefer,ci}/fuzz.{nw,out,err} and a
+result.json (verdict, notes, parsed energies/gradients).  Failing cases keep
+all their files; passing ones keep only the .nw/.out (set SIMINT_FUZZ_KEEP=1
+to keep everything).  See README.md in this directory.
 
 Exit status 0 = every case agreed, 1 = at least one disagreement,
 2 = a configuration crashed where `ref` did not.
+Requires mpirun (Open MPI style, uses --bind-to) on PATH; taskset (Linux) only
+if --cpus is given.
 Only the python standard library is needed.
 """
 import argparse, concurrent.futures as cf, json, math, os, random, re
@@ -51,7 +59,7 @@ import shutil, signal, sys, time
 # ----------------------------------------------------------------------------
 Z = {'H': 1, 'He': 2, 'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8,
      'F': 9, 'Ne': 10, 'Na': 11, 'Mg': 12, 'Al': 13, 'Si': 14, 'P': 15,
-     'S': 16, 'Cl': 17, 'Ar': 18}
+     'S': 16, 'Cl': 17, 'Ar': 18, 'Br': 35, 'I': 53}
 LIGHT = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne']
 # (library name, has SP shells, max angular momentum for the elements used)
 # cc-pVQZ contains g on C..Ne: needs SIMINT_MAXAM>=4 or it falls back
@@ -367,7 +375,6 @@ def gen_case(rng, kind):
     elif kind == 'ecp':
         # ECP centres: ecp integrals stay in NWChem, 2e/1e rest may use Simint
         atoms = ['Br', 'H'] if rng.random() < .5 else ['I', 'H']
-        Z.setdefault('Br', 35); Z.setdefault('I', 53)
         pts = rnd_geometry(rng, 2, rmin=1.4, rmax=2.2)
         ch, mult = 0, 1
         method, grad = 'scf', rng.random() < .5
@@ -487,7 +494,18 @@ def spawn_wait(cmd, env, outpath, errpath, timeout):
         time.sleep(0.05)
 
 
+MPIRUN = TASKSET = None
+
+
 def check_args(nwchem, cpus, np_):
+    global MPIRUN, TASKSET
+    MPIRUN = shutil.which('mpirun')
+    if not MPIRUN:
+        sys.exit('simint_fuzz: mpirun not found on PATH')
+    if cpus is not None:
+        TASKSET = shutil.which('taskset')
+        if not TASKSET:
+            sys.exit('simint_fuzz: --cpus needs taskset (Linux); omit --cpus')
     if not (os.path.isfile(nwchem) and os.access(nwchem, os.X_OK)):
         sys.exit('simint_fuzz: --nwchem is not an executable file: ' + nwchem)
     if np_ < 1:
@@ -501,10 +519,9 @@ def run_one(nwchem, cpus, d, name, text, np_, timeout):
     inp = os.path.join(d, name + '.nw')
     with open(inp, 'w') as fh:
         fh.write(text)
-    cmd = ['/usr/bin/mpirun', '--bind-to', 'none', '--wdir', d,
-           '-n', str(np_), nwchem, inp]
+    cmd = [MPIRUN, '--bind-to', 'none', '--wdir', d, '-n', str(np_), nwchem, inp]
     if cpus:
-        cmd = [shutil.which('taskset') or '/usr/bin/taskset', '-c', cpus] + cmd
+        cmd = [TASKSET, '-c', cpus] + cmd
     env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
     outpath = os.path.join(d, name + '.out')
     errpath = os.path.join(d, name + '.err')
@@ -524,17 +541,24 @@ def run_one(nwchem, cpus, d, name, text, np_, timeout):
     return res
 
 
+def case_text(c, cfg):
+    """input text for configuration cfg: saved text when replaying a case"""
+    if 'texts' in c:
+        return c['texts'][cfg]
+    return render(c, CONFIGS[cfg])
+
+
 def one_case(args):
     (nwchem, cpus, outdir, idx, c, np_, tolE, tolG, timeout) = args
     # hf1sp's error grows with the nuclear charge (see header): scale tolE
     sumZ = sum(Z[t] for t in c['desc'].split() if t in Z)
     tolE = max(tolE, 5e-9, 3e-10 * sumZ)
-    d = os.path.join(outdir, 'case%04d' % idx)
+    d = os.path.join(outdir, c.get('dirname', 'case%04d' % idx))
     res = {}
-    for cfg, flags in CONFIGS.items():
+    for cfg in CONFIGS:
         # scratch dir per run so that movecs/db files cannot be shared
         sub = os.path.join(d, cfg)
-        res[cfg] = run_one(nwchem, cpus, sub, 'fuzz', render(c, flags), np_, timeout)
+        res[cfg] = run_one(nwchem, cpus, sub, 'fuzz', case_text(c, cfg), np_, timeout)
     verdict, notes = 'ok', []
     r, p, ci = res['ref'], res['prefer'], res['ci']
     if r['rc'] != 0 and p['rc'] != 0 and ci['rc'] != 0:
@@ -594,7 +618,7 @@ def one_case(args):
         # then agree it was the guess, not the integrals.
         rr = {}
         for cfg in ('ref', 'prefer'):
-            txt = render(c, CONFIGS[cfg])
+            txt = case_text(c, cfg)
             txt = txt.replace('  maxiter 200\nend', '  maxiter 200\n  vectors input hcore\nend', 1)
             txt = txt.replace('  iterations 200\nend', '  iterations 200\n  vectors input hcore\nend', 1)
             rr[cfg] = run_one(nwchem, cpus, os.path.join(d, cfg + '_hcore'),
@@ -610,7 +634,7 @@ def one_case(args):
             verdict = 'ok'
             notes.append('SCF state dependence on the guess: some ref/prefer '
                          'pair agrees (dE=%.1e)' % best)
-    json.dump({'case': {k: v for k, v in c.items() if k != 'body'}, 'res': res,
+    json.dump({'case': {k: v for k, v in c.items() if k not in ('body', 'texts', 'dirname')}, 'res': res,
                'verdict': verdict, 'notes': notes},
               open(os.path.join(d, 'result.json'), 'w'), indent=1)
     if verdict == 'ok' and not os.environ.get('SIMINT_FUZZ_KEEP'):
@@ -632,30 +656,63 @@ KINDS = ['lib', 'synth', 'roos', 'gfunc', 'mixed', 'cdfit', 'rimp2', 'bq', 'ghos
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--nwchem', required=True)
-    ap.add_argument('-n', type=int, default=50, help='number of cases')
-    ap.add_argument('--seed', type=int, default=1)
-    ap.add_argument('--jobs', type=int, default=2)
+    ap.add_argument('--nwchem', required=True, help='nwchem executable to test')
+    ap.add_argument('-n', type=int, default=50, help='number of cases (default 50)')
+    ap.add_argument('--seed', type=int, default=1,
+                    help='random seed; same seed + same options = same cases')
+    ap.add_argument('--jobs', type=int, default=2,
+                    help='cases run concurrently (default 2); each case runs its '
+                         'three configurations one after another')
     ap.add_argument('--cpus', default=None,
-                    help='taskset cpu list for all runs, e.g. 16-23')
+                    help='taskset cpu list for all runs, e.g. 16-23 (Linux only)')
     ap.add_argument('--np', type=int, default=1, help='MPI ranks per run')
-    ap.add_argument('--out', default='simint_fuzz_out')
-    ap.add_argument('--kinds', default=','.join(KINDS))
-    ap.add_argument('--tolE', type=float, default=5e-9)
-    ap.add_argument('--tolG', type=float, default=3e-6)
-    ap.add_argument('--timeout', type=int, default=600)
+    ap.add_argument('--out', default='simint_fuzz_out',
+                    help='output directory (default simint_fuzz_out)')
+    ap.add_argument('--kinds', default=','.join(KINDS),
+                    help='comma list of case kinds, cycled in order.  lib: library '
+                         'basis, scf/dft/mp2; synth: random explicit s..f bases; '
+                         'roos: general contractions (ANO); gfunc: g functions '
+                         '(beyond Simint MAXAM, must fall back); mixed: Simint-capable '
+                         'and SP-shell bases in one molecule; gradmix: gradients with '
+                         'mixed shell types; hess: frequencies (second derivatives '
+                         'stay with NWChem); cdfit: DFT with CD fitting basis; rimp2: '
+                         'RI-MP2; bq: point charges; ghost: ghost centres; relativ: '
+                         'Douglas-Kroll; ecp: ECP centres; cosmo (not in the default '
+                         'list): COSMO solvation.  Default: all but cosmo')
+    ap.add_argument('--tolE', type=float, default=5e-9,
+                    help='energy tolerance in Eh; raised to 3e-10 * sum(Z) when larger')
+    ap.add_argument('--tolG', type=float, default=3e-6, help='gradient tolerance, Eh/bohr')
+    ap.add_argument('--timeout', type=int, default=600, help='seconds per NWChem run')
+    ap.add_argument('--replay', metavar='CASEDIR',
+                    help='rerun the saved inputs of one case directory (e.g. '
+                         'fuzzdir/case0042) instead of generating cases; results '
+                         'go to OUT/replay_<name>')
     a = ap.parse_args()
     kinds = a.kinds.split(',')
+    bad = [k for k in kinds if k not in KINDS + ['cosmo']]
+    if bad:
+        sys.exit('simint_fuzz: unknown --kinds: ' + ','.join(bad))
     rng = random.Random(a.seed)
     a.out = os.path.abspath(a.out)
     a.nwchem = os.path.abspath(a.nwchem)
     check_args(a.nwchem, a.cpus, a.np)
     os.makedirs(a.out, exist_ok=True)
     cases = []
-    for i in range(a.n):
-        kind = kinds[i % len(kinds)]
-        crng = random.Random(rng.random())
-        cases.append(gen_case(crng, kind))
+    if a.replay:
+        src = os.path.abspath(a.replay)
+        try:
+            c = json.load(open(os.path.join(src, 'result.json')))['case']
+            c['texts'] = {cfg: open(os.path.join(src, cfg, 'fuzz.nw')).read()
+                          for cfg in CONFIGS}
+        except OSError as e:
+            sys.exit('simint_fuzz: cannot replay %s: %s' % (a.replay, e))
+        c['dirname'] = 'replay_' + os.path.basename(src.rstrip('/'))
+        cases.append(c)
+    else:
+        for i in range(a.n):
+            kind = kinds[i % len(kinds)]
+            crng = random.Random(rng.random())
+            cases.append(gen_case(crng, kind))
     jobs = [(a.nwchem, a.cpus, a.out, i, c, a.np, a.tolE, a.tolG, a.timeout)
             for i, c in enumerate(cases)]
     summ = {'ok': 0, 'skip': 0, 'MISMATCH': 0, 'CRASH': 0}
