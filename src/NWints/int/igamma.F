@@ -18,7 +18,7 @@ c******************************************************************************
       parameter (lmax=40)
       double precision ftex(0:lmax)
       integer m
-      parameter(faci=1d0/1.128379167096d0)
+      parameter(faci=1d0/1.1283791670955126d0)
 c
       if(l.eq.0) then
         do  m = 1,N
