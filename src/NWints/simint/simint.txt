@@ -157,14 +157,14 @@ How to test (all of this lives in the repository)
   fail (pyqa3 needs python; oh2 is a parser test that must fail).
 * QA/tests/simint_prefer_{ccsdt,grad,charges}: small regression inputs
  .
-* QA/simint_fuzz/simint_fuzz.py: differential fuzzer.  Random molecules,
+* contrib/simint_fuzz/simint_fuzz.py: differential fuzzer.  Random molecules,
   library and random explicit bases (s..f, segmented, general contraction,
   cartesian/spherical), open/closed shell, bq/ghost/ECP/DK/RI-MP2/CD
   fitting/frequencies; each case runs with default dispatch, prefer and
   Simint-only and compares energies (3e-9 Eh + 2e-10 per unit of nuclear
   charge) and gradients (3e-6).  Prefer-vs-default decides pass/fail.
   Exit 0 = all agree.  Reproduce any failing case from its saved input.
-* QA/simint_fuzz/coverage.sh: counts kernel entries under gdb to prove the
+* contrib/simint_fuzz/coverage.sh: counts kernel entries under gdb to prove the
   dispatch really reaches Simint and which legacy kernels are still hit.
   With prefer_sim the legacy kernels hf2_/hf2d_/hf1_/int_hf1sp_ still show
   counts from: exact_mem/exactd_mem (memory probing), int_norm_2c/int_1cg
@@ -222,7 +222,7 @@ Full QA (311 jobs from doqmtests.mpi, np=2, 3600 s limit per job):
   were slower with prefer only because of the MAXAM=3 fallback).
  Simint-only mode: everything passes except Hessian/freq tests (intdd,
   pre-existing), the same pre-existing failures, and time limits.
-Fuzz (QA/simint_fuzz, prefer vs default): 260 cases seed 5xx: 233 ok /
+Fuzz (contrib/simint_fuzz, prefer vs default): 260 cases seed 5xx: 233 ok /
  23 skip / 4 marginal; 390 cases seed 404: 345 ok / 37 skip / 2 marginal
  (<=1.6e-8 Eh) / 6 "crash" = 4 prefer timeouts on g-function gradients
  (slow, see above) + 2 COSMO solver stagnation cases.  No genuine
