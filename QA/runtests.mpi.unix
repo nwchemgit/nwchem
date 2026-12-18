@@ -276,7 +276,8 @@ do
   #                       (see src/NWints/simint/simint.txt). Can be combined.
   if [[ ! -z "$USE_SIMINT" || ! -z "$USE_SIMINT_PREFER" ]]; then
       rm -f mynewinput.nw
-      if [[ ! -z "$USE_SIMINT" ]]; then
+      # the simint_prefer_* tests need the other codes left on as fallbacks
+      if [[ ! -z "$USE_SIMINT" && "$TESTDIR" != *simint_prefer_* ]]; then
           echo 'set int:cando_txs f'  >> mynewinput.nw
           echo 'set int:cando_nw f'  >> mynewinput.nw
       fi

@@ -1,6 +1,6 @@
 echo
 title "CCSD(T) water dimer with Simint integrals via int:prefer_simint"
-# Needs a build with USE_SIMINT=y.  Not part of doqmtests (like h2o_opt_simint).
+# Needs a build with USE_SIMINT=y.  Run by doqmtests.mpi when USE_SIMINT is set.
 # int:prefer_simint t uses Simint for every shell it can do while leaving
 # Texas/NW enabled as fallbacks, so the blocked integral interface used by
 # the CCSD(T) transformation takes the Simint route.

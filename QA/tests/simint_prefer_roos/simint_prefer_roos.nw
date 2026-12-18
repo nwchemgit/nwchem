@@ -1,6 +1,6 @@
 echo
 title "Simint with general contractions (Roos ANO), cd fit DFT gradient"
-# Needs a build with USE_SIMINT=y.  Not part of doqmtests.
+# Needs a build with USE_SIMINT=y.  Run by doqmtests.mpi when USE_SIMINT is set.
 # int:prefer_simint t: general contractions are split into segmented
 # Simint shells; fitting-basis normalisation, int_1cg, direct intd_2e4c
 # callers and the 1e derivative integrals also use Simint.

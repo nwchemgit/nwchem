@@ -249,8 +249,10 @@ callers, 1e derivatives, int_1cg/int_norm_2c):
   1 SCF-convergence-edge case (energies agree to 1.8e-9).  All 24 roos
   cases agree.
 
-Tests: QA/tests/simint_prefer_ccsdt, simint_prefer_grad and
-simint_prefer_charges (need a USE_SIMINT=y build, not part of doqmtests).
+Tests: QA/tests/simint_prefer_* (ccsdt, grad, charges, ecp, mixed, roos).
+They need a USE_SIMINT=y build and are run by doqmtests.mpi when USE_SIMINT
+is set in the environment; runtests.mpi.unix does not add the Simint-only
+cando_* directives to them.
 
 
 ==========OLD CONTENT (TO BE REMOVED) ====

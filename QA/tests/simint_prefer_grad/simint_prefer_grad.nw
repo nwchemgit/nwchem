@@ -1,7 +1,7 @@
 echo
 title "SCF and DFT gradients with Simint via int:prefer_simint"
 # Needs a build with USE_SIMINT=y and a libsimint with first derivatives.
-# Not part of doqmtests (like h2o_opt_simint).
+# Run by doqmtests.mpi when USE_SIMINT is set.
 # int:prefer_simint t sends the 4-center, 3-center and 2-center
 # derivative integrals, and the overlap/kinetic/potential integrals,
 # to Simint while Texas/NW stay enabled as fallbacks.

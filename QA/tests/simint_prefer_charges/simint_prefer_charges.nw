@@ -1,6 +1,6 @@
 echo
 title "Simint 1e integrals with external point charges"
-# Needs a build with USE_SIMINT=y.  Not part of doqmtests.
+# Needs a build with USE_SIMINT=y.  Run by doqmtests.mpi when USE_SIMINT is set.
 # int:prefer_simint t sends the overlap/kinetic/nuclear attraction
 # integrals and the integrals with external point charges (Bq) to Simint.  cc-pVDZ has no SP shells.
 start simint_prefer_charges
