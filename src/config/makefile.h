@@ -2143,6 +2143,10 @@ ifneq ($(TARGET),LINUX)
             _FC=gfortran
             USE_FLANG=1
         endif
+        ifeq ($(shell $(CNFDIR)/strip_compiler.sh $(FC)),aof)
+            _FC=gfortran
+            USE_FLANG=1
+        endif
         FLANG_NEW=false
         ifeq ($(USE_FLANG),1)
 		FLANG_NEW := $(shell [ $(shell $(FC) --help |head -1| cut -d " " -f 2 )  == flang ] && echo true || echo false)

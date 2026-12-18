@@ -9,6 +9,8 @@ elif [[ "$1" == *gfortran* ]] ; then
     echo gfortran
 elif [[ "$1" == *flang* ]] ; then
     echo flang
+elif [[ "$1" == *aof* ]] ; then
+    echo flang
 else
     echo $(basename -- $1 | cut -d \- -f 1 | sed 's/[0-9]*//g')
 fi

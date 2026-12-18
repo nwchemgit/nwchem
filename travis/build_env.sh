@@ -272,6 +272,7 @@ if [[ "$os" == "Linux" ]]; then
 			  tries=$((tries+1)) ; echo attempt no.  $tries    ; sleep 30 ;  done
 	    tar xf ${aocc_file}.tar
 	    ./${aocc_file}/install.sh
+	    ln -sf $TRAVIS_BUILD_DIR/aocc-compiler-6.0.0 $TRAVIS_BUILD_DIR/aocc-compiler-latest
 	    source setenv_AOCC.sh
 	fi
 	if [[ "$FC" == "amdflang" ]]; then
