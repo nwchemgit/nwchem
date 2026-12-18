@@ -1,0 +1,28 @@
+echo
+start moist_h2ocat_uks_cfc_dat
+title "MOIST CFC-DROP CPCM, UKS H2O+ (needs NWChem built with MOIST_HOME)"
+
+charge 1
+geometry units angstrom nocenter noautosym noautoz
+  O   0.000000   0.000000   0.117790
+  H   0.000000   0.755453  -0.471161
+  H   0.000000  -0.755453  -0.471161
+end
+
+basis spherical
+  * library def2-svp
+end
+
+dft
+  xc b3lyp
+  odft
+  mult 2
+  convergence density 1e-8
+end
+
+cosmo
+  moist cfc cpcm nleb 302 radii cpcm
+end
+
+task dft energy
+task dft gradient

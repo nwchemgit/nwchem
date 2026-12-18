@@ -1,0 +1,1353 @@
+ argument  1 = moist_h2o_svdw.nw
+  NWChem w/ OpenMP: maximum threads =    1
+
+
+
+============================== echo of input deck ==============================
+echo
+start moist_h2o_svdw_dat
+title "MOIST SvdW-DROP CPCM, RKS water (needs NWChem built with MOIST_HOME)"
+
+geometry units angstrom nocenter noautosym noautoz
+  O   0.000000   0.000000   0.117790
+  H   0.000000   0.755453  -0.471161
+  H   0.000000  -0.755453  -0.471161
+end
+
+basis spherical
+  * library def2-svp
+end
+
+dft
+  xc b3lyp
+  convergence density 1e-8
+end
+
+cosmo
+  moist svdw cpcm nleb 302
+end
+
+task dft energy
+task dft gradient
+================================================================================
+
+
+                                         
+                                         
+
+
+             Northwest Computational Chemistry Package (NWChem) 7.3.0
+             --------------------------------------------------------
+
+
+                    Environmental Molecular Sciences Laboratory
+                       Pacific Northwest National Laboratory
+                                Richland, WA 99352
+
+                              Copyright (c) 1994-2025
+                       Pacific Northwest National Laboratory
+                            Battelle Memorial Institute
+
+             NWChem is an open-source computational chemistry package
+                        distributed under the terms of the
+                      Educational Community License (ECL) 2.0
+             A copy of the license is included with this distribution
+                              in the LICENSE.TXT file
+
+                                  ACKNOWLEDGMENT
+                                  --------------
+
+            This software and its documentation were developed at the
+            EMSL at Pacific Northwest National Laboratory, a multiprogram
+            national laboratory, operated for the U.S. Department of Energy
+            by Battelle under Contract Number DE-AC05-76RL01830. Support
+            for this work was provided by the Department of Energy Office
+            of Biological and Environmental Research, Office of Basic
+            Energy Sciences, and the Office of Advanced Scientific Computing.
+
+
+           Job information
+           ---------------
+
+    hostname        = host
+    program         = /path/to/nwchem/bin/LINUX64/nwchem
+    date            = Mon Dec 14 19:18:27 2026
+
+    compiled        = Sat_Dec_12_07:24:37_2026
+    source          = /path/to/nwchem
+    nwchem branch   = 7.3.0
+    nwchem revision = 23c3b41b
+    ga revision     = 5.9.2
+    use scalapack   = F
+    input           = moist_h2o_svdw.nw
+    prefix          = moist_h2o_svdw_dat.
+    data base       = ./moist_h2o_svdw_dat.db
+    status          = startup
+    nproc           =        1
+    time left       =     -1s
+
+
+
+           Memory information
+           ------------------
+
+    heap     =     26214400 doubles =      200.0 Mbytes
+    stack    =     26214397 doubles =      200.0 Mbytes
+    global   =     52428800 doubles =      400.0 Mbytes (distinct from heap & stack)
+    total    =    104857597 doubles =      800.0 Mbytes
+    verify   = yes
+    hardfail = no 
+
+
+           Directory information
+           ---------------------
+
+  0 permanent = .
+  0 scratch   = .
+
+
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+       MOIST SvdW-DROP CPCM, RKS water (needs NWChem built with MOIST_HOME)
+       --------------------------------------------------------------------
+
+ Scaling coordinates for geometry "geometry" by  1.889725989
+ (inverse scale =  0.529177249)
+
+
+
+                             Geometry "geometry" -> ""
+                             -------------------------
+
+ Output coordinates in angstroms (scale by  1.889725989 to convert to a.u.)
+
+  No.       Tag          Charge          X              Y              Z
+ ---- ---------------- ---------- -------------- -------------- --------------
+    1 O                    8.0000     0.00000000     0.00000000     0.11779000
+    2 H                    1.0000     0.00000000     0.75545300    -0.47116100
+    3 H                    1.0000     0.00000000    -0.75545300    -0.47116100
+
+      Atomic Mass 
+      ----------- 
+
+      O                 15.994910
+      H                  1.007825
+
+
+ Effective nuclear repulsion energy (a.u.)       9.1891938906
+
+            Nuclear Dipole moment (a.u.) 
+            ----------------------------
+        X                 Y               Z
+ ---------------- ---------------- ----------------
+     0.0000000000     0.0000000000    -0.0000037795
+
+
+            XYZ format geometry
+            -------------------
+     3
+ geometry
+ O                     0.00000000     0.00000000     0.11779000
+ H                     0.00000000     0.75545300    -0.47116100
+ H                     0.00000000    -0.75545300    -0.47116100
+
+ ==============================================================================
+                                internuclear distances
+ ------------------------------------------------------------------------------
+       center one      |      center two      | atomic units |  angstroms
+ ------------------------------------------------------------------------------
+    2 H                |   1 O                |     1.81017  |     0.95790
+    3 H                |   1 O                |     1.81017  |     0.95790
+ ------------------------------------------------------------------------------
+                         number of included internuclear distances:          2
+ ==============================================================================
+
+
+
+ ==============================================================================
+                                 internuclear angles
+ ------------------------------------------------------------------------------
+        center 1       |       center 2       |       center 3       |  degrees
+ ------------------------------------------------------------------------------
+    2 H                |   1 O                |   3 H                |   104.12
+ ------------------------------------------------------------------------------
+                            number of included internuclear angles:          1
+ ==============================================================================
+
+
+
+  library name resolved from: environment
+  library file name is: </path/to/nwchem/src/basis/libraries/>
+  
+
+
+ Summary of "ao basis" -> "" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ *                          def2-svp                  on all atoms 
+
+
+
+                                 NWChem DFT Module
+                                 -----------------
+
+
+       MOIST SvdW-DROP CPCM, RKS water (needs NWChem built with MOIST_HOME)
+
+
+                      Basis "ao basis" -> "ao basis" (spherical)
+                      -----
+  O (Oxygen)
+  ----------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  2.26617678E+03 -0.005343
+  1 S  3.40870102E+02 -0.039890
+  1 S  7.73631352E+01 -0.178539
+  1 S  2.14796449E+01 -0.464277
+  1 S  6.65894331E+00 -0.443097
+
+  2 S  8.09759757E-01  1.000000
+
+  3 S  2.55307722E-01  1.000000
+
+  4 P  1.77215043E+01  0.043395
+  4 P  3.86355054E+00  0.230941
+  4 P  1.04809209E+00  0.513753
+
+  5 P  2.76415444E-01  1.000000
+
+  6 D  1.20000000E+00  1.000000
+
+  H (Hydrogen)
+  ------------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  1.30107010E+01  0.019682
+  1 S  1.96225720E+00  0.137965
+  1 S  4.44537960E-01  0.478319
+
+  2 S  1.21949620E-01  1.000000
+
+  3 P  8.00000000E-01  1.000000
+
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                          def2-svp                 6       14   3s2p1d
+ H                          def2-svp                 3        5   2s1p
+
+
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                          def2-svp                 6       14   3s2p1d
+ H                          def2-svp                 3        5   2s1p
+
+
+ in cosmo_initialize ...
+
+ solvent parameters
+ solvname_short: unkn    
+ solvname_long:  unknown                            
+ dielec:       78.4000
+
+          ---------------
+          -cosmo- solvent
+          ---------------
+ Cosmo: York-Karplus, doi: 10.1021/jp992097l
+ dielectric constant -eps-     =  78.40
+ screen = (eps-1)/(eps    )    =   0.98724
+ surface charge correction     = lagrangian
+
+   van der Waals surface   
+ --------------------------
+
+ ---------- ATOMIC COORDINATES (A.U.) ------------ VDWR(ANG.) --
+     1    0.00000000    0.00000000    0.22259082     1.720
+     2    0.00000000    1.42759917   -0.89036519     1.300
+     3    0.00000000   -1.42759917   -0.89036519     1.300
+ number of segments per atom =         32
+ number of   points per atom =         32
+ atom (   nspa,  nppa )
+ ----------------------
+    1 (     20,     0 )       0
+    2 (     20,     0 )       0
+    3 (     20,     0 )       0
+ number of -cosmo- surface points =       60
+ molecular surface =     40.651 angstrom**2
+ molecular volume  =     24.821 angstrom**3
+ G(cav/disp)       =      1.063 kcal/mol
+ -lineq- algorithm             =   0
+ -bem- low  level              =   2
+ -bem- from -octahedral-
+ gaussian surface charge width =   4.50000
+ degree of switching           =   1.00000
+ switching function tolerance  =   0.00010
+ atomic radii = 
+ --------------
+    1  8.000  1.720
+    2  1.000  1.300
+    3  1.000  1.300
+ ...... end of -cosmo- initialization ......
+
+
+
+  MOIST cavity  1 model  1 nleb   302 (replaces the COSMO charges)
+  Caching 1-el integrals 
+
+            General Information
+            -------------------
+          SCF calculation type: DFT
+          Wavefunction type:  closed shell.
+          No. of atoms     :     3
+          No. of electrons :    10
+           Alpha electrons :     5
+            Beta electrons :     5
+          Charge           :     0
+          Spin multiplicity:     1
+          Use of symmetry is: off; symmetry adaption is: off
+          Maximum number of iterations:  50
+          AO basis - number of functions:    24
+                     number of shells:    12
+          Convergence on energy requested:  1.00D-06
+          Convergence on density requested:  1.00D-08
+          Convergence on gradient requested:  5.00D-04
+
+              XC Information
+              --------------
+                         B3LYP Method XC Potential
+                     Hartree-Fock (Exact) Exchange  0.200          
+                        Slater Exchange Functional  0.800 local    
+                    Becke 1988 Exchange Functional  0.720 non-local
+              Lee-Yang-Parr Correlation Functional  0.810          
+                  VWN I RPA Correlation Functional  0.190 local    
+
+             Grid Information
+             ----------------
+          Grid used for XC integration:  medium    
+          Radial quadrature: Mura-Knowles        
+          Angular quadrature: Lebedev. 
+          Tag              B.-S. Rad. Rad. Pts. Rad. Cut. Ang. Pts.
+          ---              ---------- --------- --------- ---------
+          O                   0.60       49           5.0       434
+          H                   0.35       45           7.0       434
+          Grid pruning is: on 
+          Number of quadrature shells:   139
+          Spatial weights used:  Erf1
+
+          Convergence Information
+          -----------------------
+          Convergence aids based upon iterative change in 
+          total energy or number of iterations. 
+          Levelshifting, if invoked, occurs when the 
+          HOMO/LUMO gap drops below (HL_TOL):  1.00D-02
+          DIIS, if invoked, will attempt to extrapolate 
+          using up to (NFOCK): 10 stored Fock matrices.
+
+                    Damping( 0%)  Levelshifting(0.5)       DIIS
+                  --------------- ------------------- ---------------
+          dE  on:    start            ASAP                start   
+          dE off:    2 iters         50 iters            50 iters 
+
+
+      Screening Tolerance Information
+      -------------------------------
+          Density screening/tol_rho:  1.00D-10
+          AO Gaussian exp screening on grid/accAOfunc:  14
+          CD Gaussian exp screening on grid/accCDfunc:  20
+          XC Gaussian exp screening on grid/accXCfunc:  20
+          Schwarz screening/accCoul:  1.00D-08
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:         -75.68971188
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =     -75.858137
+ 1-e energy   =    -121.654660
+ 2-e energy   =      36.607330
+ HOMO         =      -0.474768
+ LUMO         =       0.090175
+
+   Time after variat. SCF:      0.4
+   Time prior to 1st pass:      0.4
+ Local filesystem for scratch_dir
+
+ #quartets = 3.081D+03 #integrals = 2.434D+04 #direct =  0.0% #cached =100.0%
+
+
+ Integral file          = ./moist_h2o_svdw_dat.aoints.0
+ Record size in doubles =    65536    No. of integs per rec  =    43688
+ Max. records in memory =        4    Max. records in file   = ********
+ No. of bits per label  =        8    No. of bits per value  =       64
+
+ Local filesystem for scratch_dir
+
+ Grid_pts file          = ./moist_h2o_svdw_dat.gridpts.0
+ Record size in doubles =  12289        No. of grid_pts per rec  =   3070
+ Max. records in memory =     23        Max. recs in file   = 794310453
+
+
+           Memory utilization after 1st SCF pass: 
+           Heap Space remaining (MW):       25.67            25667712
+          Stack Space remaining (MW):       26.21            26214124
+
+   convergence    iter        energy       DeltaE   RMS-Dens  Diis-err    time
+ ---------------- ----- ----------------- --------- --------- ---------  ------
+     COSMO gas phase
+ d= 0,ls=0.0,diis     1    -76.3222767964 -8.55D+01  2.62D-02  3.42D-01     0.5
+ d= 0,ls=0.0,diis     2    -76.3176892333  4.59D-03  1.38D-02  4.51D-01     0.5
+ d= 0,ls=0.0,diis     3    -76.3574789439 -3.98D-02  1.65D-03  7.64D-03     0.6
+ d= 0,ls=0.0,diis     4    -76.3581550646 -6.76D-04  1.33D-04  6.32D-05     0.6
+ d= 0,ls=0.0,diis     5    -76.3581604961 -5.43D-06  1.01D-05  1.33D-07     0.6
+ d= 0,ls=0.0,diis     6    -76.3581605099 -1.38D-08  1.11D-06  8.45D-10     0.7
+ d= 0,ls=0.0,diis     7    -76.3581605101 -1.26D-10  9.88D-08  9.47D-12     0.7
+ d= 0,ls=0.0,diis     8    -76.3581605101 -1.08D-12  4.62D-09  1.03D-14     0.7
+
+  MOIST host: overlap check  max|dS| =  1.33E-15  (primitive normalisation applied: F)
+
+           Memory utilization after 1st SCF pass: 
+           Heap Space remaining (MW):       25.67            25667712
+          Stack Space remaining (MW):       26.21            26214124
+
+   convergence    iter        energy       DeltaE   RMS-Dens  Diis-err    time
+ ---------------- ----- ----------------- --------- --------- ---------  ------
+     COSMO solvation phase
+ d= 0,ls=0.0,diis     1    -76.3664033144 -8.24D-03  3.61D-03  3.76D-03     0.8
+ d= 0,ls=0.0,diis     2    -76.3671330947 -7.30D-04  9.98D-04  1.74D-03     0.9
+ d= 0,ls=0.0,diis     3    -76.3672485354 -1.15D-04  4.45D-04  3.81D-04     0.9
+ d= 0,ls=0.0,diis     4    -76.3672835284 -3.50D-05  4.41D-05  6.30D-06     1.0
+ d= 0,ls=0.0,diis     5    -76.3672840730 -5.45D-07  6.65D-06  1.23D-08     1.1
+ d= 0,ls=0.0,diis     6    -76.3672840757 -2.65D-09  5.03D-07  3.44D-11     1.2
+ d= 0,ls=0.0,diis     7    -76.3672840757 -1.37D-11  2.35D-08  3.69D-13     1.3
+ d= 0,ls=0.0,diis     8    -76.3672840757  4.26D-14  7.68D-10  9.39D-16     1.3
+
+
+         Total DFT energy =      -76.367284075700
+      One electron energy =     -123.211761604221
+           Coulomb energy =       46.988123338889
+    Exchange-Corr. energy =       -9.364064703562
+ Nuclear repulsion energy =        9.189193890566
+
+             COSMO energy =        0.031225002628
+
+ Numeric. integr. density =       10.000000556844
+
+     Total iterative time =      0.9s
+
+
+                                   COSMO solvation results
+                                   -----------------------
+
+                 gas phase energy =       -76.358160510077
+                 sol phase energy =       -76.367284075700
+ (electrostatic) solvation energy =         0.009123565624 (    5.73 kcal/mol)
+
+                       DFT Final Molecular Orbital Analysis
+                       ------------------------------------
+
+ Vector    1  Occ=2.000000D+00  E=-1.911464D+01
+              MO Center=  8.3D-14, -1.6D-13,  1.2D-01, r^2= 1.5D-02
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     1      0.988782  1 O  s                  2     -0.039696  1 O  s          
+
+ Vector    2  Occ=2.000000D+00  E=-9.778378D-01
+              MO Center=  1.9D-11,  1.2D-09, -8.7D-02, r^2= 5.1D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      0.551226  1 O  s                  1      0.277409  1 O  s          
+     3      0.262539  1 O  s                 15      0.203547  2 H  s          
+    20      0.203547  3 H  s                  6     -0.117139  1 O  pz         
+    18     -0.031738  2 H  py                23      0.031738  3 H  py         
+
+ Vector    3  Occ=2.000000D+00  E=-5.103888D-01
+              MO Center=  6.6D-12, -1.8D-09, -1.0D-01, r^2= 7.7D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     5      0.509418  1 O  py                15      0.321874  2 H  s          
+    20     -0.321874  3 H  s                  8      0.213297  1 O  py         
+    16      0.094678  2 H  s                 21     -0.094678  3 H  s          
+    19      0.026919  2 H  pz                24     -0.026919  3 H  pz         
+
+ Vector    4  Occ=2.000000D+00  E=-3.689178D-01
+              MO Center=  5.8D-11,  2.4D-10,  2.1D-01, r^2= 6.6D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     6      0.551338  1 O  pz                 9      0.356014  1 O  pz         
+     3      0.352775  1 O  s                  2      0.202953  1 O  s          
+    15     -0.197192  2 H  s                 20     -0.197192  3 H  s          
+     1      0.104079  1 O  s                 16     -0.050627  2 H  s          
+    21     -0.050627  3 H  s          
+
+ Vector    5  Occ=2.000000D+00  E=-2.930542D-01
+              MO Center= -2.3D-11, -2.3D-12,  9.6D-02, r^2= 5.9D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      0.634250  1 O  px                 7      0.496027  1 O  px         
+    17      0.028120  2 H  px                22      0.028120  3 H  px         
+
+ Vector    6  Occ=0.000000D+00  E= 6.561377D-02
+              MO Center=  1.8D-11,  2.0D-09, -6.5D-01, r^2= 2.8D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      0.962277  1 O  s                 16     -0.829059  2 H  s          
+    21     -0.829059  3 H  s                  9     -0.337794  1 O  pz         
+     6     -0.224955  1 O  pz                 2      0.187188  1 O  s          
+    15     -0.116122  2 H  s                 20     -0.116122  3 H  s          
+     1      0.107806  1 O  s          
+
+ Vector    7  Occ=0.000000D+00  E= 1.468471D-01
+              MO Center=  4.1D-12, -1.8D-09, -5.7D-01, r^2= 3.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    16      1.307022  2 H  s                 21     -1.307022  3 H  s          
+     8     -0.596834  1 O  py                 5     -0.367614  1 O  py         
+    15      0.105522  2 H  s                 20     -0.105522  3 H  s          
+
+ Vector    8  Occ=0.000000D+00  E= 5.725383D-01
+              MO Center=  4.9D-12, -2.3D-09, -2.5D-01, r^2= 1.9D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    15      0.976068  2 H  s                 20     -0.976068  3 H  s          
+    16     -0.812561  2 H  s                 21      0.812562  3 H  s          
+     8     -0.428505  1 O  py                 5     -0.279519  1 O  py         
+    19     -0.104534  2 H  pz                24      0.104534  3 H  pz         
+    11     -0.102700  1 O  d -1              18      0.041604  2 H  py         
+
+ Vector    9  Occ=0.000000D+00  E= 6.390290D-01
+              MO Center=  3.5D-11,  2.4D-09, -4.9D-01, r^2= 1.7D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    15      0.839106  2 H  s                 20      0.839106  3 H  s          
+    16     -0.625268  2 H  s                 21     -0.625268  3 H  s          
+     3      0.395747  1 O  s                  6      0.391607  1 O  pz         
+     2     -0.368471  1 O  s                 18      0.209913  2 H  py         
+    23     -0.209913  3 H  py                 1     -0.102597  1 O  s          
+
+ Vector   10  Occ=0.000000D+00  E= 9.078032D-01
+              MO Center=  1.1D-09, -8.3D-10,  4.0D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     9      1.144374  1 O  pz                 6     -0.775045  1 O  pz         
+     2     -0.657278  1 O  s                 15      0.400234  2 H  s          
+    20      0.400234  3 H  s                  3      0.194887  1 O  s          
+     1     -0.150465  1 O  s                 19      0.112503  2 H  pz         
+    24      0.112503  3 H  pz                16     -0.040630  2 H  s          
+
+ Vector   11  Occ=0.000000D+00  E= 9.163946D-01
+              MO Center= -8.5D-10,  1.5D-11,  1.1D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     7     -1.028814  1 O  px                 4      0.966609  1 O  px         
+
+ Vector   12  Occ=0.000000D+00  E= 1.005887D+00
+              MO Center=  1.2D-11, -3.5D-10,  1.3D-01, r^2= 1.8D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     8      1.751097  1 O  py                16     -0.849919  2 H  s          
+    21      0.849919  3 H  s                  5     -0.777143  1 O  py         
+    15     -0.337309  2 H  s                 20      0.337309  3 H  s          
+    18      0.221384  2 H  py                23      0.221384  3 H  py         
+    19     -0.129492  2 H  pz                24      0.129492  3 H  pz         
+
+ Vector   13  Occ=0.000000D+00  E= 1.099785D+00
+              MO Center= -2.5D-10,  1.6D-09, -3.0D-01, r^2= 1.4D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      2.808912  1 O  s                  2     -1.528965  1 O  s          
+     9     -0.685717  1 O  pz                15     -0.538146  2 H  s          
+    20     -0.538146  3 H  s                 16     -0.530585  2 H  s          
+    21     -0.530585  3 H  s                 19     -0.309411  2 H  pz         
+    24     -0.309411  3 H  pz                 1     -0.241649  1 O  s          
+
+ Vector   14  Occ=0.000000D+00  E= 1.358448D+00
+              MO Center= -2.4D-11,  2.6D-10, -4.1D-01, r^2= 9.8D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    17      0.666251  2 H  px                22     -0.666251  3 H  px         
+    10      0.175614  1 O  d -2       
+
+ Vector   15  Occ=0.000000D+00  E= 1.412160D+00
+              MO Center= -3.3D-11, -3.0D-10, -1.9D-01, r^2= 1.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      1.650923  1 O  s                  9     -1.157448  1 O  pz         
+    15     -0.725393  2 H  s                 20     -0.725393  3 H  s          
+     2     -0.685330  1 O  s                 19      0.446535  2 H  pz         
+    24      0.446535  3 H  pz                18      0.436536  2 H  py         
+    23     -0.436536  3 H  py                12     -0.197706  1 O  d  0       
+
+ Vector   16  Occ=0.000000D+00  E= 1.556666D+00
+              MO Center= -1.4D-11, -2.7D-10, -2.9D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    17      0.734027  2 H  px                22      0.734027  3 H  px         
+     7     -0.563634  1 O  px                13      0.212083  1 O  d  1       
+
+ Vector   17  Occ=0.000000D+00  E= 1.802560D+00
+              MO Center=  2.0D-12,  5.2D-11, -4.1D-01, r^2= 1.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     8      0.817442  1 O  py                19     -0.673218  2 H  pz         
+    24      0.673218  3 H  pz                18     -0.461593  2 H  py         
+    23     -0.461593  3 H  py                15     -0.343496  2 H  s          
+    20      0.343496  3 H  s                 16     -0.092311  2 H  s          
+    21      0.092311  3 H  s                 11      0.026486  1 O  d -1       
+
+ Vector   18  Occ=0.000000D+00  E= 2.234406D+00
+              MO Center=  3.3D-13, -2.8D-09, -3.6D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     5      0.738809  1 O  py                18      0.684808  2 H  py         
+    23      0.684808  3 H  py                19     -0.531102  2 H  pz         
+    24      0.531102  3 H  pz                16     -0.334540  2 H  s          
+    21      0.334540  3 H  s                 15     -0.208707  2 H  s          
+    20      0.208707  3 H  s                 11      0.178247  1 O  d -1       
+
+ Vector   19  Occ=0.000000D+00  E= 2.275730D+00
+              MO Center= -5.9D-12,  2.5D-09, -3.4D-01, r^2= 9.8D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      0.765515  1 O  s                 18      0.714508  2 H  py         
+    23     -0.714508  3 H  py                 3      0.672117  1 O  s          
+     6     -0.587391  1 O  pz                19     -0.505780  2 H  pz         
+    24     -0.505780  3 H  pz                15     -0.403895  2 H  s          
+    20     -0.403895  3 H  s                 14      0.289105  1 O  d  2       
+
+ Vector   20  Occ=0.000000D+00  E= 2.965085D+00
+              MO Center= -4.9D-12,  3.6D-11,  3.2D-02, r^2= 6.0D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    13      1.029758  1 O  d  1              17     -0.418604  2 H  px         
+    22     -0.418604  3 H  px                 7      0.305368  1 O  px         
+
+ Vector   21  Occ=0.000000D+00  E= 3.012089D+00
+              MO Center= -5.1D-12, -4.1D-11,  4.2D-02, r^2= 5.9D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    10      1.055460  1 O  d -2              17     -0.389047  2 H  px         
+    22      0.389047  3 H  px         
+
+ Vector   22  Occ=0.000000D+00  E= 3.197234D+00
+              MO Center= -6.1D-13,  2.6D-11,  2.8D-02, r^2= 6.7D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    12      1.070910  1 O  d  0               9     -0.545131  1 O  pz         
+     3      0.528845  1 O  s                 18      0.375172  2 H  py         
+    23     -0.375172  3 H  py                19      0.329040  2 H  pz         
+    24      0.329040  3 H  pz                15     -0.304121  2 H  s          
+    20     -0.304121  3 H  s                 14      0.182018  1 O  d  2       
+
+ Vector   23  Occ=0.000000D+00  E= 3.504361D+00
+              MO Center= -4.4D-12, -1.1D-10, -3.9D-02, r^2= 7.9D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      1.933815  1 O  s                 15     -1.166159  2 H  s          
+    20     -1.166159  3 H  s                 14     -1.143597  1 O  d  2       
+     9     -0.913264  1 O  pz                18      0.625868  2 H  py         
+    23     -0.625868  3 H  py                19     -0.504524  2 H  pz         
+    24     -0.504524  3 H  pz                 6     -0.395019  1 O  pz         
+
+ Vector   24  Occ=0.000000D+00  E= 3.826242D+00
+              MO Center= -3.1D-13,  2.5D-10,  7.2D-02, r^2= 8.0D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    11      1.338402  1 O  d -1               8     -1.123271  1 O  py         
+    15      1.067198  2 H  s                 20     -1.067198  3 H  s          
+    18     -0.628992  2 H  py                23     -0.628992  3 H  py         
+    19      0.516499  2 H  pz                24     -0.516499  3 H  pz         
+     5     -0.488054  1 O  py                16      0.276231  2 H  s          
+
+
+ center of mass
+ --------------
+ x =   0.00000000 y =   0.00000000 z =   0.09803446
+
+ moments of inertia (a.u.)
+ ------------------
+           6.325280456413           0.000000000000           0.000000000000
+           0.000000000000           2.217306375410           0.000000000000
+           0.000000000000           0.000000000000           4.107974081003
+
+     Multipole analysis of the density
+     ---------------------------------
+
+     L   x y z        total         alpha         beta         nuclear
+     -   - - -        -----         -----         ----         -------
+     0   0 0 0     -0.000000     -5.000000     -5.000000     10.000000
+
+     1   1 0 0     -0.000000     -0.000000     -0.000000      0.000000
+     1   0 1 0      0.000000      0.000000      0.000000      0.000000
+     1   0 0 1     -0.880627     -0.440312     -0.440312     -0.000004
+
+     2   2 0 0     -5.206702     -2.603351     -2.603351      0.000000
+     2   1 1 0      0.000000      0.000000      0.000000      0.000000
+     2   1 0 1     -0.000000     -0.000000     -0.000000      0.000000
+     2   0 2 0     -3.103775     -3.589927     -3.589927      4.076079
+     2   0 1 1     -0.000000     -0.000000     -0.000000      0.000000
+     2   0 0 2     -4.390187     -3.186030     -3.186030      1.981874
+
+
+ Parallel integral file used       1 records with       0 large values
+
+
+ Task  times  cpu:        1.2s     wall:        1.2s
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+
+                                 NWChem DFT Module
+                                 -----------------
+
+
+       MOIST SvdW-DROP CPCM, RKS water (needs NWChem built with MOIST_HOME)
+
+
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                          def2-svp                 6       14   3s2p1d
+ H                          def2-svp                 3        5   2s1p
+
+
+ in cosmo_initialize ...
+
+ solvent parameters
+ solvname_short: unkn    
+ solvname_long:  unknown                            
+ dielec:       78.4000
+
+          ---------------
+          -cosmo- solvent
+          ---------------
+ Cosmo: York-Karplus, doi: 10.1021/jp992097l
+ dielectric constant -eps-     =  78.40
+ screen = (eps-1)/(eps    )    =   0.98724
+ surface charge correction     = lagrangian
+
+   van der Waals surface   
+ --------------------------
+
+ ---------- ATOMIC COORDINATES (A.U.) ------------ VDWR(ANG.) --
+     1    0.00000000    0.00000000    0.22259082     1.720
+     2    0.00000000    1.42759917   -0.89036519     1.300
+     3    0.00000000   -1.42759917   -0.89036519     1.300
+ number of segments per atom =         32
+ number of   points per atom =         32
+ atom (   nspa,  nppa )
+ ----------------------
+    1 (     20,     0 )       0
+    2 (     20,     0 )       0
+    3 (     20,     0 )       0
+ number of -cosmo- surface points =       60
+ molecular surface =     40.651 angstrom**2
+ molecular volume  =     24.821 angstrom**3
+ G(cav/disp)       =      1.063 kcal/mol
+ -lineq- algorithm             =   0
+ -bem- low  level              =   2
+ -bem- from -octahedral-
+ gaussian surface charge width =   4.50000
+ degree of switching           =   1.00000
+ switching function tolerance  =   0.00010
+ atomic radii = 
+ --------------
+    1  8.000  1.720
+    2  1.000  1.300
+    3  1.000  1.300
+ ...... end of -cosmo- initialization ......
+
+
+
+  MOIST cavity  1 model  1 nleb   302 (replaces the COSMO charges)
+  Caching 1-el integrals 
+
+            General Information
+            -------------------
+          SCF calculation type: DFT
+          Wavefunction type:  closed shell.
+          No. of atoms     :     3
+          No. of electrons :    10
+           Alpha electrons :     5
+            Beta electrons :     5
+          Charge           :     0
+          Spin multiplicity:     1
+          Use of symmetry is: off; symmetry adaption is: off
+          Maximum number of iterations:  50
+          AO basis - number of functions:    24
+                     number of shells:    12
+          Convergence on energy requested:  1.00D-06
+          Convergence on density requested:  1.00D-08
+          Convergence on gradient requested:  5.00D-04
+
+              XC Information
+              --------------
+                         B3LYP Method XC Potential
+                     Hartree-Fock (Exact) Exchange  0.200          
+                        Slater Exchange Functional  0.800 local    
+                    Becke 1988 Exchange Functional  0.720 non-local
+              Lee-Yang-Parr Correlation Functional  0.810          
+                  VWN I RPA Correlation Functional  0.190 local    
+
+             Grid Information
+             ----------------
+          Grid used for XC integration:  medium    
+          Radial quadrature: Mura-Knowles        
+          Angular quadrature: Lebedev. 
+          Tag              B.-S. Rad. Rad. Pts. Rad. Cut. Ang. Pts.
+          ---              ---------- --------- --------- ---------
+          O                   0.60       49           5.0       434
+          H                   0.35       45           7.0       434
+          Grid pruning is: on 
+          Number of quadrature shells:   139
+          Spatial weights used:  Erf1
+
+          Convergence Information
+          -----------------------
+          Convergence aids based upon iterative change in 
+          total energy or number of iterations. 
+          Levelshifting, if invoked, occurs when the 
+          HOMO/LUMO gap drops below (HL_TOL):  1.00D-02
+          DIIS, if invoked, will attempt to extrapolate 
+          using up to (NFOCK): 10 stored Fock matrices.
+
+                    Damping( 0%)  Levelshifting(0.5)       DIIS
+                  --------------- ------------------- ---------------
+          dE  on:    start            ASAP                start   
+          dE off:    2 iters         50 iters            50 iters 
+
+
+      Screening Tolerance Information
+      -------------------------------
+          Density screening/tol_rho:  1.00D-10
+          AO Gaussian exp screening on grid/accAOfunc:  14
+          CD Gaussian exp screening on grid/accCDfunc:  20
+          XC Gaussian exp screening on grid/accXCfunc:  20
+          Schwarz screening/accCoul:  1.00D-08
+
+
+ Loading old vectors from job with title :
+
+MOIST SvdW-DROP CPCM, RKS water (needs NWChem built with MOIST_HOME)
+
+   Time after variat. SCF:      1.4
+   Time prior to 1st pass:      1.4
+ Local filesystem for scratch_dir
+
+ #quartets = 3.081D+03 #integrals = 2.434D+04 #direct =  0.0% #cached =100.0%
+
+
+ Integral file          = ./moist_h2o_svdw_dat.aoints.0
+ Record size in doubles =    65536    No. of integs per rec  =    43688
+ Max. records in memory =        4    Max. records in file   = ********
+ No. of bits per label  =        8    No. of bits per value  =       64
+
+ Local filesystem for scratch_dir
+
+ Grid_pts file          = ./moist_h2o_svdw_dat.gridpts.0
+ Record size in doubles =  12289        No. of grid_pts per rec  =   3070
+ Max. records in memory =     23        Max. recs in file   = 794310453
+
+
+           Memory utilization after 1st SCF pass: 
+           Heap Space remaining (MW):       25.67            25667712
+          Stack Space remaining (MW):       26.21            26214124
+
+   convergence    iter        energy       DeltaE   RMS-Dens  Diis-err    time
+ ---------------- ----- ----------------- --------- --------- ---------  ------
+     COSMO gas phase
+ d= 0,ls=0.0,diis     1    -76.3571926907 -8.55D+01  4.07D-03  4.62D-03     1.4
+ d= 0,ls=0.0,diis     2    -76.3579271952 -7.35D-04  1.21D-03  2.58D-03     1.5
+ d= 0,ls=0.0,diis     3    -76.3581213098 -1.94D-04  4.58D-04  4.38D-04     1.5
+ d= 0,ls=0.0,diis     4    -76.3581598909 -3.86D-05  4.02D-05  7.19D-06     1.5
+ d= 0,ls=0.0,diis     5    -76.3581605071 -6.16D-07  5.90D-06  2.02D-08     1.5
+ d= 0,ls=0.0,diis     6    -76.3581605101 -2.92D-09  5.02D-07  4.42D-11     1.6
+ d= 0,ls=0.0,diis     7    -76.3581605101 -1.44D-11  2.65D-08  4.65D-13     1.6
+ d= 0,ls=0.0,diis     8    -76.3581605101  4.26D-14  7.55D-10  7.45D-16     1.6
+
+  MOIST host: overlap check  max|dS| =  1.33E-15  (primitive normalisation applied: F)
+
+           Memory utilization after 1st SCF pass: 
+           Heap Space remaining (MW):       25.67            25667712
+          Stack Space remaining (MW):       26.21            26214124
+
+   convergence    iter        energy       DeltaE   RMS-Dens  Diis-err    time
+ ---------------- ----- ----------------- --------- --------- ---------  ------
+     COSMO solvation phase
+ d= 0,ls=0.0,diis     1    -76.3664033144 -8.24D-03  3.61D-03  3.76D-03     1.7
+ d= 0,ls=0.0,diis     2    -76.3671330947 -7.30D-04  9.98D-04  1.74D-03     1.8
+ d= 0,ls=0.0,diis     3    -76.3672485354 -1.15D-04  4.45D-04  3.81D-04     1.9
+ d= 0,ls=0.0,diis     4    -76.3672835284 -3.50D-05  4.41D-05  6.30D-06     1.9
+ d= 0,ls=0.0,diis     5    -76.3672840730 -5.45D-07  6.65D-06  1.23D-08     2.0
+ d= 0,ls=0.0,diis     6    -76.3672840757 -2.65D-09  5.03D-07  3.44D-11     2.1
+ d= 0,ls=0.0,diis     7    -76.3672840757 -1.34D-11  2.35D-08  3.69D-13     2.2
+ d= 0,ls=0.0,diis     8    -76.3672840757 -1.28D-13  7.68D-10  9.39D-16     2.2
+
+
+         Total DFT energy =      -76.367284075701
+      One electron energy =     -123.211761604221
+           Coulomb energy =       46.988123338889
+    Exchange-Corr. energy =       -9.364064703562
+ Nuclear repulsion energy =        9.189193890566
+
+             COSMO energy =        0.031225002628
+
+ Numeric. integr. density =       10.000000556844
+
+     Total iterative time =      0.9s
+
+
+                                   COSMO solvation results
+                                   -----------------------
+
+                 gas phase energy =       -76.358160510077
+                 sol phase energy =       -76.367284075701
+ (electrostatic) solvation energy =         0.009123565624 (    5.73 kcal/mol)
+
+                       DFT Final Molecular Orbital Analysis
+                       ------------------------------------
+
+ Vector    1  Occ=2.000000D+00  E=-1.911464D+01
+              MO Center=  8.3D-14, -1.6D-13,  1.2D-01, r^2= 1.5D-02
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     1      0.988782  1 O  s                  2     -0.039696  1 O  s          
+
+ Vector    2  Occ=2.000000D+00  E=-9.778378D-01
+              MO Center=  1.9D-11,  1.2D-09, -8.7D-02, r^2= 5.1D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      0.551226  1 O  s                  1      0.277409  1 O  s          
+     3      0.262539  1 O  s                 15      0.203547  2 H  s          
+    20      0.203547  3 H  s                  6     -0.117139  1 O  pz         
+    18     -0.031738  2 H  py                23      0.031738  3 H  py         
+
+ Vector    3  Occ=2.000000D+00  E=-5.103888D-01
+              MO Center=  6.6D-12, -1.8D-09, -1.0D-01, r^2= 7.7D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     5      0.509418  1 O  py                15      0.321874  2 H  s          
+    20     -0.321874  3 H  s                  8      0.213297  1 O  py         
+    16      0.094678  2 H  s                 21     -0.094678  3 H  s          
+    19      0.026919  2 H  pz                24     -0.026919  3 H  pz         
+
+ Vector    4  Occ=2.000000D+00  E=-3.689178D-01
+              MO Center=  5.8D-11,  2.4D-10,  2.1D-01, r^2= 6.6D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     6      0.551338  1 O  pz                 9      0.356014  1 O  pz         
+     3      0.352775  1 O  s                  2      0.202953  1 O  s          
+    15     -0.197192  2 H  s                 20     -0.197192  3 H  s          
+     1      0.104079  1 O  s                 16     -0.050627  2 H  s          
+    21     -0.050627  3 H  s          
+
+ Vector    5  Occ=2.000000D+00  E=-2.930542D-01
+              MO Center= -2.3D-11, -2.3D-12,  9.6D-02, r^2= 5.9D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      0.634250  1 O  px                 7      0.496027  1 O  px         
+    17      0.028120  2 H  px                22      0.028120  3 H  px         
+
+ Vector    6  Occ=0.000000D+00  E= 6.561377D-02
+              MO Center=  1.8D-11,  2.0D-09, -6.5D-01, r^2= 2.8D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      0.962277  1 O  s                 16     -0.829059  2 H  s          
+    21     -0.829059  3 H  s                  9     -0.337794  1 O  pz         
+     6     -0.224955  1 O  pz                 2      0.187188  1 O  s          
+    15     -0.116122  2 H  s                 20     -0.116122  3 H  s          
+     1      0.107806  1 O  s          
+
+ Vector    7  Occ=0.000000D+00  E= 1.468471D-01
+              MO Center=  4.1D-12, -1.8D-09, -5.7D-01, r^2= 3.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    16      1.307022  2 H  s                 21     -1.307022  3 H  s          
+     8     -0.596834  1 O  py                 5     -0.367614  1 O  py         
+    15      0.105522  2 H  s                 20     -0.105522  3 H  s          
+
+ Vector    8  Occ=0.000000D+00  E= 5.725383D-01
+              MO Center=  4.9D-12, -2.3D-09, -2.5D-01, r^2= 1.9D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    15      0.976068  2 H  s                 20     -0.976068  3 H  s          
+    16     -0.812561  2 H  s                 21      0.812562  3 H  s          
+     8     -0.428505  1 O  py                 5     -0.279519  1 O  py         
+    19     -0.104534  2 H  pz                24      0.104534  3 H  pz         
+    11     -0.102700  1 O  d -1              18      0.041604  2 H  py         
+
+ Vector    9  Occ=0.000000D+00  E= 6.390290D-01
+              MO Center=  3.5D-11,  2.4D-09, -4.9D-01, r^2= 1.7D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    15      0.839106  2 H  s                 20      0.839106  3 H  s          
+    16     -0.625268  2 H  s                 21     -0.625268  3 H  s          
+     3      0.395747  1 O  s                  6      0.391607  1 O  pz         
+     2     -0.368471  1 O  s                 18      0.209913  2 H  py         
+    23     -0.209913  3 H  py                 1     -0.102597  1 O  s          
+
+ Vector   10  Occ=0.000000D+00  E= 9.078032D-01
+              MO Center=  1.1D-09, -8.3D-10,  4.0D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     9      1.144374  1 O  pz                 6     -0.775045  1 O  pz         
+     2     -0.657278  1 O  s                 15      0.400234  2 H  s          
+    20      0.400234  3 H  s                  3      0.194887  1 O  s          
+     1     -0.150465  1 O  s                 19      0.112503  2 H  pz         
+    24      0.112503  3 H  pz                16     -0.040630  2 H  s          
+
+ Vector   11  Occ=0.000000D+00  E= 9.163946D-01
+              MO Center= -8.5D-10,  1.5D-11,  1.1D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     7     -1.028814  1 O  px                 4      0.966609  1 O  px         
+
+ Vector   12  Occ=0.000000D+00  E= 1.005887D+00
+              MO Center=  1.2D-11, -3.5D-10,  1.3D-01, r^2= 1.8D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     8      1.751097  1 O  py                16     -0.849919  2 H  s          
+    21      0.849919  3 H  s                  5     -0.777143  1 O  py         
+    15     -0.337309  2 H  s                 20      0.337309  3 H  s          
+    18      0.221384  2 H  py                23      0.221384  3 H  py         
+    19     -0.129492  2 H  pz                24      0.129492  3 H  pz         
+
+ Vector   13  Occ=0.000000D+00  E= 1.099785D+00
+              MO Center= -2.5D-10,  1.6D-09, -3.0D-01, r^2= 1.4D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      2.808912  1 O  s                  2     -1.528965  1 O  s          
+     9     -0.685717  1 O  pz                15     -0.538146  2 H  s          
+    20     -0.538146  3 H  s                 16     -0.530585  2 H  s          
+    21     -0.530585  3 H  s                 19     -0.309411  2 H  pz         
+    24     -0.309411  3 H  pz                 1     -0.241649  1 O  s          
+
+ Vector   14  Occ=0.000000D+00  E= 1.358448D+00
+              MO Center= -2.4D-11,  2.6D-10, -4.1D-01, r^2= 9.8D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    17      0.666251  2 H  px                22     -0.666251  3 H  px         
+    10      0.175614  1 O  d -2       
+
+ Vector   15  Occ=0.000000D+00  E= 1.412160D+00
+              MO Center= -3.3D-11, -3.0D-10, -1.9D-01, r^2= 1.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      1.650923  1 O  s                  9     -1.157448  1 O  pz         
+    15     -0.725393  2 H  s                 20     -0.725393  3 H  s          
+     2     -0.685330  1 O  s                 19      0.446535  2 H  pz         
+    24      0.446535  3 H  pz                18      0.436536  2 H  py         
+    23     -0.436536  3 H  py                12     -0.197706  1 O  d  0       
+
+ Vector   16  Occ=0.000000D+00  E= 1.556666D+00
+              MO Center= -1.4D-11, -2.7D-10, -2.9D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    17      0.734027  2 H  px                22      0.734027  3 H  px         
+     7     -0.563634  1 O  px                13      0.212083  1 O  d  1       
+
+ Vector   17  Occ=0.000000D+00  E= 1.802560D+00
+              MO Center=  2.0D-12,  5.2D-11, -4.1D-01, r^2= 1.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     8      0.817442  1 O  py                19     -0.673218  2 H  pz         
+    24      0.673218  3 H  pz                18     -0.461593  2 H  py         
+    23     -0.461593  3 H  py                15     -0.343496  2 H  s          
+    20      0.343496  3 H  s                 16     -0.092311  2 H  s          
+    21      0.092311  3 H  s                 11      0.026486  1 O  d -1       
+
+ Vector   18  Occ=0.000000D+00  E= 2.234406D+00
+              MO Center=  3.3D-13, -2.8D-09, -3.6D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     5      0.738809  1 O  py                18      0.684808  2 H  py         
+    23      0.684808  3 H  py                19     -0.531102  2 H  pz         
+    24      0.531102  3 H  pz                16     -0.334540  2 H  s          
+    21      0.334540  3 H  s                 15     -0.208707  2 H  s          
+    20      0.208707  3 H  s                 11      0.178247  1 O  d -1       
+
+ Vector   19  Occ=0.000000D+00  E= 2.275730D+00
+              MO Center= -5.9D-12,  2.5D-09, -3.4D-01, r^2= 9.8D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      0.765515  1 O  s                 18      0.714508  2 H  py         
+    23     -0.714508  3 H  py                 3      0.672117  1 O  s          
+     6     -0.587391  1 O  pz                19     -0.505780  2 H  pz         
+    24     -0.505780  3 H  pz                15     -0.403895  2 H  s          
+    20     -0.403895  3 H  s                 14      0.289105  1 O  d  2       
+
+ Vector   20  Occ=0.000000D+00  E= 2.965085D+00
+              MO Center= -4.9D-12,  3.6D-11,  3.2D-02, r^2= 6.0D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    13      1.029758  1 O  d  1              17     -0.418604  2 H  px         
+    22     -0.418604  3 H  px                 7      0.305368  1 O  px         
+
+ Vector   21  Occ=0.000000D+00  E= 3.012089D+00
+              MO Center= -5.1D-12, -4.1D-11,  4.2D-02, r^2= 5.9D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    10      1.055460  1 O  d -2              17     -0.389047  2 H  px         
+    22      0.389047  3 H  px         
+
+ Vector   22  Occ=0.000000D+00  E= 3.197234D+00
+              MO Center= -6.1D-13,  2.6D-11,  2.8D-02, r^2= 6.7D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    12      1.070910  1 O  d  0               9     -0.545131  1 O  pz         
+     3      0.528845  1 O  s                 18      0.375172  2 H  py         
+    23     -0.375172  3 H  py                19      0.329040  2 H  pz         
+    24      0.329040  3 H  pz                15     -0.304121  2 H  s          
+    20     -0.304121  3 H  s                 14      0.182018  1 O  d  2       
+
+ Vector   23  Occ=0.000000D+00  E= 3.504361D+00
+              MO Center= -4.4D-12, -1.1D-10, -3.9D-02, r^2= 7.9D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      1.933815  1 O  s                 15     -1.166159  2 H  s          
+    20     -1.166159  3 H  s                 14     -1.143597  1 O  d  2       
+     9     -0.913264  1 O  pz                18      0.625868  2 H  py         
+    23     -0.625868  3 H  py                19     -0.504524  2 H  pz         
+    24     -0.504524  3 H  pz                 6     -0.395019  1 O  pz         
+
+ Vector   24  Occ=0.000000D+00  E= 3.826242D+00
+              MO Center= -3.1D-13,  2.5D-10,  7.2D-02, r^2= 8.0D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+    11      1.338402  1 O  d -1               8     -1.123271  1 O  py         
+    15      1.067198  2 H  s                 20     -1.067198  3 H  s          
+    18     -0.628992  2 H  py                23     -0.628992  3 H  py         
+    19      0.516499  2 H  pz                24     -0.516499  3 H  pz         
+     5     -0.488054  1 O  py                16      0.276231  2 H  s          
+
+
+ center of mass
+ --------------
+ x =   0.00000000 y =   0.00000000 z =   0.09803446
+
+ moments of inertia (a.u.)
+ ------------------
+           6.325280456413           0.000000000000           0.000000000000
+           0.000000000000           2.217306375410           0.000000000000
+           0.000000000000           0.000000000000           4.107974081003
+
+     Multipole analysis of the density
+     ---------------------------------
+
+     L   x y z        total         alpha         beta         nuclear
+     -   - - -        -----         -----         ----         -------
+     0   0 0 0     -0.000000     -5.000000     -5.000000     10.000000
+
+     1   1 0 0     -0.000000     -0.000000     -0.000000      0.000000
+     1   0 1 0      0.000000      0.000000      0.000000      0.000000
+     1   0 0 1     -0.880627     -0.440312     -0.440312     -0.000004
+
+     2   2 0 0     -5.206702     -2.603351     -2.603351      0.000000
+     2   1 1 0      0.000000      0.000000      0.000000      0.000000
+     2   1 0 1     -0.000000     -0.000000     -0.000000      0.000000
+     2   0 2 0     -3.103775     -3.589927     -3.589927      4.076079
+     2   0 1 1     -0.000000     -0.000000     -0.000000      0.000000
+     2   0 0 2     -4.390187     -3.186030     -3.186030      1.981874
+
+
+ Parallel integral file used       1 records with       0 large values
+
+
+            General Information
+            -------------------
+          SCF calculation type: DFT
+          Wavefunction type:  closed shell.
+          No. of atoms     :     3
+          No. of electrons :    10
+           Alpha electrons :     5
+            Beta electrons :     5
+          Charge           :     0
+          Spin multiplicity:     1
+          Use of symmetry is: off; symmetry adaption is: off
+          Maximum number of iterations:  50
+          AO basis - number of functions:    24
+                     number of shells:    12
+          Convergence on energy requested:  1.00D-06
+          Convergence on density requested:  1.00D-08
+          Convergence on gradient requested:  5.00D-04
+
+              XC Information
+              --------------
+                         B3LYP Method XC Potential
+                     Hartree-Fock (Exact) Exchange  0.200          
+                        Slater Exchange Functional  0.800 local    
+                    Becke 1988 Exchange Functional  0.720 non-local
+              Lee-Yang-Parr Correlation Functional  0.810          
+                  VWN I RPA Correlation Functional  0.190 local    
+
+             Grid Information
+             ----------------
+          Grid used for XC integration:  medium    
+          Radial quadrature: Mura-Knowles        
+          Angular quadrature: Lebedev. 
+          Tag              B.-S. Rad. Rad. Pts. Rad. Cut. Ang. Pts.
+          ---              ---------- --------- --------- ---------
+          O                   0.60       49           5.0       434
+          H                   0.35       45           7.0       434
+          Grid pruning is: on 
+          Number of quadrature shells:   139
+          Spatial weights used:  Erf1
+
+          Convergence Information
+          -----------------------
+          Convergence aids based upon iterative change in 
+          total energy or number of iterations. 
+          Levelshifting, if invoked, occurs when the 
+          HOMO/LUMO gap drops below (HL_TOL):  1.00D-02
+          DIIS, if invoked, will attempt to extrapolate 
+          using up to (NFOCK): 10 stored Fock matrices.
+
+                    Damping( 0%)  Levelshifting(0.5)       DIIS
+                  --------------- ------------------- ---------------
+          dE  on:    start            ASAP                start   
+          dE off:    2 iters         50 iters            50 iters 
+
+
+      Screening Tolerance Information
+      -------------------------------
+          Density screening/tol_rho:  1.00D-10
+          AO Gaussian exp screening on grid/accAOfunc:  14
+          CD Gaussian exp screening on grid/accCDfunc:  20
+          XC Gaussian exp screening on grid/accXCfunc:  20
+          Schwarz screening/accCoul:  1.00D-08
+
+
+
+                            NWChem DFT Gradient Module
+                            --------------------------
+
+
+       MOIST SvdW-DROP CPCM, RKS water (needs NWChem built with MOIST_HOME)
+
+
+
+  charge          =   0.00
+  wavefunction    = closed shell
+
+
+
+                         DFT ENERGY GRADIENTS
+
+    atom               coordinates                        gradient
+                 x          y          z           x          y          z
+   1 O       0.000000   0.000000   0.222591    0.000000  -0.000000  -0.015553
+   2 H       0.000000   1.427599  -0.890365   -0.000000  -0.007044   0.007776
+   3 H       0.000000  -1.427599  -0.890365   -0.000000   0.007044   0.007776
+
+                 ----------------------------------------
+                 |  Time  |  1-e(secs)   |  2-e(secs)   |
+                 ----------------------------------------
+                 |  CPU   |       0.17   |       0.02   |
+                 ----------------------------------------
+                 |  WALL  |       0.17   |       0.02   |
+                 ----------------------------------------
+
+ Task  times  cpu:        1.2s     wall:        1.2s
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+ Summary of allocated global arrays
+-----------------------------------
+  No active global arrays
+
+
+MA_summarize_allocated_blocks: starting scan ...
+MA_summarize_allocated_blocks: scan completed: 0 heap blocks, 0 stack blocks
+MA usage statistics:
+
+	allocation statistics:
+					      heap	     stack
+					      ----	     -----
+	current number of blocks	         0	         0
+	maximum number of blocks	        23	        53
+	current total bytes		         0	         0
+	maximum total bytes		   4373472	  22510856
+	maximum total K-bytes		      4374	     22511
+	maximum total M-bytes		         5	        23
+
+
+                                     CITATION
+                                     --------
+                Please cite the following reference when publishing
+                           results obtained with NWChem:
+
+          E. Apra, E. J. Bylaska, W. A. de Jong, N. Govind, K. Kowalski,
+       T. P. Straatsma, M. Valiev, H. J. J. van Dam, Y. Alexeev, J. Anchell,
+       V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman,
+     J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski,
+         J. Boschen, J. Brabec, A. Bruner, E. Cauet, Y. Chen, G. N. Chuev,
+      C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning Jr., M. Dupuis,
+   K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Fruchtl, L. Gagliardi,
+      J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Gotz, J. Hammond,
+       V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen,
+   B. G. Johnson, H. Jonsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov,
+      S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield,
+      A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin del Campo,
+   D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento,
+    J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer,
+    A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack,
+   R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein,
+   D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas,
+            V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis,
+      A. Vazquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis,
+        D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Wolinski,
+        A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao,
+                                and R. J. Harrison
+                        "NWChem: Past, present, and future
+                         J. Chem. Phys. 152, 184102 (2020)
+                               doi:10.1063/5.0004997
+
+                                      AUTHORS
+                                      -------
+        E. Apra, E. J. Bylaska, N. Govind, K. Kowalski, D. Mejia-Rodriguez,
+        N. P. Bauman, A. Panyala, R. J. Harrison, M. Valiev, W. A. de Jong,
+       T. P. Straatsma, H. J. J. van Dam, D. Wang, T. L. Windus, J. Hammond,
+     J. Autschbach, R. de P. Soares, A. Kunitsa, K. Bhaskaran-Nair, J. Brabec,
+      K. Lopata, S. A. Fischer, S. Krishnamoorthy, M. Jacquelin, R. Goswami,
+       A. Woods, W. Ma, M. Klemm, O. Villa, Y. Chen, V. Anisimov, F. Aquino,
+     S. Hirata, M. T. Hackler, E. Hermes, L. Jensen, J. E. Moore, J. C. Becca,
+      V. Konjkov, T. Risthaus, M. Malagoli, A. Marenich, A. Otero-de-la-Roza,
+        J. Mullin, P. Nichols, R. Peverati, J. Pittner, Y. Zhao, P.-D. Fan,
+        A. Fonari, M. J. Williamson, J. R. Rehr, M. Dupuis, D. Silverstein,
+    D. M. A. Smith, J. Nieplocha, V. Tipparaju, M. Krishnan, B. E. Van Kuiken,
+        A. Vazquez-Mayagoitia, M. Swart, Q. Wu, T. Van Voorhis, A. A. Auer,
+     M. Nooijen, L. D. Crosby, E. Brown, G. Cisneros, G. I. Fann, H. Fruchtl,
+   J. Garza, K. Hirao, R. A. Kendall, J. A. Nichols, K. Tsemekhman, K. Wolinski,
+     J. Anchell, D. E. Bernholdt, P. Borowski, T. Clark, D. Clerc, H. Dachsel,
+   M. J. O. Deegan, K. Dyall, D. Elwood, E. Glendening, M. Gutowski, A. C. Hess,
+         J. Jaffe, B. G. Johnson, J. Ju, R. Kobayashi, R. Kutteh, Z. Lin,
+   R. Littlefield, X. Long, B. Meng, T. Nakajima, S. Niu, L. Pollack, M. Rosing,
+   K. Glaesemann, G. Sandrone, M. Stave, H. Taylor, G. Thomas, J. H. van Lenthe,
+                               A. T. Wong, Z. Zhang.
+
+ Total times  cpu:        2.5s     wall:        2.5s
