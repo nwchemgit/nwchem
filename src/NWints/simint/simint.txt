@@ -4,7 +4,8 @@ Steps for using Simint in NWChem
 
 Define env. variables
 USE_SIMINT=y (mandatory)
-SIMINT_MAXAM="Maximum angular momentum" (optional, default is 3, therefore up to f orbitals)
+SIMINT_MAXAM="Maximum angular momentum" (optional, default is 3, therefore up to f orbitals;
+   use 5 for cc-pV5Z, and for int:prefer_simint with g functions)
 
 cd $NWCHEM_TOP/src/NWints/
 make clean
@@ -18,6 +19,240 @@ To get Simint integrals to be used in NWChem runs, add the following directives 
 
 set int:cando_txs f
 set int:cando_nw f
+
+This makes Simint the only integral code for the whole run (SP and
+relativistic shells excepted).
+
+Alternative: prefer Simint without turning the other codes off
+
+set int:prefer_simint t
+
+====================================================================
+int:prefer_simint -- design, maintenance notes, verification
+====================================================================
+
+What it does
+------------
+Simint is initialized next to Texas/NW and is tried FIRST, per shell
+quartet / triplet / pair, wherever it can do the job.  Anything it cannot
+do falls back to the usual SP/Texas/NW order inside the same run.  Unlike
+cando_txs f / cando_nw f it does not switch the other codes off.  Default
+off; needs USE_SIMINT=y; errors out together with int:cando_sim f.
+
+Dispatch map (what goes to Simint, and the gate that decides)
+-------------------------------------------------------------
+ entry point (src/NWints/api)       Simint kernel        extra conditions
+ int_2e4c, int_l2e4c, intb_*        nwcsim_hf2           not relativistic
+   (intb_init4c skips the Texas
+    blocking when prefer_sim)
+ int_2e3c / int_2e2c                nwcsim_hf2_3c/_2c
+ intd_2e4c                          nwcsim_hf2d          SIMINT_GRADIENT; direct
+                                                         callers get NWChem's
+                                                         layout (transposed in
+                                                         intd_2e4c)
+ intd_2e3c / intd_2e2c              nwcsim_hf2d_3c/_2c   SIMINT_GRADIENT
+ int_1estv (S,T,V)                  nwcsim_hf1           no ECP, no spin-orbit,
+                                                         no finite nuclei
+ intd_1eh1 (1e derivatives)         nwcsim_1eh1d         needs l+1 <= MAXAM, no
+                                                         finite nuclei; ECP
+                                                         part still NWChem's
+ int_1cg, nmcoef2c (int_norm_2c)    nwcsim_1cg,          normalising/fitting
+                                    nwcsim_aa_diag       bases
+ int_1eefc (COSMO), int_1eefc1      int_1e_simpot ->     same, plus: COSMO
+   (Bq), int_1efde (FDE)              nwcsim_hf1           charges must not be
+                                                         smeared
+ Every one of these also requires cando_sim() for the shells involved:
+ not an SP shell (type -1) and l <= nwcsim_maxam() (SIMINT_MAXAM, default 3;
+ general contractions (ANO/Roos) ARE handled, see rule 11).  When prefer
+ is set and the basis has l > SIMINT_MAXAM, nwcsim_init prints a warning
+ telling the user to rebuild Simint with a larger SIMINT_MAXAM.
+ prefer_sim is switched off altogether for CAM/LC functionals (dft:cam_exch).
+
+Not available in Simint, therefore always NWChem's own code: second
+derivatives (Hessians, intdd_*; the Simint generator only has
+first derivatives), other 1e derivatives (intd_1epot...), multipoles/
+dipoles/GIAO/spin-orbit/ECP integrals, SP shells (6-31G..., deliberately
+left on the legacy path), shells with l > SIMINT_MAXAM, relativistic
+integrals, attenuated (erf) integrals for CAM/LC, and legacy memory
+probing (exact_mem/exactd_mem run the old kernels once per shell pair
+type; harmless).
+
+Rules the dispatch relies on (break one and results go silently wrong)
+---------------------------------------------------------------------
+1. prefer_sim lives in common /clcando/ (candoP.fh) and is re-read from
+   the rtdb by int_init AND intd_init (intd_init does not call int_init
+   and resets the cando state).  It is forced false for CAM functionals.
+2. The decision is per quartet.  Nothing may be decided from "shell 1"
+   or from the basis as a whole -- intbd_nw_2e4c used to do that and gave
+   wrong gradients for mixed bases.  intd_2e4c records in
+   intd_2e4c_lastsim (common /cintd_2e4c_lastsim/) whether Simint computed
+   the quartet; intbd_nw_2e4c unpacks Simint's (3,4,nint) layout or
+   NWChem's (nint,3,4) layout accordingly.
+3. Direct callers of intd_2e4c (dftg_grad2, ...) get NWChem's (nint,3,4)
+   layout and idatom summation: intd_2e4c calls intd_sum_sim and
+   transposes Simint's (3,4,nint) block when intd_2e4c_blocked is false.
+   The blocked caller intbd_nw_2e4c unpacks Simint's layout itself.
+4. int_hf1sp ADDS the ECP (and spin-orbit) matrix elements to V.  Simint's
+   V is the bare nuclear attraction.  Hence no Simint 1e when any_ecp or
+   any_so (int_1eefc is the one caller that excludes ECP, so it keeps
+   Simint).
+5. nwcsim_init must be called on every int_init/intd_init: int_mem_zero()
+   + exact*_mem reset mem_2e4c/2e3c/2e2c to NWChem's estimate and only
+   nwcsim_init re-applies Simint's work-space size (nwcsim_maxang is kept
+   in the module for that).  Shells are registered only on the first call,
+   so the first int_init must see every basis (ao, cd, ri...) -- same as
+   in the cando_txs f mode.
+6. nwcsim_terminate is called unconditionally (it is a no-op unless Simint
+   is up): prefer_sim can start Simint although a cando flag says "off".
+7. Screened quartets (simint_compute_* returns -1, see int:smnt_screen_tol)
+   are zero blocks: nwcsim_zero_block fills the cartesian block.
+8. 3-center pairs build their dummy zero shell from zero_sh(i_sh,i_basis),
+   i.e. on the same centre/basis as shell i; the pair cache is keyed on i.
+9. Shells with l > SIMINT_MAXAM are registered but cando_sim() is false;
+   nwcsim_init only aborts for them when prefer_sim is not set (Simint-only
+   mode cannot work).
+10. Derivative support is compiled in only with SIMINT_GRADIENT (detected
+   from ostei_config.h by the makefiles): the prefer gates in intd_2e* and
+   intbd_init4c are #ifdef'ed on it.  CHECK THAT api/*.o and simint/source
+   objects were rebuilt after libsimint changes -- stale objects without
+   the define give "simint 2e3c derivatives not ready yet".
+
+11. General contractions: a shell with ngen>1 is registered as ngen
+   segmented Simint shells (smnt_sh = first, smnt_gsh(nwcsim_goff+g-2) the
+   others, coefficients (g-1)*nprim.. of bas_get_coeff, which returns
+   nprim*ngen numbers).  nwcsim_gen_4c/nwcsim_gen_1e/nwcsim_1cg loop over
+   the contraction combinations and assemble NWChem's layout: function
+   index within a shell = (g-1)*ncart + component (contraction outer),
+   block (l,k,j,i) with l fastest, derivatives (3,4,nint).  Tested with
+   the Roos ANO bases (QA/tests/simint_prefer_roos, fuzz kind "roos").
+12. Alignment: Simint's vector kernels need 64-byte aligned buffers (MA
+   gives them).  Fortran ALLOCATE does not: every scratch buffer the
+   wrappers allocate goes through nwcsim_gblk_get (shift
+   nwcsim_gshift), or an explicit loc()-based shift.  Missing this gives
+   segfaults that depend on addresses (gdb hides them).
+13. The integer returned by simint_compute_eri is NOT the number of
+   integrals for every am combination (e.g. 1 for a (p s|p s) block): only
+   test it for <= 0 (screened), never compare it with the block size.
+14. 1e derivatives (nwcsim_1eh1d): d/dA of a cartesian gaussian is
+   2a(l+1) - l_x(l-1); nwcsim_init registers smnt_up (l+1, coefficients
+   2*alpha*c) and smnt_dn (l-1) for every shell.  The nuclear-position
+   derivative of each point-charge potential is -(dA+dB) (translational
+   invariance), so one potential call per charge.  Needs
+   l+1 <= SIMINT_MAXAM, so build Simint with MAXAM one larger than the
+   largest l you care about.
+15. nmcoef2c uses nwcsim_aa_diag for (a|a) when prefer_sim and Simint is
+   up; otherwise the legacy hf2 loop.  int_norm_2c runs inside int_init
+   in the DFT cd-fit setup.
+
+How to test (all of this lives in the repository)
+-------------------------------------------------
+* QA/runtests.mpi.unix honours
+     USE_SIMINT=1          Simint-only CI mode (cando_txs f, cando_nw f)
+     USE_SIMINT_PREFER=1   int:prefer_simint t, other codes kept
+  (they can be combined), e.g.
+     USE_SIMINT_PREFER=1 ./doqmtests.mpi 2
+  Expected failures in Simint-only mode: every Hessian (task freq /
+  hessian: intdd needs NWChem's own second derivatives) and tests that
+  need python.  In prefer mode only the tests that fail without Simint
+  fail (pyqa3 needs python; oh2 is a parser test that must fail).
+* QA/tests/simint_prefer_{ccsdt,grad,charges}: small regression inputs
+ .
+* contrib/simint_fuzz/simint_fuzz.py: differential fuzzer.  Random molecules,
+  library and random explicit bases (s..f, segmented, general contraction,
+  cartesian/spherical), open/closed shell, bq/ghost/ECP/DK/RI-MP2/CD
+  fitting/frequencies; each case runs with default dispatch, prefer and
+  Simint-only and compares energies (3e-9 Eh + 2e-10 per unit of nuclear
+  charge) and gradients (3e-6).  Prefer-vs-default decides pass/fail.
+  Exit 0 = all agree.  Reproduce any failing case from its saved input.
+* contrib/simint_fuzz/coverage.sh: counts kernel entries under gdb to prove the
+  dispatch really reaches Simint and which legacy kernels are still hit.
+  With prefer_sim the legacy kernels hf2_/hf2d_/hf1_/int_hf1sp_ still show
+  counts from: exact_mem/exactd_mem (memory probing), int_norm_2c/int_1cg
+  (normalisation of fitting bases), intd_1eh1 (1e derivatives).  Use
+  "coverage.sh nwchem input.nw cpus callers" to see the callers.
+* Reference accuracy cases: H2 (one s primitive per atom) has an analytic
+  SCF energy; pure-python references are in the GitHub issue
+  jeffhammond/nwchem#9.
+
+Accuracy
+--------
+For two H atoms with one s primitive each, the SCF energy with
+int:prefer_simint t agrees with the analytic result to 1e-12 Eh.  The
+default Texas/NW path is about 1e-10 Eh off because the 1e nuclear
+attraction integrals of int_hf1sp are only accurate to ~3e-11 per
+element (jeffhammond/nwchem#9); Simint's are accurate to ~4e-16.
+Energies with prefer_simint and with the default dispatch therefore agree
+only to ~1e-10..1e-9 Eh for small molecules, not to 1e-12.  The difference
+does not depend on int:smnt_screen_method or tol2e.
+
+Limitations / open items
+------------------------
+- Simint's wrapper keeps shell-pair caches (cache1..4, bra_msh, ket_msh)
+  in module state: not thread safe.  Threaded integrals need per-thread
+  state first.
+- cando_sim() assumes the derivative angular-momentum limit equals
+  SIMINT_MAXAM; ostei_config.h has a separate SIMINT_OSTEI_DERIV1_MAXAM
+  (equal in the default build).
+- dft:cam_exch is read from the rtdb: after a CAM calculation a later task
+  in the same rtdb run will keep prefer_sim off until cam_exch is reset.
+
+- Library size: build with SIMINT_MAXAM=5 (covers cc-pV5Z h functions;
+  ~24 min on 12 generator procs, 67 MB install).  With MAXAM=3 every g
+  quartet falls back to NWChem's slow native code under prefer and the
+  runs are 1.5-2x slower than default; with MAXAM=5 prefer is within
+  about +-15% of default (cc-pVQZ water gradient 7.5 s vs 6.5 s;
+  hess_nh3 2304 s vs 2476 s; h2o2-prop-notrans 2130 s vs 1898 s).
+  Shells above SIMINT_MAXAM still fall back.  This Simint has no second
+  derivatives (the generator only has ostei_deriv1) so Hessians use
+  NWChem's own second derivatives; rebuilding cannot change that.
+- Known pre-existing, not Simint: the QA harness renames the input to mynewinput.nw when USE_SIMINT* is
+  set, which breaks tests that hard-code the file stem
+  (ch3oh-transden: civecs file name).  "scf freq" after a "dft gradient"
+  with a cd basis in one input fails even without Simint (persistent
+  rtdb cando_txs false).
+
+Verification record (QA and first fuzz rounds: MAXAM=3 library; see fuzz round 5 below for MAXAM=5)
+-----------------------------------------------------------------------
+Full QA (311 jobs from doqmtests.mpi, np=2, 3600 s limit per job):
+ prefer mode: all tests that finish pass except those failing identically
+  with default dispatch (pyqa3, oh2, dft_nio_r2scan,
+  dft_pt13_spinsetf, ecp_freq, chem_library_h4_sto6g_0.000) and the
+  harness-name artifact ch3oh-transden.  ~21 large jobs hit the time
+  limit (most also in Simint-only mode; hess_nh3 and h2o2-prop-notrans
+  were slower with prefer only because of the MAXAM=3 fallback).
+ Simint-only mode: everything passes except Hessian/freq tests (intdd,
+  pre-existing), the same pre-existing failures, and time limits.
+Fuzz (contrib/simint_fuzz, prefer vs default): 260 cases seed 5xx: 233 ok /
+ 23 skip / 4 marginal; 390 cases seed 404: 345 ok / 37 skip / 2 marginal
+ (<=1.6e-8 Eh) / 6 "crash" = 4 prefer timeouts on g-function gradients
+ (slow, see above) + 2 COSMO solver stagnation cases.  No genuine
+ Simint mismatch remains.  Bugs found by this process and fixed are the
+ invariants listed above.
+
+Fuzz round 5 (MAXAM=5 library, 300 cases, seed 505, np=1): 269 ok / 25 skip
+ / 6 flagged / 0 crash.  The flagged cases are random synthetic bases
+ (ill-conditioned, <=7.6e-8 Eh) and one cdfit case at 9.8e-9; case 0181
+ (3e-6) is a different SCF state: with an hcore guess default and prefer
+ agree to 1e-12.  With MAXAM=5 no g-function case falls back.  The full
+ 311-test QA was NOT repeated with the MAXAM=5 binary; only hess_nh3 and
+ h2o2-prop-notrans (timing, completed) and the fuzz were.
+
+Final verification (MAXAM=5 library, general contractions, direct intd_2e4c
+callers, 1e derivatives, int_1cg/int_norm_2c):
+ Full QA, prefer mode, np=2, 3600 s limit: every job that finished within
+  the limit passes (esp matches its reference); the heaviest jobs (e.g.
+  h2o2-response) hit the time limit.  New tests: simint_prefer_roos
+  (Roos ANO general contractions, SCF + cd-fit DFT gradient).
+ Fuzz round 6 (320 cases, seed 606, new 'roos' kind): 284 ok / 30 skip /
+  5 marginal (random synthetic bases <=4e-7 Eh, one cdfit case at 1.3e-7
+  from the hf1sp accuracy issue, identical with the previous binary) /
+  1 SCF-convergence-edge case (energies agree to 1.8e-9).  All 24 roos
+  cases agree.
+
+Tests: QA/tests/simint_prefer_* (ccsdt, grad, charges, ecp, mixed, roos).
+They need a USE_SIMINT=y build and are run by doqmtests.mpi when USE_SIMINT
+is set in the environment; runtests.mpi.unix does not add the Simint-only
+cando_* directives to them.
 
 
 ==========OLD CONTENT (TO BE REMOVED) ====
@@ -89,5 +324,3 @@ _GNUInstallDirs_LAST_CMAKE_INSTALL_PREFIX:INTERNAL=/home/edo/apps/simint8.instal
 SIMINT_MAXAM:STRING=2
 //Maximum derivative level
 SIMINT_MAXDER:STRING=0
-
-

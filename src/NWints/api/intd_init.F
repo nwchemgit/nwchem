@@ -150,6 +150,9 @@ c::functions
       external int_rel_init
       logical  texas_check_basis_ok
       external texas_check_basis_ok
+      logical  nwcsim_initdone
+      external nwcsim_initdone
+      logical lcam_sim
 c::passed
       integer rtdb        ! [input] run time data base handle
       integer nbas        ! [input] number of basis sets to be used
@@ -213,6 +216,26 @@ c
       def_cando_txs   = .false.
       def_cando_hnd   = .false.
       def_cando_sim   = .false.
+      prefer_sim      = .false.
+      if (rtdb_get(rtdb,'int:prefer_simint',MT_LOG,1,status)) then
+        prefer_sim = status
+      endif
+c     Range-separated (CAM/LC) hybrids need attenuated 2e integrals,
+c     which only NWChem's own code provides (xc_setcamparam turns Texas
+c     off for them for the same reason): never prefer Simint then.
+      if (prefer_sim) then
+        if (rtdb_get(rtdb,'dft:cam_exch',MT_LOG,1,lcam_sim)) then
+          if (lcam_sim) then
+            prefer_sim = .false.
+            if (ga_nodeid().eq.0 .and. oprint) then
+              write(luout,*)
+     &         ' intd_init: int:prefer_simint ignored for CAM/LC'//
+     &         ' functionals'
+              call util_flush(luout)
+            endif
+          endif
+        endif
+      endif
 c
       if (rtdb_get(rtdb,'int:cando_sp',MT_LOG,1,status)) then
         user_cando_sp = .true.
@@ -387,6 +410,22 @@ c
 c     empty if clause to avoid the call to nwcsim_init
       elseif (.not.(user_cando_sim.and.(.not.def_cando_sim))) then
          call nwcsim_init(rtdb,nbas,bases,1)
+      endif
+c     int:prefer_simint: make sure Simint is set up with derivative
+c     work space even though Texas/NW stay enabled
+c     (nwcsim_init is called even if Simint is already up, to re-apply
+c     its scratch size after exactd_mem; skipped when Simint was switched
+c     off, e.g. NESC2E turns cando_sim off above.)
+      if (prefer_sim) then
+#ifdef USE_SIMINT
+#ifdef SIMINT_GRADIENT
+        if (.not.(user_cando_sim.and.(.not.def_cando_sim)))
+     &      call nwcsim_init(rtdb,nbas,bases,1)
+#endif
+#else
+        call errquit('intd_init: int:prefer_simint needs USE_SIMINT=y',
+     &      911,INT_ERR)
+#endif
       endif
       call hnd_initd(bases,nbas)
 c

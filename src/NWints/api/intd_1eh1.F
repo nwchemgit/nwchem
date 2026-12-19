@@ -131,6 +131,7 @@ cc AJL/End
 #include "bas_exndcf_dec.fh"
 #include "bas_ibs_dec.fh"
 #include "rel_nwc.fh"
+#include "candoP.fh"
 c::external subroutines used
 c... errquit
 c::functions
@@ -164,7 +165,9 @@ c::local
 c
       logical any_spherical
       logical orel, oirel, ojrel, oNR
-      logical ohnd_ok, onw_ok,osim_ok
+      logical ohnd_ok, onw_ok,osim_ok,osim1d
+      logical nwcsim_1eh1d_ok
+      external nwcsim_1eh1d_ok
       integer i_nbf_x, j_nbf_x
       integer i_nbf_s, j_nbf_s
       integer nint_x, nint_s
@@ -280,6 +283,12 @@ c
      &    .and. (.not.geom_any_finuc (jgeom))
       onw_ok = cando_nw(i_basis,ish,0) .and. cando_nw(j_basis,jsh,0)
       osim_ok = cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
+c     int:prefer_simint: derivative 1e integrals from Simint's 1e
+c     integrals (angular momentum ladder); no finite nuclei
+      osim1d = prefer_sim .and. osim_ok .and. (.not.orel)
+     &    .and. (.not.geom_any_finuc (igeom))
+     &    .and. (.not.geom_any_finuc (jgeom))
+      if (osim1d) osim1d = nwcsim_1eh1d_ok(ibas,ish,jbas,jsh)
 c        
       if (orel) then
         call rel_oneld (
@@ -297,6 +306,10 @@ c........................     doS   doT  doV    canAB
      &      scr,Ta,H1a,nint,.false.,doT,.true.,.false.,onw_ok,
 c...........       nonrel dryrun
      &      ohnd_ok,oNR,.false.,scr,lscr,rel_dbg,rel_typ)
+      else if (osim1d) then
+        call nwcsim_1eh1d(ibas,ish,jbas,jsh,ncenter(igeom),
+     &      coords(1,1,igeom),charge(1,igeom),iatom,jatom,doT,
+     &      nint,H1a,Ta)
 c     send it here for SImint bit
       else if (onw_ok.or.osim_ok) then
         call hf1d(

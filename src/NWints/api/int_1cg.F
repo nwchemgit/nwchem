@@ -35,11 +35,14 @@ c:tex-\end{verbatim}
 #include "bas_ibs_dec.fh"
 #include "int_nbf.fh"
 #include "util.fh"
+#include "candoP.fh"
 c::external subroutines used
 c... errquit
 c::functions
       logical cando_nw_1e
       logical cando_nw
+      logical cando_sim
+      external cando_sim
       logical int_chk_init
       logical int_chk_sh
       external int_chk_init
@@ -87,7 +90,9 @@ c
       i_cent  = (sf_ibs_cn2ce(ish,ibas))
       i_geom  = ibs_geom(ibas)
 c
-      if (cando_nw_1e(i_basis,ish,0)) then
+      if (prefer_sim .and. cando_sim(i_basis,ish,0)) then
+        call nwcsim_1cg(ibas,ish,G1e,l1g)
+      elseif (cando_nw_1e(i_basis,ish,0)) then
         call int_hf1sp(
      &        coords(1,i_cent,i_geom),
      &        dbl_mb(mb_exndcf(i_iexp,ibas)),

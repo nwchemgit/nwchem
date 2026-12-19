@@ -635,6 +635,13 @@ let "myexit+=$?"
 let "myexit+=$?"
 ./runtests.mpi.unix procs $np dft_napht_masvp
 let "myexit+=$?"
+# int:prefer_simint, needs a build with USE_SIMINT=y
+if [[ ! -z "${USE_SIMINT}" ]]; then
+./runtests.mpi.unix procs $np simint_prefer_ccsdt simint_prefer_charges simint_prefer_ecp
+let "myexit+=$?"
+./runtests.mpi.unix procs $np simint_prefer_grad simint_prefer_mixed simint_prefer_roos
+let "myexit+=$?"
+fi
 #--- if we only want quick tests get out now!
 if [[ "$what" == "fast" ]]; then
     echo

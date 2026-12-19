@@ -905,6 +905,10 @@ c::local
       integer basis, mytype, ucont
       logical nwcsim_initdone
       external nwcsim_initdone
+      integer nwcsim_maxam
+      external nwcsim_maxam
+      logical nwcsim_basis_registered
+      external nwcsim_basis_registered
 c
 #include "bas_ibs_sfn.fh"
 #ifdef USE_SIMINT
@@ -919,6 +923,11 @@ c
       cando_sim = .true.
 c
       basis = basisin + BASIS_HANDLE_OFFSET
+c     basis must have been handed to nwcsim_init
+      if (.not.nwcsim_basis_registered(basis)) then
+        cando_sim = .false.
+        return
+      endif
 c
 c check shell range
       if (ish.lt.0 .or. ish.gt.ncont_tot_gb(basis))
@@ -929,7 +938,8 @@ c.... check ish
       if (ish.gt.0) then
         ucont  = (sf_ibs_cn2ucn(ish,basis))
         mytype = infbs_cont(CONT_TYPE,ucont,basis)
-        cando_sim = cando_sim .and.(mytype.gt.-1) 
+        cando_sim = cando_sim .and.(mytype.gt.-1)
+     &       .and.(mytype.le.nwcsim_maxam())
       endif
 c
 c.... check jsh
@@ -937,6 +947,7 @@ c.... check jsh
         ucont  = (sf_ibs_cn2ucn(jsh,basis))
         mytype = infbs_cont(CONT_TYPE,ucont,basis)
         cando_sim = cando_sim .and.(mytype.gt.-1)
+     &       .and.(mytype.le.nwcsim_maxam())
       endif
 c
 c     add check if ish and jsh are stored in c_simint_shell
