@@ -6,12 +6,18 @@
 #   LIBCINT_VERSION   release to fetch (default 6.2.1)
 #   LIBCINT_SRC       use an existing source tree instead of downloading
 #   CC                C compiler (should be the one used for NWChem)
-#   CMAKE             cmake to use (otherwise the one in PATH, otherwise
-#                     one is downloaded by libext_utils/cmake.sh)
+#   CMAKE             cmake to use (otherwise the one in PATH)
 set -e
 mypwd=$(pwd)
-source ../../../libext/libext_utils/cmake.sh
-cd "$mypwd"
+if [[ -z "${CMAKE}" ]]; then
+    CMAKE=cmake
+fi
+if [[ -z "$(command -v ${CMAKE})" ]]; then
+    echo "ERROR: USE_LIBCINT=y needs cmake to build libcint, but cmake was not found." >&2
+    echo "Install cmake (e.g. apt install cmake, brew install cmake, or" >&2
+    echo "https://cmake.org/download/), or set CMAKE to its path, and rebuild." >&2
+    exit 1
+fi
 LIBCINT_VERSION=${LIBCINT_VERSION:-6.2.1}
 if [ -z "${LIBCINT_SRC}" ]; then
     TAR_NAME=libcint-${LIBCINT_VERSION}.tar.gz
@@ -28,14 +34,6 @@ if [ -z "${LIBCINT_SRC}" ]; then
     rm -rf libcint-src; mkdir libcint-src
     tar xzf "${TAR_NAME}" -C libcint-src --strip-components=1
     LIBCINT_SRC=$mypwd/libcint-src
-fi
-if [[ -z "${CMAKE}" ]]; then
-    if [[ -z "$(command -v cmake)" ]]; then
-        get_cmake_release ../../../libext/libext_utils
-        cd "$mypwd"
-    else
-        CMAKE=cmake
-    fi
 fi
 [ -z "${CC}" ] && CC=cc
 rm -rf libcint_build libcint_install

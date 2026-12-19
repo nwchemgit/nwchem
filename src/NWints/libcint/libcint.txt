@@ -23,7 +23,7 @@ libcint_source/libcint_install.  Environment variables:
                     libcint_install, or LIBCINT_HOME points to it)
    LIBCINT_HOME     install prefix to link against (lib/libcint.a,
                     include/cint.h)
-   CC, CMAKE        compiler / cmake as for Simint
+   CC, CMAKE        compiler / cmake; cmake is not downloaded, the build stops with an error if it is missing
 
 Disk and build time are small (about 15 s).
 
