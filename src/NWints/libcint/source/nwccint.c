@@ -1,3 +1,4 @@
+#ifdef USE_LIBCINT
 /*
  * C glue between NWChem and libcint (https://github.com/sunqm/libcint).
  *
@@ -812,3 +813,4 @@ int nwccint_c_mpole(int a, int b, int lval, const double *cen, int pole_mid, dou
   free(raw);
   return 1;
 }
+#endif /* USE_LIBCINT */
