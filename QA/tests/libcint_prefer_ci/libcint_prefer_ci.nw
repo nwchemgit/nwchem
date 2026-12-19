@@ -1,0 +1,32 @@
+echo
+title "libcint with the other integral codes turned off"
+# Needs a build with USE_LIBCINT=y.
+# Gradients when int:cando_txs and int:cando_nw are false, so that every
+# integral, the overlap and kinetic derivatives included, comes from
+# libcint (or from Simint in a build that has it, which this input does
+# not use because int:prefer_cint is set).  The values are those of the
+# same input without the rtdb switches.
+start libcint_prefer_ci
+
+geometry units angstrom noautosym
+ O 0.0 0.0 0.0
+ H 0.0 0.76 0.59
+ H 0.0 -0.76 0.59
+end
+
+basis "ao basis" spherical
+ * library cc-pvdz
+end
+
+set int:prefer_cint t
+set int:cando_txs f
+set int:cando_nw f
+
+task scf gradient
+
+dft
+ xc pbe0
+ grid fine
+ convergence density 1e-8
+end
+task dft gradient
