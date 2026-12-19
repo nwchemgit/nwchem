@@ -840,7 +840,8 @@ c     d/dB, d/dC (see nwccint.c)
       implicit none
 #include "errquit.fh"
       integer rtdb,nbas,bases(*),num_der
-      call errquit('libcint is not in this build of NWChem',0,CAPMIS_ERR)
+      call errquit('libcint is not in this build of NWChem',0,
+     &     CAPMIS_ERR)
       end
       subroutine nwccint_terminate()
       end
@@ -922,6 +923,7 @@ c     d/dB, d/dC (see nwccint.c)
       subroutine nwccint_stub()
       implicit none
 #include "errquit.fh"
-      call errquit('libcint is not in this build of NWChem',0,CAPMIS_ERR)
+      call errquit('libcint is not in this build of NWChem',0,
+     &     CAPMIS_ERR)
       end
 #endif
