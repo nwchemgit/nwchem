@@ -170,6 +170,9 @@ c::local
       integer jbas, Lj, j_prim, j_gen, j_iexp, j_icfp, j_cent, j_geom
       integer ucont
       integer l_int, ij_int, ij_int_x, num_int
+      logical ocint_ok
+      logical cando_cint, nwccint_dd_on
+      external cando_cint, nwccint_dd_on
       integer lpole
       logical inline_chk_sh      
 c
@@ -256,6 +259,12 @@ c
      &      (l_int*ij_int_x)
         call errquit('int_mpolel: lmpint too small ',911, INT_ERR)
       endif
+c     int:prefer_cint: libcint multipoles up to the octupole
+      ocint_ok = nwccint_dd_on(64).and.cando_cint(i_basis,ish,0)
+     &    .and.cando_cint(j_basis,jsh,0).and.(lval.le.3)
+      if (ocint_ok) then
+        call nwccint_mpole(ibas,ish,jbas,jsh,lval,centerl,.false.,MP)
+      else
       call hf3ois(
      &    coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),
      &    dbl_mb(mb_exndcf(i_icfp,ibas)),i_prim, Li,
@@ -265,6 +274,7 @@ c
      &    DCcoeff, 1,  lval,
 c.....................TriDiag..DryRun
      &    MP,(l_int*ij_int_x),.false.,.false.,scr,lscr)
+      endif
       num_mpint = num_int
       if (any_spherical) then
         if (Li.eq.-1) i_gen = 1

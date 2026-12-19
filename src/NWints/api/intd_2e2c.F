@@ -23,6 +23,7 @@ c basic api routine to generate 4 center two electron integral derivatives
 c 
 #include "bas.fh"
 #include "errquit.fh"
+#include "candoP.fh"
 #include "nwc_const.fh"
 #include "basP.fh"
 #include "basdeclsP.fh"
@@ -93,9 +94,12 @@ c::local
       integer jnp, jgen, jexp, jcf, jtype, jatom
       logical cando_nw
       logical cando_sim
+      logical cando_cint
       external cando_nw
       external cando_sim
+      external cando_cint
       logical  status_nw,status_sim
+      logical status_cint
 c
 #include "bas_exndcf_sfn.fh"
 #include "bas_ibs_sfn.fh"
@@ -154,9 +158,19 @@ c... new logic
       status_nw  =
      &    cando_nw(brain,ish,0).and.cando_nw(ketin,jsh,0) 
       status_sim = cando_sim(brain,ish,0).and.cando_sim(ketin,jsh,0)
+c     int:prefer_simint: use Simint ahead of NWChem's own code
+#ifdef SIMINT_GRADIENT
+      if (prefer_sim .and. status_sim) status_nw = .false.
+#endif
 
 c
-      if(status_nw) then
+      status_cint = cando_cint(brain,ish,0).and.cando_cint(ketin,jsh,0)
+      if (status_cint) then
+        call nwccint_hf2d_2c(
+     &        bra,ish,
+     &        ket,jsh,
+     &        nint, eri, leri, scr, lscr)
+      else if(status_nw) then
       call hf2d(
      &       coords(1,iatom,ab_geom),dbl_mb(mb_exndcf(iexp,bra)),
      &       dbl_mb(mb_exndcf(icf,bra)),inp,igen,itype,iatom,

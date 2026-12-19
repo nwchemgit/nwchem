@@ -66,12 +66,15 @@ c
      &       lscr, scr, leri, eri)
 c:tex-\end{verbatim}
       implicit none
+      logical nwccint_dd_on
+      external nwccint_dd_on
 c
 c basic api routine to generate a block of two electron integrals
 c eri = <bra_g(ish).bra_g(jsh) | ket_g(ksh).ket_g(lsh)>
 c
 #include "bas.fh"
 #include "errquit.fh"
+#include "candoP.fh"
 #include "nwc_const.fh"
 #include "apiP.fh"
 #include "basP.fh"
@@ -94,10 +97,12 @@ c::functions
       logical cando_sp
       logical cando_txs
       logical cando_sim
+      logical cando_cint
       external cando_nw
       external cando_sp
       external cando_txs
       external cando_sim
+      external cando_cint
 #define PERF_NORMAL
 #if defined(PERF_NORMAL)
       logical int_chk_sh
@@ -132,6 +137,7 @@ c.txs
       double precision q4
       integer nint
       logical dum_log
+      logical status_cint
       logical status_sp, status_nw, status_txs, status_gen,
      L     status_sim
       integer texas_ang_limit
@@ -242,6 +248,12 @@ c... stat rel
      &    .and. (brain .eq. ketin) .and. (brain .eq. ao_bsh)
 c... stat sim
       status_sim = cando_sim(brain,ish,jsh).and.cando_sim(ketin,ksh,lsh)
+c     set int:prefer_simint t: try Simint before SP/texas/NW
+      if (prefer_sim .and. status_sim .and. .not.status_rel) then
+        status_sp  = .false.
+        status_txs = .false.
+        status_nw  = .false.
+      endif
 c
 c  The following 4 lines are to take care of compiler warnings.
 c
@@ -278,7 +290,15 @@ c
         status_rel = status_rel .and. (bra_rel .or. ket_rel)
       end if
 c
-      if (status_sp) then
+c... int:prefer_cint: libcint first, wherever it can do the shells
+      status_cint = nwccint_dd_on(32).and.cando_cint(brain,ish,jsh)
+     &    .and.cando_cint(ketin,ksh,lsh)
+     &    .and..not.status_rel
+      if (status_cint) then
+        any_spherical = bas_spherical(bra).or.bas_spherical(ket)
+        call nwccint_hf2(bra,ish,jsh,ket,ksh,lsh,
+     &        nint, eri, leri, scr, lscr)
+      else if (status_sp) then
 c
         call genr70(
      &         brain,ish,coords(1,a_cent,ab_geom),

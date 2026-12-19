@@ -51,6 +51,7 @@ c:tex-\end{verbatim}
       implicit none
 #include "bas.fh"
 #include "errquit.fh"
+#include "candoP.fh"
 #include "nwc_const.fh"
 #include "basP.fh"
 #include "basdeclsP.fh"
@@ -91,6 +92,10 @@ c:tex-\begin{verbatim}
 c:tex-\end{verbatim}
 c::local
       logical status_sp, status_txs
+      logical cando_sim
+      external cando_sim
+      logical cando_cint
+      external cando_cint
       logical braket, shells_ok
 #if defined(INT_LIMIT_CHECK)
       logical allshl, ignore_ij_kl
@@ -125,6 +130,25 @@ c
       status_txs = cando_txs(brain, ish, jsh) .and.
      &    cando_txs(ketin, ksh, lsh)          .and.
      &    brain.eq.ketin                                 ! right now texas uses only one basis
+c
+c     set int:prefer_simint t: let int_2e4c use Simint (it decides per
+c     quartet), so do not intercept with SP/texas here
+      if (prefer_sim) then
+        if (cando_sim(brain, ish, jsh) .and.
+     &      cando_sim(ketin, ksh, lsh)) then
+          status_sp  = .false.
+          status_txs = .false.
+        endif
+      endif
+c     set int:prefer_cint t: let int_2e4c use libcint (it decides per
+c     quartet), so do not intercept with SP/texas here
+      if (prefer_cint) then
+        if (cando_cint(brain, ish, jsh) .and.
+     &      cando_cint(ketin, ksh, lsh)) then
+          status_sp  = .false.
+          status_txs = .false.
+        endif
+      endif
 c
       if (status_txs .and. (.not.status_sp)) then
         roff(1) = 0.0d00

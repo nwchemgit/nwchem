@@ -121,6 +121,9 @@ c
      &        call errquit('hess_init: int_norm_2c failed', 208,
      &       INT_ERR)
       endif
+c     the libcint copy of the contraction data predates the
+c     normalization above
+      call nwccint_reinit(rtdb,nbasis,basis_list)
 c
 c Are we using symmetry?  Assume not!
 c

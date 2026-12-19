@@ -117,6 +117,8 @@ c
      &       nint,H1a,Ta,ecp_channel)
 cc AJL/End
       implicit none
+      logical nwccint_dd_on
+      external nwccint_dd_on
 #include "stdio.fh"
 #include "errquit.fh"
 #include "apiP.fh"
@@ -131,14 +133,19 @@ cc AJL/End
 #include "bas_exndcf_dec.fh"
 #include "bas_ibs_dec.fh"
 #include "rel_nwc.fh"
+#include "candoP.fh"
 c::external subroutines used
 c... errquit
 c::functions
       logical cando_hnd_1e
       logical cando_nw
       logical cando_sim
+      logical cando_cint
+      logical nwccint_1eh1d_ok
       external cando_hnd_1e
       external cando_sim
+      external cando_cint
+      external nwccint_1eh1d_ok
 c::passed
       integer i_basis   ! [input] ish basis set handle
       integer ish       ! [input] ``i'' contraction index
@@ -164,7 +171,10 @@ c::local
 c
       logical any_spherical
       logical orel, oirel, ojrel, oNR
-      logical ohnd_ok, onw_ok,osim_ok
+      logical ohnd_ok, onw_ok,osim_ok,osim1d
+      logical nwcsim_1eh1d_ok
+      external nwcsim_1eh1d_ok
+      logical ocint_ok
       integer i_nbf_x, j_nbf_x
       integer i_nbf_s, j_nbf_s
       integer nint_x, nint_s
@@ -280,8 +290,27 @@ c
      &    .and. (.not.geom_any_finuc (jgeom))
       onw_ok = cando_nw(i_basis,ish,0) .and. cando_nw(j_basis,jsh,0)
       osim_ok = cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
+c     int:prefer_simint: derivative 1e integrals from Simint's 1e
+c     integrals (angular momentum ladder); no finite nuclei
+      osim1d = prefer_sim .and. osim_ok .and. (.not.orel)
+     &    .and. (.not.geom_any_finuc (igeom))
+     &    .and. (.not.geom_any_finuc (jgeom))
+      if (osim1d) osim1d = nwcsim_1eh1d_ok(ibas,ish,jbas,jsh)
 c        
-      if (orel) then
+c     int:prefer_cint: libcint 1e derivatives (bare kinetic and point
+c     nuclei; the ECP part is added below as usual)
+      ocint_ok = nwccint_dd_on(8).and.cando_cint(i_basis,ish,0)
+     &    .and.cando_cint(j_basis,jsh,0)
+     &    .and. (.not.orel) .and. (.not.geom_any_finuc(igeom))
+     &    .and. (.not.geom_any_finuc(jgeom))
+      if (ocint_ok) ocint_ok = nwccint_1eh1d_ok(ncenter(igeom),
+     &    charge(1,igeom),coords(1,1,igeom))
+      if (ocint_ok) then
+        call nwccint_1eh1d(ibas,ish,jbas,jsh,ncenter(igeom),
+     &      ncenter(igeom),coords(1,1,igeom),charge(1,igeom),
+     &      iatom,jatom,doT,nint,
+     &      H1a,Ta)
+      elseif (orel) then
         call rel_oneld (
      &      coords(1,iatom,igeom),
      &      dbl_mb(mb_exndcf(iexp,ibas)),
@@ -297,6 +326,10 @@ c........................     doS   doT  doV    canAB
      &      scr,Ta,H1a,nint,.false.,doT,.true.,.false.,onw_ok,
 c...........       nonrel dryrun
      &      ohnd_ok,oNR,.false.,scr,lscr,rel_dbg,rel_typ)
+      else if (osim1d) then
+        call nwcsim_1eh1d(ibas,ish,jbas,jsh,ncenter(igeom),
+     &      coords(1,1,igeom),charge(1,igeom),iatom,jatom,doT,
+     &      nint,H1a,Ta)
 c     send it here for SImint bit
       else if (onw_ok.or.osim_ok) then
         call hf1d(

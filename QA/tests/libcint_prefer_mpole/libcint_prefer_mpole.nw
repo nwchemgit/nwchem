@@ -1,0 +1,37 @@
+echo
+title "Multipole integrals with libcint via int:prefer_cint"
+# Needs a build with USE_LIBCINT=y.
+# Dipole, quadrupole and octupole analysis of an SCF density in a
+# cc-pVTZ basis (up to f functions), spherical and Cartesian, with
+# the multipole integrals done by libcint.  The values are those of
+# the same input without the rtdb switch.
+start libcint_prefer_mpole
+
+geometry units angstrom noautosym
+ O 0.0 0.1 0.1173
+ H 0.2 0.7572 -0.4692
+ H 0.1 -0.7572 -0.5692
+end
+
+basis "ao basis" spherical
+ * library cc-pvtz
+end
+
+set int:prefer_cint t
+
+scf
+ thresh 1e-10
+ tol2e 1e-12
+end
+
+property
+ dipole
+ quadrupole
+ octupole
+end
+task scf property
+
+basis "ao basis" cartesian
+ * library cc-pvtz
+end
+task scf property

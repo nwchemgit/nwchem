@@ -1,0 +1,262 @@
+libcint integral back end for NWChem
+=====================================
+
+libcint (https://github.com/sunqm/libcint, Apache-2.0, Qiming Sun) is an
+analytic Gaussian integral library with a uniform C API, thread safe,
+supporting angular momenta up to l = 15 and general contractions.  This
+directory wires it into NWChem as an additional integral code.  It is
+never the default: it is compiled in with USE_LIBCINT=y and used only
+when the input says so.
+
+1. Build
+--------
+   export USE_LIBCINT=y            (mandatory)
+   cd $NWCHEM_TOP/src/NWints
+   make
+   cd ..; make link
+
+libcint_source/build_libcint.sh downloads libcint (LIBCINT_VERSION,
+default 6.2.1), builds a static library with cmake and installs it in
+libcint_source/libcint_install.  Environment variables:
+   LIBCINT_SRC      use an existing source tree
+   LIBCINT_SKIPBLD  do not build libcint (library already in
+                    libcint_install, or LIBCINT_HOME points to it)
+   LIBCINT_HOME     install prefix to link against (lib/libcint.a,
+                    include/cint.h)
+   CC, CMAKE        compiler / cmake; cmake is not downloaded, the build stops with an error if it is missing
+
+Disk and build time are small (about 15 s).
+
+2. Use
+------
+   set int:prefer_cint t
+
+libcint is then tried first, per shell quartet/triplet/pair, wherever it
+can do the job; everything else (SP shells, ECP, spin-orbit, finite
+nuclei, relativistic, ...) is done by the usual codes in the same run.
+Without USE_LIBCINT=y the flag has no effect.
+When libcint is active the output contains "Using libcint integral
+package".  NWCCINT_STATS=1 in the environment prints, at termination of
+each integral initialisation, how many calls each libcint entry point
+got (stderr) -- the quickest check that libcint really did the work.
+
+QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
+"set int:prefer_cint t" in front of every input).
+
+3. What goes to libcint (src/NWints/api, gate = cando_cint())
+------------------------------------------------------------
+ entry point                      libcint code
+ int_2e4c, int_l2e4c, intb_*      nwccint_hf2     int2e_cart
+ int_2e3c                         nwccint_hf2_3c  int3c2e_cart
+ int_2e2c                         nwccint_hf2_2c  int2c2e_cart
+ intd_2e4c, intbd_*               nwccint_hf2d    int2e_ip1_cart (x3)
+ intd_2e3c                        nwccint_hf2d_3c int3c2e_ip1/ip2_cart
+ intd_2e2c                        nwccint_hf2d_2c int2c2e_ip2_cart
+ int_1estv (S, T, V)              nwccint_hf1     int1e_ovlp/kin/nuc_cart
+                                  (only without ECP, spin-orbit, finite
+                                   nuclei, relativistic; V needs the
+                                   nuclei registered at init)
+ intd_1eh1 (1e derivatives)       nwccint_1eh1d   int1e_ipkin_cart,
+                                                  int1e_iprinv_cart
+ intd_1eov, intd_1eke (S and T    nwccint_1esd    int1e_ipovlp_cart,
+ first derivatives)                               int1e_ipkin_cart
+ intd_1epot (derivatives with     nwccint_1eh1d   same, with the Bq centres
+ Bq charges)                                      added to the nuclei
+ intd_1epot_cosmo                 nwccint_1ecosd  int1e_iprinv_cart
+ intb_init4c / intbd_init4c       skip the Texas blocking when
+                                  prefer_cint, so the per-quartet route
+                                  (and thus libcint) is taken
+ int_1eefc, int_1eefc1, int_1efde  nwccint_1epot    int1e_rinv_cart, summed
+ (COSMO, Bq, FDE potentials; V                    over the charges
+ only, no finite nuclei)
+ intdd_2e4c / 2e3c / 2e2c         intdd_cint       int2e_ipip1/ipvip1/ip1ip2
+ (2e second derivatives)                           (and the 3c and 2c
+                                                  versions)
+ intbdd_init4c / intbdd_2e4c      one quartet per call through intdd_2e4c
+ intdd_1eov, intdd_1eh1           nwccint_1edd    int1e_ipipovlp/ipovlpip,
+ (S, T+V second derivatives)                      ipipkin/ipkinip,
+                                                  ipiprinv/iprinvip
+ int_mpole, int_mpolel            nwccint_mpole   int1e_ovlp/r/rr/rrr_cart
+ (multipoles, L = 0..3)                           (L > 3 and relativistic
+                                                  use the usual code)
+ every 2e entry point above       nwccint_rs_set  Coulomb attenuation, see 4
+ cando_cint(basis,ish,jsh) is false for SP shells (type -1) and when
+ libcint is not initialised.  General contractions (ANO/Roos) and l up to
+ 15 are handled natively by libcint.
+
+Not done by libcint: ECP and spin-orbit integrals (libcint has no ECP
+integral code at all; PySCF's ECP integrals live in PySCF), the velocity
+dipole (int_dipvel), multipoles above the octupole, and the relativistic
+integrals.  These use NWChem's own code.
+
+4. Design (follows the Simint interface)
+----------------------------------------
+- nwccint_init (called from int_init/intd_init when prefer_cint) registers
+  every shell of every basis (nwccint_shell) and the nuclei
+  (nwccint_atom) in the C tables atm/bas/env of src/NWints/libcint/source/
+  nwccint.c; cint_sh(ish,basis) maps NWChem shells to libcint shells.
+  nwccint_terminate (int_term/intd_term) frees everything.
+- Cartesian blocks are computed and NWChem's own spcart transformation
+  does the spherical transformation, exactly as for Simint.
+- Coefficients: NWChem's bas_get_coeff are for plain x^a y^b z^c exp(-a r^2)
+  primitives.  libcint multiplies s and p functions by sqrt((2l+1)/(4 pi));
+  nwccint_shell divides the coefficients by that factor for l = 0, 1.
+- Block order: NWChem's blocks have the last shell fastest, libcint's the
+  first.  The 4c/3c/2c integrals are symmetric under reversal of the shell
+  list, so shells are handed to libcint in reverse order and no copy is
+  needed.  Within a shell the function index is (contraction-1)*ncart +
+  component in both.
+- Derivatives: libcint's "ip" integrals differentiate the basis function
+  with respect to the electron coordinate, i.e. -d/dcentre, so blocks are
+  multiplied by -1.  NWChem wants eri(nint,3,4); libcint differentiates the
+  first function only, which for most centres is not NWChem's fastest
+  index, so nwccint_eri4d uses another shell order plus a permutation, and
+  gets the last centre from translational invariance.  The result is in
+  NWChem's own layout, so intd_2e4c continues with the usual
+  intd_sum/intd_2ec2s and the blocked callers use their normal unpacking.
+- 1e derivatives need the nuclear derivative of every charge: for each
+  charge <grad i|1/r_C|j> and <grad j|1/r_C|i> are computed; the charge
+  centre gets -(dA+dB).
+- Charges are stored as libcint FRAC_CHARGE_NUC.  libcint takes abs() of
+  the integer charge slot, which turned negative Bq charges into positive
+  ones (found by simint_prefer_charges).  Rule: never use CHARGE_OF.
+- Screened blocks (libcint returns 0) are zero-filled in C.
+- nwccint_nuc_match compares the point charges int_1estv is asked for with
+  the ones registered at init; if they differ (external charges added
+  elsewhere) libcint is not used for V.
+
+- Second derivatives are returned in the layout of the Texas code,
+  eri(78,nint): the ten centre pairs AA AB AC AD BB BC BD CC CD DD (6
+  components for a pair on the same centre, 9 otherwise).  libcint
+  supplies AA, AB, AC, BB, BC, CC; the pairs with D follow from
+  translational invariance (d_A+d_B+d_C+d_D = 0).  The 3c and 2c
+  versions compute the cross terms and get the diagonal ones the same
+  way.  The result is transformed to spherical functions by intdd_cint.
+- The T+V buffer of intdd_1eh1 is the one hnd_stvintdd fills: for every
+  atom (i|d2V|j), (di|dV|j), (i|dV|dj), then the V+T basis-centre
+  blocks.  d_C = -(d_A+d_B) gives the operator-centre terms.
+- hess_init calls int_normalize after intdd_init.  libcint keeps its own
+  copy of the contraction data, so int_normalize and int_norm_2c switch
+  libcint off (nwccint_terminate) and hess_init registers it again with
+  nwccint_reinit.  Without this the Hessian used the unnormalized
+  coefficients.
+- Optimizers: int2e (energies) is built at commit; the optimizers of the
+  derivative, second-derivative and 3c integrals are built on first use
+  and dropped at the next commit.  They made no measurable difference
+  on water cc-pVQZ/cc-pVTZ gradients and Hessians on one core (6.5 s vs
+  6.6 s, 5.9 s vs 5.9 s); larger systems were not timed.
+- The point-charge potentials are -sum_c q_c <i|1/r_c|j> with one
+  int1e_rinv call per charge.  int_1efde is wired the same way but no
+  test in QA/tests exercises it.
+- intd_1epot returns the derivatives with respect to the two basis
+  function centres and the nuclei; the Bq centres are sources of the
+  potential but their own derivative blocks are not stored (nout in
+  nwccint_c_1eh1d), as the callers do not read them.
+- intd_1epot_cosmo returns d/dA, d/dB and d/dC (all COSMO charges of one
+  atom move together).  When both shells sit on the same atom hf1d_cosmo
+  puts dA + dB in the first block and zeros in the second; nwccint_c_1ecosd
+  does the same, which the force loop in grad_hnd_cos depends on.
+- Coulomb attenuation (CAM/LC/HSE): NWChem keeps the state in case.fh
+  (doscreen, cam_alpha, cam_beta, cam_omega, cam_srhf).  nwccint_rs_set
+  passes it to the C layer before every 2e call.  With doscreen the
+  operator is alpha/r + beta erf(omega r)/r, or erfc(omega r)/r when
+  cam_srhf is set, exactly as hf2mkr builds it.  libcint takes omega from
+  env[PTR_RANGE_OMEGA] (omega > 0 selects erf(omega r)/r), one call per
+  operator, so a combination costs two calls (one when alpha = 0).  The
+  short-range operator is formed as 1/r - erf(omega r)/r: a first version
+  that passed a negative omega to libcint gave a total energy of -1.6e7 Ha
+  for HSE.  The wrappers around
+  all nine 2e integral functions (energies, first and second derivatives,
+  4c/3c/2c) share this code.
+- Multipoles: the pole integrals are the Cartesian monomials
+  (x-Cx)^a (y-Cy)^b (z-Cz)^c.  int_mpole returns the block as (i, pole, j)
+  with j fastest, int_mpolel as (i, j, pole) with the pole fastest; both
+  are followed by NWChem's own spcart_3ctran.  libcint's int1e_r, rr, rrr
+  take the origin from env[PTR_COMMON_ORIG].  Only L <= 3 is routed.
+- NWCCINT_DD_MASK (default 127) switches parts of the back end off to
+  locate a wrong integral: 1 2e second derivatives, 2 T+V second
+  derivatives, 4 overlap second derivatives, 8 first-derivative 1e,
+  16 S/T/V, 32 2e energies, 64 multipoles.
+
+5. Verification
+---------------
+See the end of this file.
+
+Verification record (libcint 6.2.1, gfortran, 64-bit integers)
+-------------------------------------------------------------
+- Energies: H2 (one s primitive per atom) -0.535738820253 = the analytic
+  value; water cc-pVDZ/cc-pVQZ and Roos ANO agree with Simint to 1e-12
+  and with the default codes to their own ~1e-9 Boys-function error.
+- Gradients (SCF, DFT with cd fit, ECP, mixed bases, Roos, Cartesian and
+  spherical): agree with the default code to the printed 1e-6.
+  QA/tests/libcint_prefer_{roos,ecp,mixed,grad,charges} are the saved cases.
+- Full QA (doqmtests.mpi, np=2, 3600 s limit, USE_CINT_PREFER=1): every test
+  that finished passes.  Not run: the ~28 heaviest jobs.  Two failures
+  (localize-ibo-aa/-allyl: basis created after int_init) were found and
+  fixed (cando_cint now declines bases not registered at init); both pass
+  with the fixed binary.
+- Fuzz (QA/cint_fuzz, prefer_cint vs default, 120 cases, seed 707, np=1):
+  109 ok, 11 skip (case itself unconvergeable), 0 mismatch, 0 crash.
+- Bugs found by this process (invariants): libcint takes abs() of the integer
+  charge slot (use FRAC_CHARGE_NUC); bases created after int_init must not
+  be sent to libcint; the Fortran integer kind must be converted to c_int at
+  every call.
+- Speed (cc-pVQZ water SCF gradient, one core): 8.3 s with prefer_cint,
+  8.8 s default.  Benzene cc-pVDZ (one core, SCF thresh 1e-8): SCF 5.6 s with prefer_cint,
+  3.1 s default; gradient 12.3 s against 3.9 s.  A perf profile of the
+  libcint run is dominated by libcint's own int2e_ip1 kernels
+  (CINTgout2e_int2e_ip1, CINTg0_2e, CINTnabla1i_2e: about 55 %), not by
+  the glue: libcint differentiates only the first shell, so a quartet
+  needs three int2e_ip1 calls (the fourth centre follows from translational
+  invariance) where the Texas code produces all twelve components in one
+  pass.  With small, low-l shells the default code is faster; the large-l
+  water case above is where libcint is on par.  libcint's integral optimizer is used for the 4c energies
+  only; derivative integrals and 3c/2c use none yet.
+- Second derivatives, optimizers and point charges (binary with all of
+  the above, np=2, 3600 s limit, USE_CINT_PREFER=1, the same 24 heaviest
+  tests skipped): 331 tests OK.  Not OK: ecp_freq (fails with the default
+  code too: new_fock cannot allocate its labels / intd_1eov finds no
+  integral code with int:txs:limxmem set), pyqa3 (no Python in the
+  build), esp (output matches its reference; the classifier misses it),
+  h2o2-response (time limit), o2_ccca.
+- Full QA again with the multipole, attenuation, point-charge derivative
+  and optimizer code (np=2, 3600 s limit, USE_CINT_PREFER=1, the same 24
+  heaviest tests skipped): 330 tests OK.  Not OK: ecp_freq and pyqa3 as
+  above, esp and h2o2-response as above, o2_ccca, and hess_nh3, which hit
+  the time limit with eight jobs sharing the machine and passes in 995 s
+  on four free cores.
+- Hessians (water cc-pVDZ, cc-pVTZ, Cartesian 6-31G*, np=1..4, libcint vs
+  default): largest difference 6e-11 to 2.3e-10 (the default code's Boys
+  error).  Analytic DFT Hessian (slater vwn_5, direct): 4.6e-9.
+- The 3c and 2c second derivatives (nwccint_eri3dd/eri2dd) are not
+  reached by any NWChem module: hess_check sends charge-density-fit
+  Hessians to finite differences, and with that guard removed the default
+  code stops in dftg_fitcd ("read failed").  They are checked at the C
+  level by QA/cint_fuzz/dd_fd_check.c against finite differences of the
+  3c and 2c integrals, all ten centre pairs: with h = 2e-3, 1e-3, 5e-4 the
+  largest error falls 2.4e-5, 6.0e-6, 1.5e-6 (3c) and 9.3e-6, 2.3e-6,
+  5.8e-7 (2c), i.e. by 4 per halving, for values up to 4.6.
+- Multipoles (water cc-pVTZ, spherical and Cartesian, dipole to octupole
+  analysis): all 300 printed values agree with the default to the printed
+  digits (8e-9, the default code's Boys error in the density).
+  libcint_prefer_mpole.
+- Coulomb attenuation (water cc-pVTZ, direct, energy and gradient): xcamb88
+  (alpha 0.19, beta 0.46 form), xwpbe long-range exact exchange and hse03
+  (short-range exchange) agree with the default to 2e-9 in energy and to
+  the printed digits in the gradient.  libcint_prefer_rs.  QA with
+  USE_CINT_PREFER=1 on the 28 tests that use CAM/LC/HSE functionals or
+  the property module (acr-camb3lyp-*, ch3f-lc-wpbe*, h2o-hse*,
+  h2o-camb3lyp-pol*, dft_*_wb97*, h2_bnl*, o2_bnl*, tddftgrad_n2*, ...):
+  all pass.
+- COSMO and Bq gradients (water cc-pVDZ, COSMO alone, and COSMO with two
+  Bq charges, np=2): identical to the default to the printed digits;
+  libcint_prefer_cosmo covers both.
+- int:cando_txs f with int:cando_nw f (QA/cint_fuzz "ci" configuration,
+  every integral from libcint): water cc-pVDZ SCF and PBE0 gradients and
+  Roos ANO PBE0 gradients agree with the default code to the printed
+  digits.  Before the overlap first derivatives (intd_1eov, intd_1eke)
+  were routed to libcint, cando_nw f sent them to the HONDO code, and in a
+  build that also contains Simint the combination cando_nw f, cando_txs f
+  selects Simint, so intbd_2e4c labelled libcint's derivative integrals in
+  Simint's layout.  libcint_prefer_ci covers both.  cint_fuzz, 4 cases:
+  dG(ci-ref) 0 (it was 13 for the Roos case).

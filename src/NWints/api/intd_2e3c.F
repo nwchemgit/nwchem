@@ -24,6 +24,7 @@ c basic api routine to generate 4 center two electron integral derivatives
 c 
 #include "apiP.fh"
 #include "errquit.fh"
+#include "candoP.fh"
 #include "bas.fh"
 #include "nwc_const.fh"
 #include "basP.fh"
@@ -45,9 +46,11 @@ c
       logical cando_nw
       logical cando_txs
       logical cando_sim
+      logical cando_cint
       external cando_nw
       external cando_txs
       external cando_sim
+      external cando_cint
 
 c::passed
       integer brain !< [Input] basis set handle for bra basis
@@ -114,6 +117,7 @@ c::local
       integer knp, kgen, kexp, kcf, ktype, katom
       integer nint_ck
       logical status_nw, status_txs, status_sim
+      logical status_cint
       logical ltransp
 c
 #include "bas_exndcf_sfn.fh"
@@ -177,6 +181,13 @@ c
       status_nw  =
      &    cando_nw(brain,ish,0).and.cando_nw(ketin,jsh,ksh) 
       status_sim = cando_sim(brain,ish,0).and.cando_sim(ketin,jsh,ksh)
+c     int:prefer_simint: use Simint ahead of NWChem's own code
+#ifdef SIMINT_GRADIENT
+      if (prefer_sim .and. status_sim) then
+        status_nw  = .false.
+        status_txs = .false.
+      endif
+#endif
 
 c
 c... new logic
@@ -186,7 +197,16 @@ c... new logic
         return
       endif
 c
-      if(status_nw) then
+      status_cint = cando_cint(brain,ish,0)
+     &    .and.cando_cint(ketin,jsh,ksh)
+      if (status_cint) then
+        call nwccint_hf2d_3c(
+     &        bra,ish,
+     &        ket,jsh,ksh,
+     &        nint_ck, eri, leri, scr, lscr)
+        call intd_sum(eri,nint,idatom,iatom,iatom,jatom,katom)
+        ltransp=.false.
+      else if(status_nw) then
       call hf2d(
      &       coords(1,iatom,ab_geom),dbl_mb(mb_exndcf(iexp,bra)),
      &       dbl_mb(mb_exndcf(icf,bra)),inp,igen,itype,iatom,

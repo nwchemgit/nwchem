@@ -1,0 +1,28 @@
+title "COSMO and external point charges with libcint via int:prefer_cint"
+# Needs a build with USE_LIBCINT=y.  Not part of doqmtests.
+# int:prefer_cint t sends the COSMO surface charge and Bq potentials to
+# libcint; the reference values are the default code's to about 1d-9.
+start libcint_prefer_cosmo
+echo
+geometry units angstrom noautosym
+ O 0.0 0.0 0.1173
+ H 0.0 0.7572 -0.4692
+ H 0.0 -0.7572 -0.4692
+end
+basis spherical
+ * library cc-pvdz
+end
+cosmo
+ dielec 78.4
+ do_gasphase false
+end
+bq
+ 1.5 0.3 0.2 -0.6
+ -1.2 0.9 1.1 0.4
+end
+set int:prefer_cint t
+scf
+ thresh 1e-10
+end
+task scf energy
+task scf gradient

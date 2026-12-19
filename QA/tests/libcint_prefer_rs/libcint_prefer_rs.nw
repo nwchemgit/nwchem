@@ -1,0 +1,36 @@
+echo
+title "Coulomb-attenuated integrals with libcint via int:prefer_cint"
+# Needs a build with USE_LIBCINT=y.
+# CAM (alpha, beta, omega) and long-range exact exchange, and the pure
+# short-range exchange of HSE (cam_srhf), energies and gradients; the
+# values are those of the same input without the rtdb switch.
+start libcint_prefer_rs
+
+geometry units angstrom noautosym
+ O 0.0 0.1 0.1173
+ H 0.2 0.7572 -0.4692
+ H 0.1 -0.7572 -0.5692
+end
+
+basis "ao basis" spherical
+ * library cc-pvdz
+end
+
+set int:prefer_cint t
+
+dft
+ xc xcamb88 1.00 lyp 0.81 vwn_5 0.19 hfexch 1.00
+ direct
+ convergence density 1e-9
+end
+task dft gradient
+
+dft
+ xc xwpbe 1.00 cpbe96 1.0 hfexch 1.00
+end
+task dft gradient
+
+dft
+ xc hse03
+end
+task dft gradient
