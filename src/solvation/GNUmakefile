@@ -16,6 +16,7 @@
          cosmo_def_radii.o\
          cosmo_charges.o\
          gepol_lib.o\
+         moist_host.o moist_nw.o moist_ints.o\
          grad_hnd_cos.o\
 	 cosmo_thomson.o
    
@@ -35,7 +36,15 @@ USES_BLAS = hnd_cosmo_lib.F cosmo_lebedev.F cosmo_thomson.F grad_hnd_cos.F hnd_c
 HEADERS = ../property/prop.fh ../property/atomdata.fh cosmoP.fh cosmo_params.fh
 
 include ../config/makefile.h
+ifdef MOIST_HOME
+   LIB_INCLUDES += -I$(MOIST_HOME)/include
+   LIB_DEFINES  += -DUSE_MOIST
+endif
 include ../config/makelib.h
+
+ifdef MOIST_HOME
+$(LIBRARY_PATH)(moist_nw.o): $(MOIST_HOME)/include/moist.h
+endif
 
   ifeq ($(FLANG_NEW),true)
             FOPTIONS += -fno-automatic

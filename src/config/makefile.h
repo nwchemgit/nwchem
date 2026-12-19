@@ -309,6 +309,10 @@ ifdef USE_DFTD4
     NW_CORE_SUBDIRS += libext
 endif
 
+ifdef BUILD_MOIST
+    NW_CORE_SUBDIRS += libext
+endif
+
 ifdef BUILD_OPENBLAS
     ifndef BLAS_SIZE
         BLAS_SIZE=8
@@ -406,7 +410,6 @@ ifdef BUILD_ELPA
        endif
     endif
 endif
-
 
 
 ifndef EXTERNAL_GA_PATH
@@ -3754,6 +3757,25 @@ ifdef USE_DFTD4
     DFTD4_LIBDIR = $(NWCHEM_TOP)/src/libext/dftd4/install/lib
     EXTRA_LIBS += -L$(LIBDIR) -lnwc_dftd4 -L$(DFTD4_LIBDIR) \
                   -ldftd4 -lmulticharge -lmctc-lib -lmstore
+endif
+
+# MOIST cavities for COSMO/CPCM (src/solvation/moist_*)
+# MOIST_HOME is the MOIST install prefix; the link flags come from its
+# moist.pc unless MOIST_LIBS is set
+ifdef BUILD_MOIST
+     MOIST_HOME := $(NWCHEM_TOP)/src/libext
+endif
+ifdef MOIST_HOME
+    ifndef MOIST_LIBS
+        MOIST_PC := $(firstword $(wildcard $(MOIST_HOME)/lib/pkgconfig/moist.pc $(MOIST_HOME)/lib64/pkgconfig/moist.pc))
+        ifneq ($(MOIST_PC),)
+            MOIST_LIBS := $(shell PKG_CONFIG_PATH=$(dir $(MOIST_PC)):$$PKG_CONFIG_PATH pkg-config --libs --static moist 2>/dev/null)
+        endif
+        ifeq ($(strip $(MOIST_LIBS)),)
+            MOIST_LIBS := -L$(MOIST_HOME)/lib -lmoist -lstdc++
+        endif
+    endif
+    EXTRA_LIBS += $(MOIST_LIBS)
 endif
 
 # CUDA

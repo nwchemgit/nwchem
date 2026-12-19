@@ -1,0 +1,980 @@
+ARMCI-MPI initialized with 1 process, MPI v3.1
+  Open MPI version       = 4.1.6
+  PROGRESS_THREAD        = DISABLED
+  EXPLICIT_NB_PROGRESS   = ENABLED
+  SHM_LIMIT              = UNLIMITED
+  WINDOW type used       = ALLOCATE
+  STRIDED_METHOD         = IOV
+  IOV_METHOD             = BATCHED
+  IOV_BATCHED_LIMIT      = UNLIMITED
+  RMA_ATOMICITY          = FALSE
+  NO_FLUSH_LOCAL         = FALSE
+  RMA_NOCHECK            = TRUE
+  MSG_BARRIER_SYNCS      = FALSE
+  USE_REQUEST_ATOMICS    = FALSE
+  FLUSH_REQUEST_ATOMICS  = FALSE
+  USE_RMA_REQUESTS       = TRUE
+  USE_ALLOC_SHM          = TRUE
+  DISABLE_SHM_ACC        = FALSE
+  USE_SAME_OP            = FALSE
+  ACCUMULATE_GRANULARITY = 1048576
+  RMA_ORDERING           = rar,raw,war,waw
+  IOV_CHECKS             = FALSE
+  SHR_BUF_METHOD         = NOGUARD
+  NONCOLLECTIVE_GROUPS   = FALSE
+  CACHE_RANK_TRANSLATION = TRUE
+  DEBUG_ALLOC            = FALSE
+
+  Warning: MPI_Win_allocate can lead to correctness issues.
+
+ argument  1 = fcidump_scf_rohf.nw
+
+
+
+============================== echo of input deck ==============================
+echo
+start fcidump_scf_rohf
+# FCIDUMP from the SCF module for a high-spin ROHF reference: triplet O2,
+# STO-3G, D2h.  Header must have MS2=2 and ISYM=4 (B1g, Molpro numbering;
+# 3Sigma_g^- in D2h).  The lowest determinant energy recomputed from the
+# file (check_energy_pyscf.py) must equal the ROHF energy.
+geometry units angstrom
+  symmetry d2h
+  O 0 0 -0.6035
+  O 0 0  0.6035
+end
+basis
+  * library sto-3g
+end
+scf
+  rohf
+  triplet
+  thresh 1e-10
+end
+fcidump
+  orbitals molecular
+end
+task scf fcidump
+task shell "cat fcidump_scf_rohf.fcidump"
+================================================================================
+
+
+                                         
+                                         
+
+
+             Northwest Computational Chemistry Package (NWChem) 7.3.1
+             --------------------------------------------------------
+
+
+                    Environmental Molecular Sciences Laboratory
+                       Pacific Northwest National Laboratory
+                                Richland, WA 99352
+
+                              Copyright (c) 1994-2025
+                       Pacific Northwest National Laboratory
+                            Battelle Memorial Institute
+
+             NWChem is an open-source computational chemistry package
+                        distributed under the terms of the
+                      Educational Community License (ECL) 2.0
+             A copy of the license is included with this distribution
+                              in the LICENSE.TXT file
+
+                                  ACKNOWLEDGMENT
+                                  --------------
+
+            This software and its documentation were developed at the
+            EMSL at Pacific Northwest National Laboratory, a multiprogram
+            national laboratory, operated for the U.S. Department of Energy
+            by Battelle under Contract Number DE-AC05-76RL01830. Support
+            for this work was provided by the Department of Energy Office
+            of Biological and Environmental Research, Office of Basic
+            Energy Sciences, and the Office of Advanced Scientific Computing.
+
+
+           Job information
+           ---------------
+
+    hostname        = oppenheimer
+    program         = /home/jehammond/NWChem/github/bin/LINUX64/nwchem
+    date            = Tue Dec  8 17:09:53 2026
+
+    compiled        = Tue_Dec_08_17:09:49_2026
+    source          = /home/jehammond/NWChem/github
+    nwchem branch   = 7.3.1
+    nwchem revision = v7.2.0-beta1-1986-g53de4a210f
+    ga revision     = 5.9.2
+    use scalapack   = F
+    input           = fcidump_scf_rohf.nw
+    prefix          = fcidump_scf_rohf.
+    data base       = ./fcidump_scf_rohf.db
+    status          = startup
+    nproc           =        1
+    time left       =     -1s
+
+
+
+           Memory information
+           ------------------
+
+    heap     =     26214398 doubles =      200.0 Mbytes
+    stack    =     26214395 doubles =      200.0 Mbytes
+    global   =     52428800 doubles =      400.0 Mbytes (distinct from heap & stack)
+    total    =    104857593 doubles =      800.0 Mbytes
+    verify   = yes
+    hardfail = no 
+
+
+           Directory information
+           ---------------------
+
+  0 permanent = .
+  0 scratch   = .
+
+
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+
+ Scaling coordinates for geometry "geometry" by  1.889725989
+ (inverse scale =  0.529177249)
+
+ Turning off AUTOSYM since
+ SYMMETRY directive was detected!
+
+
+          ------
+          auto-z
+          ------
+  no constraints, skipping    0.0000000000000000     
+  no constraints, skipping    0.0000000000000000     
+
+
+                             Geometry "geometry" -> ""
+                             -------------------------
+
+ Output coordinates in angstroms (scale by  1.889725989 to convert to a.u.)
+
+  No.       Tag          Charge          X              Y              Z
+ ---- ---------------- ---------- -------------- -------------- --------------
+    1 O                    8.0000     0.00000000     0.00000000    -0.60350000
+    2 O                    8.0000     0.00000000     0.00000000     0.60350000
+
+      Atomic Mass 
+      ----------- 
+
+      O                 15.994910
+
+
+ Effective nuclear repulsion energy (a.u.)      28.0591084805
+
+            Nuclear Dipole moment (a.u.) 
+            ----------------------------
+        X                 Y               Z
+ ---------------- ---------------- ----------------
+     0.0000000000     0.0000000000     0.0000000000
+
+      Symmetry information
+      --------------------
+
+ Group name             D2h       
+ Group number             26
+ Group order               8
+ No. of unique centers     1
+
+      Symmetry unique atoms
+
+     1
+
+
+
+                                Z-matrix (autoz)
+                                -------- 
+
+ Units are Angstrom for bonds and degrees for angles
+
+      Type          Name      I     J     K     L     M      Value
+      ----------- --------  ----- ----- ----- ----- ----- ----------
+    1 Stretch                  1     2                       1.20700
+
+
+            XYZ format geometry
+            -------------------
+     2
+ geometry
+ O                     0.00000000     0.00000000    -0.60350000
+ O                     0.00000000     0.00000000     0.60350000
+
+ ==============================================================================
+                                internuclear distances
+ ------------------------------------------------------------------------------
+       center one      |      center two      | atomic units |  angstroms
+ ------------------------------------------------------------------------------
+    2 O                |   1 O                |     2.28090  |     1.20700
+ ------------------------------------------------------------------------------
+                         number of included internuclear distances:          1
+ ==============================================================================
+
+
+
+  library name resolved from: environment
+  library file name is: </home/jehammond/NWChem/github/src/basis/libraries/>
+  
+
+
+ Summary of "ao basis" -> "" (cartesian)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ *                           sto-3g                   on all atoms 
+
+
+                      Basis "ao basis" -> "ao basis" (cartesian)
+                      -----
+  O (Oxygen)
+  ----------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  1.30709320E+02  0.154329
+  1 S  2.38088610E+01  0.535328
+  1 S  6.44360830E+00  0.444635
+
+  2 S  5.03315130E+00 -0.099967
+  2 S  1.16959610E+00  0.399513
+  2 S  3.80389000E-01  0.700115
+
+  3 P  5.03315130E+00  0.155916
+  3 P  1.16959610E+00  0.607684
+  3 P  3.80389000E-01  0.391957
+
+
+
+ Summary of "ao basis" -> "ao basis" (cartesian)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                           sto-3g                  3        5   2s1p
+
+
+                                 NWChem SCF Module
+                                 -----------------
+
+
+
+  ao basis        = "ao basis"
+  functions       =    10
+  atoms           =     2
+  closed shells   =     7
+  open shells     =     2
+  charge          =   0.00
+  wavefunction    = ROHF
+  input vectors   = atomic
+  output vectors  = ./fcidump_scf_rohf.movecs
+  use symmetry    = T
+  symmetry adapt  = T
+
+
+ Summary of "ao basis" -> "ao basis" (cartesian)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ O                           sto-3g                  3        5   2s1p
+
+
+      Symmetry analysis of basis
+      --------------------------
+
+        ag          3
+        au          0
+        b1g         0
+        b1u         3
+        b2g         1
+        b2u         1
+        b3g         1
+        b3u         1
+
+
+ Forming initial guess at       0.0s
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:        -147.55558445
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =    -147.359331
+ 1-e energy   =    -261.754383
+ 2-e energy   =      86.335943
+ HOMO         =      -0.006804
+ LUMO         =      -0.006804
+
+
+ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+ Warning - the HOMO and LUMO are degenerate and you are using symmetry.
+ This can lead to non-variational energies and poor convergence.
+ Modify the initial guess, or use an open-shell wavefunction, or turn
+ off symmetry.
+ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+      Symmetry analysis of molecular orbitals - initial
+      -------------------------------------------------
+
+
+ !! scf_movecs_sym_adapt:    4 vectors were symmetry contaminated
+
+  Symmetry fudging
+
+ !! scf_movecs_sym_adapt:    4 vectors were symmetry contaminated
+
+  Numbering of irreducible representations: 
+
+     1 ag          2 au          3 b1g         4 b1u         5 b2g     
+     6 b2u         7 b3g         8 b3u     
+
+  Orbital symmetries:
+
+     1 ag          2 b1u         3 ag          4 b1u         5 ag      
+     6 b3u         7 b2u         8 b3g         9 b2g        10 b1u     
+
+
+ Starting SCF solution at       0.0s
+
+
+
+ ----------------------------------------------
+         Quadratically convergent ROHF
+
+ Convergence threshold     :          1.000E-10
+ Maximum no. of iterations :           30
+ Final Fock-matrix accuracy:          1.000E-12
+ ----------------------------------------------
+
+ Local filesystem for scratch_dir
+
+ #quartets = 1.550D+02 #integrals = 4.010D+02 #direct =  0.0% #cached =100.0%
+
+
+ Integral file          = ./fcidump_scf_rohf.aoints.0
+ Record size in doubles =    65536    No. of integs per rec  =    43688
+ Max. records in memory =        3    Max. records in file   =  1916003
+ No. of bits per label  =        8    No. of bits per value  =       64
+
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1     -147.6284477479  2.37D-01  1.94D-01      0.0
+                 2     -147.6321300818  4.27D-02  4.26D-02      0.0
+                 3     -147.6321416989  5.68D-04  5.68D-04      0.1
+                 4     -147.6321417293  1.07D-08  1.05D-08      0.1
+                 5     -147.6321417293  1.19D-14  8.63D-15      0.1
+
+
+       Final ROHF results 
+       ------------------ 
+
+         Total SCF energy =   -147.632141729260
+      One-electron energy =   -260.272618457215
+      Two-electron energy =     84.581368247441
+ Nuclear repulsion energy =     28.059108480514
+
+        Time for solution =      0.0s
+
+
+
+       Symmetry analysis of molecular orbitals - final
+       -----------------------------------------------
+
+  Numbering of irreducible representations: 
+
+     1 ag          2 au          3 b1g         4 b1u         5 b2g     
+     6 b2u         7 b3g         8 b3u     
+
+  Orbital symmetries:
+
+     1 b1u         2 ag          3 ag          4 b1u         5 ag      
+     6 b3u         7 b2u         8 b2g         9 b3g        10 b1u     
+
+             Final eigenvalues
+             -----------------
+
+              1      
+    1  -20.4256
+    2  -20.4250
+    3   -1.5555
+    4   -0.9925
+    5   -0.5826
+    6   -0.5812
+    7   -0.5812
+    8   -0.0706
+    9   -0.0706
+   10    0.7354
+
+                       ROHF Final Molecular Orbital Analysis
+                       -------------------------------------
+
+ Vector    2  Occ=2.000000D+00  E=-2.042503D+01  Symmetry=ag
+              MO Center=  2.9D-51, -3.1D-51, -1.5D-17, r^2= 3.8D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     1      0.703661  1 O  s                  6      0.703661  2 O  s          
+
+ Vector    3  Occ=2.000000D+00  E=-1.555483D+00  Symmetry=ag
+              MO Center=  1.1D-49, -1.1D-49, -1.7D-17, r^2= 5.2D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      0.573751  1 O  s                  7      0.573751  2 O  s          
+     5      0.171824  1 O  pz                10     -0.171824  2 O  pz         
+     1     -0.169169  1 O  s                  6     -0.169169  2 O  s          
+
+ Vector    4  Occ=2.000000D+00  E=-9.925352D-01  Symmetry=b1u
+              MO Center=  7.5D-39,  5.8D-39, -1.0D-16, r^2= 1.0D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      0.776259  1 O  s                  7     -0.776259  2 O  s          
+     1     -0.185205  1 O  s                  6      0.185205  2 O  s          
+     5     -0.158405  1 O  pz                10     -0.158405  2 O  pz         
+
+ Vector    5  Occ=2.000000D+00  E=-5.825827D-01  Symmetry=ag
+              MO Center= -1.8D-22,  2.0D-22, -3.8D-17, r^2= 1.0D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     5      0.615023  1 O  pz                10     -0.615023  2 O  pz         
+     2     -0.330693  1 O  s                  7     -0.330693  2 O  s          
+
+ Vector    6  Occ=2.000000D+00  E=-5.811571D-01  Symmetry=b3u
+              MO Center=  1.8D-22,  1.9D-50,  1.8D-17, r^2= 7.6D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      0.658626  1 O  px                 8      0.658626  2 O  px         
+
+ Vector    7  Occ=2.000000D+00  E=-5.811571D-01  Symmetry=b2u
+              MO Center=  2.2D-50, -2.0D-22,  1.8D-17, r^2= 7.6D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      0.658626  1 O  py                 9      0.658626  2 O  py         
+
+ Vector    8  Occ=1.000000D+00  E=-7.063868D-02  Symmetry=b2g
+              MO Center= -1.5D-20, -3.4D-51,  2.3D-17, r^2= 8.0D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      0.768157  1 O  px                 8     -0.768157  2 O  px         
+
+ Vector    9  Occ=1.000000D+00  E=-7.063868D-02  Symmetry=b3g
+              MO Center=  2.4D-52, -1.7D-22,  2.3D-17, r^2= 8.0D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      0.768157  1 O  py                 9     -0.768157  2 O  py         
+
+ Vector   10  Occ=0.000000D+00  E= 7.353663D-01  Symmetry=b1u
+              MO Center=  1.5D-20,  1.3D-22,  3.2D-17, r^2= 5.9D-01
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     5      0.945315  1 O  pz                10      0.945315  2 O  pz         
+     2      0.583415  1 O  s                  7     -0.583415  2 O  s          
+
+
+ center of mass
+ --------------
+ x =   0.00000000 y =   0.00000000 z =   0.00000000
+
+ moments of inertia (a.u.)
+ ------------------
+          41.606771407743           0.000000000000           0.000000000000
+           0.000000000000          41.606771407743           0.000000000000
+           0.000000000000           0.000000000000           0.000000000000
+
+  Mulliken analysis of the total density
+  --------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 O    8     8.00   2.00  1.89  4.11
+    2 O    8     8.00   2.00  1.89  4.11
+
+ Mulliken analysis of the open-shell density
+ -------------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 O    8     1.00   0.00  0.00  1.00
+    2 O    8     1.00   0.00  0.00  1.00
+
+       Multipole analysis of the density wrt the origin
+       ------------------------------------------------
+
+     L   x y z        total         open         nuclear
+     -   - - -        -----         ----         -------
+     0   0 0 0     -0.000000     -2.000000     16.000000
+
+     1   1 0 0      0.000000      0.000000      0.000000
+     1   0 1 0      0.000000      0.000000      0.000000
+     1   0 0 1      0.000000     -0.000000      0.000000
+
+     2   2 0 0     -6.298812     -1.093608      0.000000
+     2   1 1 0      0.000000      0.000000      0.000000
+     2   1 0 1     -0.000000      0.000000      0.000000
+     2   0 2 0     -6.298812     -1.093608      0.000000
+     2   0 1 1      0.000000     -0.000000      0.000000
+     2   0 0 2     -7.225487     -3.548991     20.810006
+
+
+ Parallel integral file used       1 records with       0 large values
+
+  writing FCIDUMP file ./fcidump_scf_rohf.fcidump
+ -------------------------------------------
+
+
+                   Four-Index Transformation
+                   -------------------------
+
+                               
+
+          Twofold algorithm used
+          Number of basis functions:             10
+          Number of shells:                       6
+          Number of MOs:                         10
+          Number of active MOs:                  10
+          Active MO range:                        1- 10
+          Block length:                          10
+          Number of operator matrices in core:   55
+          Number of passes:                       1
+          Use symmetry:                           T
+          Symmetry block MOs:                     F
+          File format:                        fcidump   
+          MO integrals file:                  ./fcidump_scf_rohf.fcidump
+          MO coefficients read from:          ./fcidump_scf_rohf.movecs
+
+          
+
+
+           Symmetry of input active orbitals 
+
+ 4 1 1 4 1 8 6 5 7 4
+
+
+           Map from input to output MO order
+
+ 1-> 1   2-> 2   3-> 3   4-> 4   5-> 5   6-> 6   7-> 7   8-> 8   9-> 9  10->10
+
+           Map from output to input MO order
+
+ 1-> 1   2-> 2   3-> 3   4-> 4   5-> 5   6-> 6   7-> 7   8-> 8   9-> 9  10->10
+
+          Time for two-index transform:          0.0s
+          Effective frozen-core energy:         28.0591084805
+
+     Pass:    1     Index range:    1  -   10     Time:      0.00
+
+ Task  times  cpu:        0.0s     wall:        0.0s
+ &FCI NORB=     10,NELEC=    16,
+ MS2=  2,
+ ISYM= 4,ORBSYM= 5, 1, 1, 5, 1, 2, 3, 6, 7, 5,
+ MEMORY=   6000000
+ &END
+ 0.2805910848051424E+02   0   0   0   0
+-0.3510612739830728E+02   1   1   0   0
+-0.3510818868408393E+02   2   2   0   0
+ 0.5549467370718737E+00   3   2   0   0
+-0.1112706798741995E+02   3   3   0   0
+ 0.6259396398865429E+00   4   1   0   0
+-0.9789426655484558E+01   4   4   0   0
+-0.2726585484217007E+00   5   2   0   0
+-0.7372461443865916E+00   5   3   0   0
+-0.9707949268648758E+01   5   5   0   0
+-0.9793181058137016E+01   6   6   0   0
+-0.9793181058137016E+01   7   7   0   0
+-0.9711187118388908E+01   8   8   0   0
+-0.9711187118388908E+01   9   9   0   0
+ 0.2103090077845530E+00  10   1   0   0
+-0.6786835380880282E+00  10   4   0   0
+-0.1037349819826112E+02  10  10   0   0
+ 0.2591701589974370E+01   1   1   1   1
+ 0.2154737224924189E+01   2   1   2   1
+ 0.2593307128597728E+01   2   2   1   1
+ 0.2594916385629291E+01   2   2   2   2
+-0.2163678135409911E+00   3   1   2   1
+ 0.3156619524755691E-01   3   1   3   1
+-0.2136133391358818E+00   3   2   1   1
+-0.2139031409526701E+00   3   2   2   2
+ 0.3168898765050013E-01   3   2   3   2
+ 0.8017960259405650E+00   3   3   1   1
+ 0.8016788406420874E+00   3   3   2   2
+-0.2798087811734261E-02   3   3   3   2
+ 0.7356046097605772E+00   3   3   3   3
+-0.2348874316115201E+00   4   1   1   1
+-0.2351201992257644E+00   4   1   2   2
+ 0.3236490865255339E-01   4   1   3   2
+-0.1437600533476361E-01   4   1   3   3
+ 0.3712440471213665E-01   4   1   4   1
+-0.2322125728604783E+00   4   2   2   1
+ 0.3238751933053999E-01   4   2   3   1
+ 0.3714594963797527E-01   4   2   4   2
+ 0.2788662278164953E+00   4   3   2   1
+-0.9250730987777135E-02   4   3   3   1
+-0.8116260785395004E-02   4   3   4   2
+ 0.1219464315739702E+00   4   3   4   3
+ 0.7512283616818576E+00   4   4   1   1
+ 0.7513545727044125E+00   4   4   2   2
+-0.1228636987787235E-01   4   4   3   2
+ 0.5722531559200625E+00   4   4   3   3
+-0.9289099607983690E-02   4   4   4   1
+ 0.5940748529315912E+00   4   4   4   4
+ 0.7706287016564622E-01   5   1   2   1
+-0.8447454114109186E-02   5   1   3   1
+-0.1565980385351368E-01   5   1   4   2
+ 0.1193032035784046E-03   5   1   4   3
+ 0.1475937479627829E-01   5   1   5   1
+ 0.8745020246909463E-01   5   2   1   1
+ 0.8741133299697866E-01   5   2   2   2
+-0.8298781538010653E-02   5   2   3   2
+ 0.2098231251272902E-01   5   2   3   3
+-0.1577831160475023E-01   5   2   4   1
+-0.1993226370334915E-02   5   2   4   4
+ 0.1529966110726172E-01   5   2   5   2
+ 0.4682107394933793E-01   5   3   1   1
+ 0.4665963356845756E-01   5   3   2   2
+ 0.6667343522421518E-02   5   3   3   2
+ 0.1134031897797891E+00   5   3   3   3
+-0.2771896947493225E-02   5   3   4   1
+-0.4983792831967363E-02   5   3   4   4
+ 0.1472909836429340E-01   5   3   5   2
+ 0.7877056710962510E-01   5   3   5   3
+-0.2569339537809179E+00   5   4   2   1
+ 0.1074841354061774E-01   5   4   3   1
+ 0.4949331179438814E-03   5   4   4   2
+-0.1251776216661536E+00   5   4   4   3
+ 0.1533668907145613E-01   5   4   5   1
+ 0.1999501382149724E+00   5   4   5   4
+ 0.7523819126061078E+00   5   5   1   1
+ 0.7524865661464339E+00   5   5   2   2
+-0.8355160726576933E-02   5   5   3   2
+ 0.5969928731840883E+00   5   5   3   3
+-0.5543751734445900E-02   5   5   4   1
+ 0.6045269185733454E+00   5   5   4   4
+-0.2922803177524158E-02   5   5   5   2
+ 0.1242108344720445E-01   5   5   5   3
+ 0.6434511086464386E+00   5   5   5   5
+ 0.1149945140635657E-01   6   1   6   1
+ 0.1171303183699474E-01   6   2   6   2
+ 0.1743637013948566E-01   6   3   6   2
+ 0.1024481295829846E+00   6   3   6   3
+ 0.1524916139416393E-01   6   4   6   1
+ 0.7024860425957423E-01   6   4   6   4
+-0.5116616480658822E-02   6   5   6   2
+-0.1215786940136733E-01   6   5   6   3
+ 0.3070202201144802E-01   6   5   6   5
+ 0.7494950774971479E+00   6   6   1   1
+ 0.7494625116023379E+00   6   6   2   2
+-0.3967408552592559E-02   6   6   3   2
+ 0.6397247053614680E+00   6   6   3   3
+-0.7503558461300605E-02   6   6   4   1
+ 0.5733485741639881E+00   6   6   4   4
+ 0.7619301009197329E-02   6   6   5   2
+ 0.4604071233275716E-01   6   6   5   3
+ 0.5740209577455515E+00   6   6   5   5
+ 0.6323874145467073E+00   6   6   6   6
+ 0.1149945140635657E-01   7   1   7   1
+ 0.1171303183699474E-01   7   2   7   2
+ 0.1743637013948566E-01   7   3   7   2
+ 0.1024481295829845E+00   7   3   7   3
+ 0.1524916139416393E-01   7   4   7   1
+ 0.7024860425957422E-01   7   4   7   4
+-0.5116616480658822E-02   7   5   7   2
+-0.1215786940136732E-01   7   5   7   3
+ 0.3070202201144801E-01   7   5   7   5
+ 0.2470277024976282E-01   7   6   7   6
+ 0.7494950774971479E+00   7   7   1   1
+ 0.7494625116023379E+00   7   7   2   2
+-0.3967408552592528E-02   7   7   3   2
+ 0.6397247053614680E+00   7   7   3   3
+-0.7503558461300561E-02   7   7   4   1
+ 0.5733485741639882E+00   7   7   4   4
+ 0.7619301009197312E-02   7   7   5   2
+ 0.4604071233275719E-01   7   7   5   3
+ 0.5740209577455515E+00   7   7   5   5
+ 0.5829818740471818E+00   7   7   6   6
+ 0.6323874145467073E+00   7   7   7   7
+ 0.1327751339362282E-01   8   1   6   2
+ 0.1934512569263999E-01   8   1   6   3
+-0.5946794887708921E-02   8   1   6   5
+ 0.1505506401265186E-01   8   1   8   1
+ 0.1294553250110100E-01   8   2   6   1
+ 0.1687874068146656E-01   8   2   6   4
+ 0.1457873122441780E-01   8   2   8   2
+ 0.1458794200385446E-01   8   3   6   1
+ 0.6232683062731006E-01   8   3   6   4
+ 0.1605072286426981E-01   8   3   8   2
+ 0.6082505848173836E-01   8   3   8   3
+ 0.1852174260158501E-01   8   4   6   2
+ 0.8848992219252977E-01   8   4   6   3
+-0.3443505016225728E-01   8   4   6   5
+ 0.2081076784069849E-01   8   4   8   1
+ 0.9686746956969548E-01   8   4   8   4
+-0.6875038375002681E-02   8   5   6   1
+-0.3878530124521050E-01   8   5   6   4
+-0.7765540840377059E-02   8   5   8   2
+-0.2565518610939202E-01   8   5   8   3
+ 0.3533145449041405E-01   8   5   8   5
+ 0.3550852330521602E+00   8   6   2   1
+-0.7675870968970548E-02   8   6   3   1
+-0.5368885624537924E-02   8   6   4   2
+ 0.1631781752488985E+00   8   6   4   3
+-0.2210389996662017E-02   8   6   5   1
+-0.1637700438161743E+00   8   6   5   4
+ 0.2464162970113228E+00   8   6   8   6
+ 0.2265343821807063E-01   8   7   8   7
+ 0.7848121745032202E+00   8   8   1   1
+ 0.7848091987610681E+00   8   8   2   2
+-0.6348823716134580E-02   8   8   3   2
+ 0.6306664835038167E+00   8   8   3   3
+-0.8243243187458503E-02   8   8   4   1
+ 0.5921139593311909E+00   8   8   4   4
+ 0.5520305172331796E-02   8   8   5   2
+ 0.2918520511078159E-01   8   8   5   3
+ 0.5892851727149082E+00   8   8   5   5
+ 0.6388186705926194E+00   8   8   6   6
+ 0.5885993991059713E+00   8   8   7   7
+ 0.6544231276376909E+00   8   8   8   8
+ 0.1327751339362282E-01   9   1   7   2
+ 0.1934512569263999E-01   9   1   7   3
+-0.5946794887708918E-02   9   1   7   5
+ 0.1505506401265186E-01   9   1   9   1
+ 0.1294553250110100E-01   9   2   7   1
+ 0.1687874068146656E-01   9   2   7   4
+ 0.1457873122441780E-01   9   2   9   2
+ 0.1458794200385446E-01   9   3   7   1
+ 0.6232683062731004E-01   9   3   7   4
+ 0.1605072286426981E-01   9   3   9   2
+ 0.6082505848173834E-01   9   3   9   3
+ 0.1852174260158501E-01   9   4   7   2
+ 0.8848992219252975E-01   9   4   7   3
+-0.3443505016225726E-01   9   4   7   5
+ 0.2081076784069849E-01   9   4   9   1
+ 0.9686746956969547E-01   9   4   9   4
+-0.6875038375002681E-02   9   5   7   1
+-0.3878530124521049E-01   9   5   7   4
+-0.7765540840377059E-02   9   5   9   2
+-0.2565518610939200E-01   9   5   9   3
+ 0.3533145449041404E-01   9   5   9   5
+ 0.2265343821807063E-01   9   6   8   7
+ 0.2265343821807063E-01   9   6   9   6
+ 0.3550852330521603E+00   9   7   2   1
+-0.7675870968970504E-02   9   7   3   1
+-0.5368885624537865E-02   9   7   4   2
+ 0.1631781752488983E+00   9   7   4   3
+-0.2210389996662052E-02   9   7   5   1
+-0.1637700438161742E+00   9   7   5   4
+ 0.2011094205751816E+00   9   7   8   6
+ 0.2464162970113229E+00   9   7   9   7
+ 0.2510963574332407E-01   9   8   7   6
+ 0.2702754285252611E-01   9   8   9   8
+ 0.7848121745032202E+00   9   9   1   1
+ 0.7848091987610681E+00   9   9   2   2
+-0.6348823716134515E-02   9   9   3   2
+ 0.6306664835038166E+00   9   9   3   3
+-0.8243243187458459E-02   9   9   4   1
+ 0.5921139593311908E+00   9   9   4   4
+ 0.5520305172331774E-02   9   9   5   2
+ 0.2918520511078171E-01   9   9   5   3
+ 0.5892851727149082E+00   9   9   5   5
+ 0.5885993991059713E+00   9   9   6   6
+ 0.6388186705926194E+00   9   9   7   7
+ 0.6003680419326386E+00   9   9   8   8
+ 0.6544231276376909E+00   9   9   9   9
+-0.1111302316754896E+00  10   1   1   1
+-0.1114523932844099E+00  10   1   2   2
+ 0.2177635577986954E-01  10   1   3   2
+ 0.1793827774253478E-01  10   1   3   3
+ 0.1459277321094863E-01  10   1   4   1
+-0.1272598423218598E-01  10   1   4   4
+ 0.8087842510446775E-02  10   1   5   2
+ 0.2016425554787080E-01  10   1   5   3
+-0.1055098613929663E-01  10   1   5   5
+ 0.4564777403476912E-02  10   1   6   6
+ 0.4564777403476957E-02  10   1   7   7
+ 0.6917671910711746E-03  10   1   8   8
+ 0.6917671910712198E-03  10   1   9   9
+ 0.2954621410586231E-01  10   1  10   1
+-0.1260210556791308E+00  10   2   2   1
+ 0.2163937023757254E-01  10   2   3   1
+ 0.1483781568775523E-01  10   2   4   2
+-0.8312110892042117E-02  10   2   4   3
+ 0.7395417482352567E-02  10   2   5   1
+ 0.2538114728687593E-01  10   2   5   4
+-0.8774848440206377E-02  10   2   8   6
+-0.8774848440206331E-02  10   2   9   7
+ 0.2879776855839371E-01  10   2  10   2
+ 0.2094373850468459E+00  10   3   2   1
+-0.2305699628631002E-02  10   3   3   1
+-0.1050819151755089E-01  10   3   4   2
+ 0.7655138618248217E-01  10   3   4   3
+ 0.1477054822478049E-01  10   3   5   1
+-0.1840231336228005E-01  10   3   5   4
+ 0.1013902962026493E+00  10   3   8   6
+ 0.1013902962026493E+00  10   3   9   7
+ 0.1280787915423961E-01  10   3  10   2
+ 0.1095866487662611E+00  10   3  10   3
+ 0.7018189124554720E-01  10   4   1   1
+ 0.7003365066362692E-01  10   4   2   2
+ 0.2249091776974377E-02  10   4   3   2
+ 0.9399777407665455E-01  10   4   3   3
+-0.7552641544608413E-02  10   4   4   1
+-0.7981870392297264E-02  10   4   4   4
+ 0.1683562064502540E-01  10   4   5   2
+ 0.6104415744388786E-01  10   4   5   3
+-0.1843997114232934E-01  10   4   5   5
+ 0.5119775610485361E-01  10   4   6   6
+ 0.5119775610485366E-01  10   4   7   7
+ 0.3987936945934081E-01  10   4   8   8
+ 0.3987936945934079E-01  10   4   9   9
+ 0.1891286677002322E-01  10   4  10   1
+ 0.7212503374380390E-01  10   4  10   4
+ 0.2875646344188719E+00  10   5   2   1
+-0.6552543323846988E-02  10   5   3   1
+-0.3855033674817224E-02  10   5   4   2
+ 0.1219884139751396E+00  10   5   4   3
+-0.3143524715237190E-02  10   5   5   1
+-0.1514211468818434E+00  10   5   5   4
+ 0.1547908470752505E+00  10   5   8   6
+ 0.1547908470752505E+00  10   5   9   7
+-0.9396485729398135E-02  10   5  10   2
+ 0.7209786455244907E-01  10   5  10   3
+ 0.1604811230271798E+00  10   5  10   5
+ 0.7348341346885118E-02  10   6   6   1
+ 0.2228071149605307E-01  10   6   6   4
+ 0.7924750978444793E-02  10   6   8   2
+ 0.3181032933829735E-01  10   6   8   3
+ 0.6823077949395056E-02  10   6   8   5
+ 0.3345671732238797E-01  10   6  10   6
+ 0.7348341346885118E-02  10   7   7   1
+ 0.2228071149605306E-01  10   7   7   4
+ 0.7924750978444793E-02  10   7   9   2
+ 0.3181032933829733E-01  10   7   9   3
+ 0.6823077949395050E-02  10   7   9   5
+ 0.3345671732238795E-01  10   7  10   7
+ 0.8676399070236573E-02  10   8   6   2
+ 0.4955257998505565E-01  10   8   6   3
+ 0.1191591249626659E-01  10   8   6   5
+ 0.9565487148171653E-02  10   8   8   1
+ 0.3030879334201307E-01  10   8   8   4
+ 0.4094900619370758E-01  10   8  10   8
+ 0.8676399070236573E-02  10   9   7   2
+ 0.4955257998505564E-01  10   9   7   3
+ 0.1191591249626659E-01  10   9   7   5
+ 0.9565487148171651E-02  10   9   9   1
+ 0.3030879334201307E-01  10   9   9   4
+ 0.4094900619370757E-01  10   9  10   9
+ 0.9161529723439742E+00  10  10   1   1
+ 0.9160510398749542E+00  10  10   2   2
+-0.6176148441556678E-02  10  10   3   2
+ 0.7370068144202321E+00  10  10   3   3
+-0.1699696107923441E-01  10  10   4   1
+ 0.6177242401777422E+00  10  10   4   4
+ 0.2081044596000384E-01  10  10   5   2
+ 0.9375680466790157E-01  10  10   5   3
+ 0.6562572185850444E+00  10  10   5   5
+ 0.6538447499856014E+00  10  10   6   6
+ 0.6538447499856014E+00  10  10   7   7
+ 0.6577500782927732E+00  10  10   8   8
+ 0.6577500782927732E+00  10  10   9   9
+ 0.1554481017935549E-01  10  10  10   1
+ 0.6872696997445933E-01  10  10  10   4
+ 0.7958412979183039E+00  10  10  10  10
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+
+ Task  times  cpu:        0.0s     wall:        0.0s
+ Summary of allocated global arrays
+-----------------------------------
+  No active global arrays
+
+
+MA_summarize_allocated_blocks: starting scan ...
+MA_summarize_allocated_blocks: scan completed: 0 heap blocks, 0 stack blocks
+MA usage statistics:
+
+	allocation statistics:
+					      heap	     stack
+					      ----	     -----
+	current number of blocks	         0	         0
+	maximum number of blocks	        18	        21
+	current total bytes		         0	         0
+	maximum total bytes		   1578872	  22509176
+	maximum total K-bytes		      1579	     22510
+	maximum total M-bytes		         2	        23
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+
+
+                                     CITATION
+                                     --------
+                Please cite the following reference when publishing
+                           results obtained with NWChem:
+
+          E. Apra, E. J. Bylaska, W. A. de Jong, N. Govind, K. Kowalski,
+       T. P. Straatsma, M. Valiev, H. J. J. van Dam, Y. Alexeev, J. Anchell,
+       V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman,
+     J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski,
+         J. Boschen, J. Brabec, A. Bruner, E. Cauet, Y. Chen, G. N. Chuev,
+      C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning Jr., M. Dupuis,
+   K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Fruchtl, L. Gagliardi,
+      J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Gotz, J. Hammond,
+       V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen,
+   B. G. Johnson, H. Jonsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov,
+      S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield,
+      A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin del Campo,
+   D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento,
+    J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer,
+    A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack,
+   R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein,
+   D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas,
+            V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis,
+      A. Vazquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis,
+        D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Wolinski,
+        A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao,
+                                and R. J. Harrison
+                        "NWChem: Past, present, and future
+                         J. Chem. Phys. 152, 184102 (2020)
+                               doi:10.1063/5.0004997
+
+                                      AUTHORS
+                                      -------
+        E. Apra, E. J. Bylaska, N. Govind, K. Kowalski, D. Mejia-Rodriguez,
+        N. P. Bauman, A. Panyala, R. J. Harrison, M. Valiev, W. A. de Jong,
+       T. P. Straatsma, H. J. J. van Dam, D. Wang, T. L. Windus, J. Hammond,
+     J. Autschbach, R. de P. Soares, A. Kunitsa, K. Bhaskaran-Nair, J. Brabec,
+      K. Lopata, S. A. Fischer, S. Krishnamoorthy, M. Jacquelin, R. Goswami,
+       A. Woods, W. Ma, M. Klemm, O. Villa, Y. Chen, V. Anisimov, F. Aquino,
+     S. Hirata, M. T. Hackler, E. Hermes, L. Jensen, J. E. Moore, J. C. Becca,
+      V. Konjkov, T. Risthaus, M. Malagoli, A. Marenich, A. Otero-de-la-Roza,
+        J. Mullin, P. Nichols, R. Peverati, J. Pittner, Y. Zhao, P.-D. Fan,
+        A. Fonari, M. J. Williamson, J. R. Rehr, M. Dupuis, D. Silverstein,
+    D. M. A. Smith, J. Nieplocha, V. Tipparaju, M. Krishnan, B. E. Van Kuiken,
+        A. Vazquez-Mayagoitia, M. Swart, Q. Wu, T. Van Voorhis, A. A. Auer,
+     M. Nooijen, L. D. Crosby, E. Brown, G. Cisneros, G. I. Fann, H. Fruchtl,
+   J. Garza, K. Hirao, R. A. Kendall, J. A. Nichols, K. Tsemekhman, K. Wolinski,
+     J. Anchell, D. E. Bernholdt, P. Borowski, T. Clark, D. Clerc, H. Dachsel,
+   M. J. O. Deegan, K. Dyall, D. Elwood, E. Glendening, M. Gutowski, A. C. Hess,
+         J. Jaffe, B. G. Johnson, J. Ju, R. Kobayashi, R. Kutteh, Z. Lin,
+   R. Littlefield, X. Long, B. Meng, T. Nakajima, S. Niu, L. Pollack, M. Rosing,
+   K. Glaesemann, G. Sandrone, M. Stave, H. Taylor, G. Thomas, J. H. van Lenthe,
+                               A. T. Wong, Z. Zhang.
+
+ Total times  cpu:        0.1s     wall:        0.1s
+[0] ARMCI Warning: Freed 1 leaked allocations

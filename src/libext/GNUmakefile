@@ -31,6 +31,9 @@ endif
 ifdef BUILD_PLUMED
     SUBDIRS += plumed
 endif
+ifdef BUILD_MOIST
+    SUBDIRS += moist
+endif
 
 include ../config/makelib.h
 

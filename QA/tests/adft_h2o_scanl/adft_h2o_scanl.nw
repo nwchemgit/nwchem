@@ -1,0 +1,28 @@
+echo
+
+geometry 
+O      0.000000    0.000000   -0.110000
+H      0.952628    0.000000    0.439999
+H     -0.952628    0.000000    0.439999
+ end  
+ 
+basis "ao basis" spherical
+   * library def2-svp
+end
+
+
+dft
+   xc scanl
+   grid xfine
+   noprint "final vectors analysis"
+end
+task dft optimize
+
+driver
+ clear
+end
+
+dft
+   adft
+ end
+task dft optimize

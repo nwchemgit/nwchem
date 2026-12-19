@@ -1,0 +1,26 @@
+echo
+start fcidump_symm_ci
+# Issue #1307: FCIDUMP must carry ORBSYM/ISYM in Molpro irrep numbering.
+# N2/STO-6G aligned along z, run in the point group "ci" (a subgroup of D2h).
+# The energy must be the same for every group; ORBSYM is checked against
+# the Molpro irrep numbering for this group (see the .out file).
+geometry units angstrom
+  symmetry ci
+  N 0 0 -0.54885
+  N 0 0  0.54885
+end
+basis
+  * library sto-6g
+end
+dft
+  xc hfexch 1.0
+  mult 1
+  convergence density 1e-10 energy 1e-12
+  tolerances tight
+end
+fcidump
+  orbitals molecular
+end
+task dft energy
+task dft fcidump
+task shell "cat fcidump_symm_ci.fcidump"

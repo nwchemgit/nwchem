@@ -96,6 +96,8 @@ let "myexit+=$?"
 let "myexit+=$?"
 ./runtests.mpi.unix procs $np adft_siosi3
 let "myexit+=$?"
+./runtests.mpi.unix procs $np adft_h2o_scanl
+let "myexit+=$?"
 ./runtests.mpi.unix procs $np dft_cr2
 let "myexit+=$?"
 #./runtests.mpi.unix procs $np dft_mo3co
@@ -610,6 +612,13 @@ let "myexit+=$?"
 ./runtests.mpi.unix procs $np xtb_siosi7
 let "myexit+=$?"
 fi
+# MOIST cavities (needs NWChem built with MOIST_HOME, see src/config/makefile.h)
+if [[ ! -z "${MOIST_HOME}" ]] || [[ ! -z "${BUILD_MOIST}" ]]; then
+./runtests.mpi.unix procs $np moist_h2o_svdw moist_h2o_iso
+let "myexit+=$?"
+./runtests.mpi.unix procs $np moist_h2ocat_uks_cfc moist_h2ocat_rohf
+let "myexit+=$?"
+fi
 ./runtests.mpi.unix procs $np h2o_ccca o2_ccca
 let "myexit+=$?"
 ./runtests.mpi.unix procs $np dftd3_c6cn
@@ -640,6 +649,28 @@ if [[ "$what" == "fast" ]]; then
     echo
     exit 0
 fi
+./runtests.mpi.unix procs $np fcidump_hf
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_c1
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_scf_rohf
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_c2
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_c2h
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_c2v
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_cs
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_ci
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_d2
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_scf_rhf
+let "myexit+=$?"
+./runtests.mpi.unix procs $np fcidump_symm_d2h
+let "myexit+=$?"
 #
 #---   long  may not run on workstations
 # new xc functionals for 7.0.0

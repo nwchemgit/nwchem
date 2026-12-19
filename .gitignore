@@ -160,4 +160,3 @@ src/NWints/simint/libsimint_source/simint.l5_p5_d1/
 
 # QA run artifacts
 QA/testoutputs/
-QA/mynewinput.nw
