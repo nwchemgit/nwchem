@@ -28,8 +28,8 @@
 #define NWCCINT_MAXSHELL_AM 15
 
 /* call counters, printed by nwccint_reset when NWCCINT_STATS is set */
-static long ncall[14];
-static const char *cname[14] = {"eri4","eri3","eri2","1e S/T/V","eri4d","eri3d","eri2d","1e deriv","eri4dd","eri3dd","eri2dd","1e dd","1e pot","1e mpole"};
+static long ncall[15];
+static const char *cname[15] = {"eri4","eri3","eri2","1e S/T/V","eri4d","eri3d","eri2d","1e deriv","eri4dd","eri3dd","eri2dd","1e dd","1e pot","1e mpole","1e S/T d1"};
 
 static int     *atm = NULL, *bas = NULL;
 static double  *env = NULL;
@@ -77,7 +77,7 @@ void nwccint_reset(void)
 {
   if (getenv("NWCCINT_STATS")) {
     int k;
-    for (k = 0; k < 14; k++)
+    for (k = 0; k < 15; k++)
       if (ncall[k]) fprintf(stderr, "nwccint: %-9s calls %ld\n", cname[k], ncall[k]);
   }
   memset(ncall, 0, sizeof(ncall));
@@ -655,6 +655,27 @@ int nwccint_c_1eh1d(int a, int b, int nat, int nout, const double *zq, const dou
     }
   }
   free(tr);
+  return 1;
+}
+
+/* first derivatives of the overlap (op 0) or kinetic (op 1) block with
+   respect to the two function centres: out(nint,3,2) = d/dA, d/dB with
+   d/dB = -d/dA, in NWChem's layout (j fastest).  libcint differentiates
+   the first function with respect to the electron coordinate, hence the
+   minus sign. */
+extern CINTIntegralFunction int1e_ipovlp_cart;
+
+int nwccint_c_1esd(int a, int b, int op, double *out)
+{
+  ncall[14]++;
+  size_t na = nfun(a), nb = nfun(b), n = na*nb, i, ia, jb;
+  int comp, shla[2] = { a, b };
+  double *w = get_wrk(3*n);
+  drive(op ? int1e_ipkin_cart : int1e_ipovlp_cart, shla, n, 3, w, NULL);
+  for (comp = 0; comp < 3; comp++)
+    for (ia = 0; ia < na; ia++) for (jb = 0; jb < nb; jb++)
+      out[jb + nb*ia + n*comp] = -w[comp*n + ia + na*jb];
+  for (i = 0; i < 3*n; i++) out[3*n + i] = -out[i];
   return 1;
 }
 

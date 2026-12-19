@@ -199,6 +199,10 @@ c::local
       logical any_spherical
       logical orel, oirel, ojrel, oNR
       logical ohnd_ok, onw_ok, osim_ok
+      logical ocint_ok
+      integer ncint
+      logical cando_cint, nwccint_dd_on
+      external cando_cint, nwccint_dd_on
       integer i_nbf_x, j_nbf_x
       integer i_nbf_s, j_nbf_s
       integer nint_x, nint_s
@@ -315,7 +319,12 @@ c
       onw_ok = cando_nw(i_basis,ish,0) .and. cando_nw(j_basis,jsh,0)
       osim_ok = cando_sim(i_basis,ish,0) .and. cando_sim(j_basis,jsh,0)
 c
-      if (orel) then
+c     int:prefer_cint: libcint first derivatives of the overlap
+      ocint_ok = nwccint_dd_on(8).and.cando_cint(i_basis,ish,0)
+     &    .and.cando_cint(j_basis,jsh,0).and.(.not.orel)
+      if (ocint_ok) then
+        call nwccint_1esd(ibas,ish,jbas,jsh,0,ncint,Ova)
+      elseif (orel) then
         call rel_oneld (
      &      coords(1,iatom,igeom),
      &      dbl_mb(mb_exndcf(iexp,ibas)),

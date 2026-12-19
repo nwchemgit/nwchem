@@ -58,6 +58,8 @@ QA: QA/runtests.mpi.unix honours USE_CINT_PREFER=1 (puts
                                    nuclei registered at init)
  intd_1eh1 (1e derivatives)       nwccint_1eh1d   int1e_ipkin_cart,
                                                   int1e_iprinv_cart
+ intd_1eov, intd_1eke (S and T    nwccint_1esd    int1e_ipovlp_cart,
+ first derivatives)                               int1e_ipkin_cart
  intd_1epot (derivatives with     nwccint_1eh1d   same, with the Bq centres
  Bq charges)                                      added to the nuclei
  intd_1epot_cosmo                 nwccint_1ecosd  int1e_iprinv_cart
@@ -249,3 +251,12 @@ Verification record (libcint 6.2.1, gfortran, 64-bit integers)
 - COSMO and Bq gradients (water cc-pVDZ, COSMO alone, and COSMO with two
   Bq charges, np=2): identical to the default to the printed digits;
   libcint_prefer_cosmo covers both.
+- int:cando_txs f with int:cando_nw f (QA/cint_fuzz "ci" configuration,
+  every integral from libcint): water cc-pVDZ SCF and PBE0 gradients and
+  Roos ANO PBE0 gradients agree with the default code to the printed
+  digits.  Before the overlap first derivatives (intd_1eov, intd_1eke)
+  were routed to libcint, cando_nw f sent them to the HONDO code, and in a
+  build that also contains Simint the combination cando_nw f, cando_txs f
+  selects Simint, so intbd_2e4c labelled libcint's derivative integrals in
+  Simint's layout.  libcint_prefer_ci covers both.  cint_fuzz, 4 cases:
+  dG(ci-ref) 0 (it was 13 for the Roos case).

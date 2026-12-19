@@ -715,6 +715,35 @@ c     can nwccint_1eh1d do this pair? (same conditions as the energies)
       return
       end
 c
+c     overlap (op=0) or kinetic (op=1) first derivatives, out(nint,3,2)
+      subroutine nwccint_1esd(i_basis,i_sh,j_basis,j_sh,op,nint,out)
+      use iso_c_binding
+      implicit none
+#include "nwc_const.fh"
+#include "nwccint.fh"
+      integer i_basis,i_sh,j_basis,j_sh,op,nint
+      double precision out(*)
+      interface
+        integer(c_int) function c_1esd(a,b,op,o)
+     &      bind(C,name='nwccint_c_1esd')
+          use iso_c_binding
+          integer(c_int), value :: a,b,op
+          real(c_double) :: o(*)
+        end function
+        integer(c_int) function c_ncart(s) bind(C,name='nwccint_ncart')
+          use iso_c_binding
+          integer(c_int), value :: s
+        end function
+      end interface
+      integer(c_int) a,b
+      integer idum
+      a = cint_sh(i_sh,i_basis)
+      b = cint_sh(j_sh,j_basis)
+      nint = c_ncart(a)*c_ncart(b)
+      idum = c_1esd(a,b,int(op,c_int),out)
+      return
+      end
+c
 c     kinetic and nuclear attraction derivatives (see nwccint.c);
 c     H1a(nint,3,nat), Ta(nint,3,2) in NWChem's layout
       subroutine nwccint_1eh1d(i_basis,i_sh,j_basis,j_sh,nat,nout,xyz,
@@ -854,6 +883,9 @@ c     d/dB, d/dC (see nwccint.c)
       call nwccint_stub()
       end
       subroutine nwccint_1ecosd()
+      call nwccint_stub()
+      end
+      subroutine nwccint_1esd()
       call nwccint_stub()
       end
       subroutine nwccint_mpole()
