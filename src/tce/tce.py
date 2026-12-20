@@ -5,6 +5,7 @@
 import string
 import types
 import copy
+import re
 
 def readfromfile(filename):
    """Converts the content of a file to a list of tensor contractions"""
@@ -531,6 +532,18 @@ def writetofile(list,filename):
       file.write(n)
       file.write("\n")
 
+def hashify(line):
+   """Converts GET_BLOCK/ADD_BLOCK with a flat offset into the hash-table form"""
+   m = re.match(r"^CALL (GET|ADD)_BLOCK\((.*int_mb\(k_\w+_offset)(?: \+ (.*))?\)\)$", line)
+   if (not m):
+      return line
+   key = m.group(3)
+   if (key is None):
+      key = "0"
+   else:
+      key = "(" + key + ")"
+   return "CALL " + m.group(1) + "_HASH_BLOCK(" + m.group(2) + ")," + key + ")"
+
 class Index:
 
    def __init__(self,type="unknown",label=0):
@@ -764,6 +777,7 @@ class Factor:
       if (len(self.coefficients) != len(another.coefficients)):
          return 0
       alreadyused = []
+      previousratio = 0
       for nself in range(len(self.coefficients)):
          selfpermutation = self.permutations[nself]
          selfcoefficient = self.coefficients[nself]
@@ -773,7 +787,6 @@ class Factor:
                continue
             anotherpermutation = another.permutations[nanother]
             anothercoefficient = another.coefficients[nanother]
-            previousratio = 0
             if (arethesamepermutation(selfpermutation,anotherpermutation)):
                ratio = anothercoefficient/selfcoefficient
                if ((nself != 0) and (ratio != previousratio)):
@@ -1516,7 +1529,7 @@ class Tensor:
                arguments = string.join([arguments," + nvab * (",all[nindex].show(),boffset],"")
             argumentsend = string.join([argumentsend,")"],"")
       arguments = string.join([arguments,argumentsend,")"],"")
-      newline = string.join(["CALL GET_BLOCK(",arguments,")"],"")
+      newline = hashify(string.join(["CALL GET_BLOCK(",arguments,")"],""))
       newcode.statements.insert(newcode.pointer,newline)
       newcode.pointer = newcode.pointer + 1
 
@@ -1660,37 +1673,11 @@ class Tensor:
       newcode.add("headers",newline)
  
       # declaration
-      newint = "d_a"
-      newcode.add("integers",newint)
-      newcode.add("arguments",newint)
-      newint = "l_a_offset"
-      newcode.add("integers",newint)
-      newcode.add("arguments",newint)
-      newint = "k_a_offset"
-      newcode.add("integers",newint)
-      newcode.add("arguments",newint)
-      newint = "size"
-      newcode.add("integers",newint)
-      newcode.add("arguments",newint)
-
-      # allocate offsets
-      arguments = ""
-      for index in self.indexes:
-         if (index.type == "hole"):
-            factor = "noab"
-         else:
-            factor = "nvab"
-         if (arguments):
-            arguments = string.join([arguments,"*",factor],"")
-         else:
-            arguments = factor
-      if (arguments == ""):
-         arguments = "1"
-      newline = string.join(["IF (.not.MA_PUSH_GET(mt_int,",arguments,",'noname',l_a_offset,k_a_offset)) CALL ERRQUIT('",\
-                             subroutinename,"',",repr(errquit),",MA_ERR)"],"")
-      newcode.statements.insert(newcode.pointer,newline)
-      newcode.pointer = newcode.pointer + 1
-      errquit = errquit + 1
+      for newint in ("l_a_offset","k_a_offset","size"):
+         newcode.add("integers",newint)
+         newcode.add("arguments",newint)
+      newcode.add("integers","length")
+      newcode.add("integers","addr")
 
       # classify indexes
       globalsuper = []
@@ -1714,39 +1701,56 @@ class Tensor:
          else:
             localsub.append(index)
 
-      # do loops and if's
-      newline = "size = 0"
+      def loops(newcode):
+         newcode.inserttileddoloops(globalsuper)
+         newcode.inserttileddoloops(localsuper)
+         newcode.inserttileddoloops(globalsub)
+         newcode.inserttileddoloops(localsub)
+         newcode.inserttiledifsymmetry(super,sub,self.irrep)
+         newcode.inserttiledifrestricted(super+sub)
+
+      # first pass: count the blocks
+      newcode.statements.insert(newcode.pointer,"length = 0")
+      newcode.pointer = newcode.pointer + 1
+      loops(newcode)
+      newcode.statements.insert(newcode.pointer,"length = length + 1")
+      newcode.pointer = len(newcode.statements)
+
+      # allocate the hash table
+      newline = string.join(["IF (.not.MA_PUSH_GET(mt_int,2*length+1,'noname',l_a_offset,k_a_offset)) CALL ERRQUIT('",\
+                             subroutinename,"',",repr(errquit),",MA_ERR)"],"")
       newcode.statements.insert(newcode.pointer,newline)
       newcode.pointer = newcode.pointer + 1
-      newcode.inserttileddoloops(globalsuper)
-      newcode.inserttileddoloops(localsuper)
-      newcode.inserttileddoloops(globalsub)
-      newcode.inserttileddoloops(localsub)
-      newcode.inserttiledifsymmetry(super,sub,self.irrep)
-      newcode.inserttiledifrestricted(super+sub)
+      errquit = errquit + 1
+      for newline in ("int_mb(k_a_offset) = length","addr = 0","size = 0"):
+         newcode.statements.insert(newcode.pointer,newline)
+         newcode.pointer = newcode.pointer + 1
 
-      # offsets and size (offset first!)
-      newline = ""
-      newlineend = ""
+      # second pass: key and size of each block
+      loops(newcode)
       all = globalsuper + localsuper + globalsub + localsub
+      key = ""
+      keyend = ""
       for nindex in range(len(all)-1,-1,-1):
          if (all[nindex].type == "hole"):
             boffset = "b - 1"
          else:
             boffset = "b - noab - 1"
-         if (newline == ""):
-            newline = string.join(["int_mb(k_a_offset + ",all[nindex].show(),boffset],"")
+         if (key == ""):
+            key = string.join([all[nindex].show(),boffset],"")
          else:
             if (all[nindex+1].type == "hole"):
-               newline = string.join([newline," + noab * (",all[nindex].show(),boffset],"")
+               key = string.join([key," + noab * (",all[nindex].show(),boffset],"")
             else:
-               newline = string.join([newline," + nvab * (",all[nindex].show(),boffset],"")
-            newlineend = string.join([newlineend,")"],"")
-      if (newline == ""):
-         newline = "int_mb(k_a_offset"
-      newline = string.join([newline,newlineend,") = size"],"")
-      newcode.statements.insert(newcode.pointer,newline)
-      newcode.pointer = newcode.pointer + 1
+               key = string.join([key," + nvab * (",all[nindex].show(),boffset],"")
+            keyend = string.join([keyend,")"],"")
+      if (key == ""):
+         key = "0"
+      for newline in ("addr = addr + 1",
+                      string.join(["int_mb(k_a_offset+addr) = ",key,keyend],""),
+                      "int_mb(k_a_offset+length+addr) = size"):
+         newcode.statements.insert(newcode.pointer,newline)
+         newcode.pointer = newcode.pointer + 1
       newline = ""
       for index in all:
          if (newline == ""):
@@ -1754,10 +1758,10 @@ class Tensor:
          else:
             newline = string.join([newline," * int_mb(k_range+",index.show(),"b-1)"],"")
       if (newline == ""):
-         newline = "size = 1"
+         newline = "size = size + 1"
       newcode.statements.insert(newcode.pointer,newline)
       newcode.pointer = newcode.pointer + 1
-      
+
       newcode.pointer = len(newcode.statements)
       newline = "RETURN"
       newcode.statements.insert(newcode.pointer,newline)
@@ -3438,31 +3442,9 @@ class ElementaryTensorContraction:
       # spin restriction on input tensor one
       indexesone = superglobalone + superlocalone + supercommonone + subglobalone + sublocalone + subcommonone
       if (indexesone):
-         newline = "IF ((restricted).and.("
-         conjugation = ""
          for index in indexesone:
-            newint = string.join([index.show(),"b"],"")
-            newline = string.join([newline,conjugation,"int_mb(k_spin+",newint,"-1)"],"")
-            conjugation = "+"
-         newline = string.join([newline,".eq.",repr(2*len(indexesone)),")) THEN"],"")
-         newcode.statements.insert(newcode.pointer,newline)
-         newcode.pointer = newcode.pointer + 1
-         for index in indexesone:
-            newint = string.join([index.show(),"b_1"],"")
-            newcode.add("integers",newint)
-            newline = string.join([newint," = int_mb(k_alpha+",index.show(),"b-1)"],"")
-            newcode.statements.insert(newcode.pointer,newline)
-            newcode.pointer = newcode.pointer + 1
-         newline = "ELSE"
-         newcode.statements.insert(newcode.pointer,newline)
-         newcode.pointer = newcode.pointer + 1
-         for index in indexesone:
-            newint = string.join([index.show(),"b_1"],"")
-            newcode.add("integers",newint)
-            newline = string.join([newint," = ",index.show(),"b"],"")
-            newcode.statements.insert(newcode.pointer,newline)
-            newcode.pointer = newcode.pointer + 1
-         newline = "END IF"
+            newcode.add("integers",string.join([index.show(),"b_1"],""))
+         newline = "CALL TCE_RESTRICTED_" + repr(len(indexesone)) + "(" + string.join([index.show()+"b" for index in indexesone],",") + "," + string.join([index.show()+"b_1" for index in indexesone],",") + ")"
          newcode.statements.insert(newcode.pointer,newline)
          newcode.pointer = newcode.pointer + 1
 
@@ -3470,31 +3452,9 @@ class ElementaryTensorContraction:
       if (three):
          indexestwo = superglobaltwo + superlocaltwo + supercommontwo + subglobaltwo + sublocaltwo + subcommontwo
          if (indexestwo):
-            newline = "IF ((restricted).and.("
-            conjugation = ""
             for index in indexestwo:
-               newint = string.join([index.show(),"b"],"")
-               newline = string.join([newline,conjugation,"int_mb(k_spin+",newint,"-1)"],"")
-               conjugation = "+"
-            newline = string.join([newline,".eq.",repr(2*len(indexestwo)),")) THEN"],"")
-            newcode.statements.insert(newcode.pointer,newline)
-            newcode.pointer = newcode.pointer + 1
-            for index in indexestwo:
-               newint = string.join([index.show(),"b_2"],"")
-               newcode.add("integers",newint)
-               newline = string.join([newint," = int_mb(k_alpha+",index.show(),"b-1)"],"")
-               newcode.statements.insert(newcode.pointer,newline)
-               newcode.pointer = newcode.pointer + 1
-            newline = "ELSE"
-            newcode.statements.insert(newcode.pointer,newline)
-            newcode.pointer = newcode.pointer + 1
-            for index in indexestwo:
-               newint = string.join([index.show(),"b_2"],"")
-               newcode.add("integers",newint)
-               newline = string.join([newint," = ",index.show(),"b"],"")
-               newcode.statements.insert(newcode.pointer,newline)
-               newcode.pointer = newcode.pointer + 1
-            newline = "END IF"
+               newcode.add("integers",string.join([index.show(),"b_2"],""))
+            newline = "CALL TCE_RESTRICTED_" + repr(len(indexestwo)) + "(" + string.join([index.show()+"b" for index in indexestwo],",") + "," + string.join([index.show()+"b_2" for index in indexestwo],",") + ")"
             newcode.statements.insert(newcode.pointer,newline)
             newcode.pointer = newcode.pointer + 1
 
@@ -3696,7 +3656,7 @@ class ElementaryTensorContraction:
                arguments = "d_a,dbl_mb(k_a),dima,int_mb(k_a_offset)"
             else:
                arguments = string.join([arguments,argumentsend,")"],"")
-            newline = string.join(["CALL GET_BLOCK(",arguments,")"],"")
+            newline = hashify(string.join(["CALL GET_BLOCK(",arguments,")"],""))
             newcode.statements.insert(newcode.pointer,newline)
             newcode.pointer = newcode.pointer + 1
 
@@ -3904,7 +3864,7 @@ class ElementaryTensorContraction:
                   arguments = "d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset)"
                else:
                   arguments = string.join([arguments,argumentsend,")"],"")
-               newline = string.join(["CALL GET_BLOCK(",arguments,")"],"")
+               newline = hashify(string.join(["CALL GET_BLOCK(",arguments,")"],""))
                newcode.statements.insert(newcode.pointer,newline)
                newcode.pointer = newcode.pointer + 1
    
@@ -4435,7 +4395,7 @@ class ElementaryTensorContraction:
                arguments = "d_c,dbl_mb(k_c),dima_sort,int_mb(k_c_offset"
             argumentsend = ""
          arguments = string.join([arguments,argumentsend,")"],"")
-         newline = string.join(["CALL ADD_BLOCK(",arguments,")"],"")
+         newline = hashify(string.join(["CALL ADD_BLOCK(",arguments,")"],""))
          newcode.statements.insert(newcode.pointer,newline)
          if (not ifblock):
             newcode.setamark(3)
@@ -4709,37 +4669,9 @@ class ElementaryTensorContraction:
       # spin restriction on input tensor one
       indexesone = superglobalone + superlocalone + supercommonone + subglobalone + sublocalone + subcommonone
       if (indexesone and (not relativistic)):
-         newline = "IF ((restricted).and.("
-         conjugation = ""
          for index in indexesone:
-            newint = string.join([index.show(),"b"],"")
-            newline = string.join([newline,conjugation,"spin(",newint,")"],"")
-            conjugation = "+"
-         newline = string.join([newline," == ",repr(2*len(indexesone)),")) THEN"],"")
-         newcode.statements.insert(newcode.pointer,newline)
-         newcode.pointer = newcode.pointer + 1
-         for index in indexesone:
-            if (relativistic):
-               newint = string.join([index.show(),"b"],"")
-            else:
-               newint = string.join([index.show(),"b_1"],"")
-            newcode.add("integers",newint)
-            newline = string.join([newint," = alpha(",index.show(),"b)"],"")
-            newcode.statements.insert(newcode.pointer,newline)
-            newcode.pointer = newcode.pointer + 1
-         newline = "ELSE"
-         newcode.statements.insert(newcode.pointer,newline)
-         newcode.pointer = newcode.pointer + 1
-         for index in indexesone:
-            if (relativistic):
-               newint = string.join([index.show(),"b"],"")
-            else:
-               newint = string.join([index.show(),"b_1"],"")
-            newcode.add("integers",newint)
-            newline = string.join([newint," = ",index.show(),"b"],"")
-            newcode.statements.insert(newcode.pointer,newline)
-            newcode.pointer = newcode.pointer + 1
-         newline = "END IF"
+            newcode.add("integers",string.join([index.show(),"b_1"],""))
+         newline = "CALL TCE_RESTRICTED_" + repr(len(indexesone)) + "(" + string.join([index.show()+"b" for index in indexesone],",") + "," + string.join([index.show()+"b_1" for index in indexesone],",") + ")"
          newcode.statements.insert(newcode.pointer,newline)
          newcode.pointer = newcode.pointer + 1
 
@@ -4747,37 +4679,9 @@ class ElementaryTensorContraction:
       if (three):
          indexestwo = superglobaltwo + superlocaltwo + supercommontwo + subglobaltwo + sublocaltwo + subcommontwo
          if (indexestwo and (not relativistic)):
-            newline = "IF ((restricted).and.("
-            conjugation = ""
             for index in indexestwo:
-               newint = string.join([index.show(),"b"],"")
-               newline = string.join([newline,conjugation,"spin(",newint,")"],"")
-               conjugation = "+"
-            newline = string.join([newline," == ",repr(2*len(indexestwo)),")) THEN"],"")
-            newcode.statements.insert(newcode.pointer,newline)
-            newcode.pointer = newcode.pointer + 1
-            for index in indexestwo:
-               if (relativistic):
-                  newint = string.join([index.show(),"b"],"")
-               else:
-                  newint = string.join([index.show(),"b_2"],"")
-               newcode.add("integers",newint)
-               newline = string.join([newint," = alpha(",index.show(),"b)"],"")
-               newcode.statements.insert(newcode.pointer,newline)
-               newcode.pointer = newcode.pointer + 1
-            newline = "ELSE"
-            newcode.statements.insert(newcode.pointer,newline)
-            newcode.pointer = newcode.pointer + 1
-            for index in indexestwo:
-               if (relativistic):
-                  newint = string.join([index.show(),"b"],"")
-               else:
-                  newint = string.join([index.show(),"b_2"],"")
-               newcode.add("integers",newint)
-               newline = string.join([newint," = ",index.show(),"b"],"")
-               newcode.statements.insert(newcode.pointer,newline)
-               newcode.pointer = newcode.pointer + 1
-            newline = "END IF"
+               newcode.add("integers",string.join([index.show(),"b_2"],""))
+            newline = "CALL TCE_RESTRICTED_" + repr(len(indexestwo)) + "(" + string.join([index.show()+"b" for index in indexestwo],",") + "," + string.join([index.show()+"b_2" for index in indexestwo],",") + ")"
             newcode.statements.insert(newcode.pointer,newline)
             newcode.pointer = newcode.pointer + 1
 
@@ -4991,7 +4895,7 @@ class ElementaryTensorContraction:
             if (relativistic):
                newline = string.join(["CALL R4D_GET_BLOCK(",arguments,")"],"")
             else:
-               newline = string.join(["CALL GET_BLOCK(",arguments,")"],"")
+               newline = hashify(string.join(["CALL GET_BLOCK(",arguments,")"],""))
             newcode.statements.insert(newcode.pointer,newline)
             newcode.pointer = newcode.pointer + 1
 
@@ -5211,7 +5115,7 @@ class ElementaryTensorContraction:
                if (relativistic):
                   newline = string.join(["CALL R4D_GET_BLOCK(",arguments,")"],"")
                else:
-                  newline = string.join(["CALL GET_BLOCK(",arguments,")"],"")
+                  newline = hashify(string.join(["CALL GET_BLOCK(",arguments,")"],""))
                newcode.statements.insert(newcode.pointer,newline)
                newcode.pointer = newcode.pointer + 1
    
@@ -5542,7 +5446,7 @@ class ElementaryTensorContraction:
          if (relativistic):
             newline = string.join(["CALL R4D_ADD_BLOCK(",arguments,")"],"")
          else:
-            newline = string.join(["CALL ADD_BLOCK(",arguments,")"],"")
+            newline = hashify(string.join(["CALL ADD_BLOCK(",arguments,")"],""))
          newcode.statements.insert(newcode.pointer,newline)
          if (not ifblock):
             newcode.setamark(3)
@@ -6410,7 +6314,7 @@ class OperationTree:
             newcode.add("arguments",k_b_offset)
 
             # dump the caller
-            newline = string.join(["CALL OFFSET_",name,"(",d_c,",",l_c_offset,",",k_c_offset,",",size_c,")"],"")
+            newline = string.join(["CALL OFFSET_",name,"(",l_c_offset,",",k_c_offset,",",size_c,")"],"")
             newcode.statements.insert(0,newline)
             newchar = "filename"
             newcode.add("characters",newchar)
@@ -6540,7 +6444,7 @@ class OperationTree:
             if (createfile):
                newint = string.join(["size_i",repr(self.children[0].contraction.tensors[0].label)],"")
                newcode.add("integers",newint)
-               newline = string.join(["CALL OFFSET_",name,"(",d_c,",",l_c_offset,",",k_c_offset,",",size_c,")"],"")
+               newline = string.join(["CALL OFFSET_",name,"(",l_c_offset,",",k_c_offset,",",size_c,")"],"")
                newcode.statements.insert(0,newline)
                newchar = "filename"
                newcode.add("characters",newchar)

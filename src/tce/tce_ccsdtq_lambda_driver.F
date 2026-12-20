@@ -137,7 +137,7 @@ c
           r2 = ddotfile(d_yr2,d_yr2,size_y2)
           r3 = ddotfile(d_yr3,d_yr3,size_y3)
           r4 = ddotfile(d_yr4,d_yr4,size_y4)
-          residual = max(r1,r2,r3,r4)
+          residual = dsqrt(max(r1,r2,r3,r4))
           cpu=cpu+util_cpusec()
           wall=wall+util_wallsec()
           if (nodezero) write(LuOut,9420) iter,residual,cpu,wall

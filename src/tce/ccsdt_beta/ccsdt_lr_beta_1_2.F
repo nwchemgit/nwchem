@@ -16,13 +16,10 @@ C     i0 ( )_otry + = 1 * Sum ( p1 h3 ) * y ( h3 p1 )_y * i1 ( p1 h3 )_otr
       INTEGER k_b_offset
       INTEGER d_c
       INTEGER k_c_offset
-      INTEGER nxtask
+      INTEGER NXTASK
       INTEGER next
       INTEGER nprocs
       INTEGER count
-      INTEGER dimc
-      INTEGER l_c_sort
-      INTEGER k_c_sort
       INTEGER h3b
       INTEGER p1b
       INTEGER h3b_1
@@ -38,22 +35,28 @@ C     i0 ( )_otry + = 1 * Sum ( p1 h3 ) * y ( h3 p1 )_y * i1 ( p1 h3 )_otr
       INTEGER k_a_sort
       INTEGER l_a
       INTEGER k_a
+      INTEGER h3
+      INTEGER p1
+      INTEGER idima
+      INTEGER idima_sort
       INTEGER l_b_sort
       INTEGER k_b_sort
       INTEGER l_b
       INTEGER k_b
+      INTEGER idimb
+      INTEGER idimb_sort
+      INTEGER l_c_sort
+      INTEGER k_c_sort
       INTEGER l_c
       INTEGER k_c
-      EXTERNAL nxtask
+      INTEGER idimc_sort
+      INTEGER idimc
+      EXTERNAL NXTASK
       nprocs = GA_NNODES()
       count = 0
-      next = nxtask(nprocs,1)
+      next = NXTASK(nprocs,1)
       IF (next.eq.count) THEN
       IF (0 .eq. ieor(irrep_o,ieor(irrep_tr,irrep_y))) THEN
-      dimc = 1
-      IF (.not.MA_PUSH_GET(mt_dbl,dimc,'noname',l_c_sort,k_c_sort)) CALL
-     & ERRQUIT('ccsdt_lr_beta_1_2',0,MA_ERR)
-      CALL DFILL(dimc,0.0d0,dbl_mb(k_c_sort),1)
       DO h3b = 1,noab
       DO p1b = noab+1,noab+nvab
       IF (int_mb(k_spin+h3b-1) .eq. int_mb(k_spin+p1b-1)) THEN
@@ -68,50 +71,65 @@ C     i0 ( )_otry + = 1 * Sum ( p1 h3 ) * y ( h3 p1 )_y * i1 ( p1 h3 )_otr
       dimb = dim_common * dimb_sort
       IF ((dima .gt. 0) .and. (dimb .gt. 0)) THEN
       IF (.not.MA_PUSH_GET(mt_dbl,dima,'noname',l_a_sort,k_a_sort)) CALL
-     & ERRQUIT('ccsdt_lr_beta_1_2',1,MA_ERR)
+     & ERRQUIT('ccsdt_lr_beta_1_2',0,MA_ERR)
       IF (.not.MA_PUSH_GET(mt_dbl,dima,'noname',l_a,k_a)) CALL ERRQUIT('
-     &ccsdt_lr_beta_1_2',2,MA_ERR)
+     &ccsdt_lr_beta_1_2',1,MA_ERR)
       CALL GET_HASH_BLOCK(d_a,dbl_mb(k_a),dima,int_mb(k_a_offset),(p1b_1
      & - noab - 1 + nvab * (h3b_1 - 1)))
-      CALL TCE_SORT_2(dbl_mb(k_a),dbl_mb(k_a_sort),int_mb(k_range+h3b-1)
-     &,int_mb(k_range+p1b-1),2,1,1.0d0)
-      IF (.not.MA_POP_STACK(l_a)) CALL ERRQUIT('ccsdt_lr_beta_1_2',3,MA_
+      DO h3 = 1,int_mb(k_range+h3b-1)
+      DO p1 = 1,int_mb(k_range+p1b-1)
+      idima = p1 + int_mb(k_range+p1b-1) * ((h3 - 1))
+      idima_sort = h3 + int_mb(k_range+h3b-1) * ((p1 - 1))
+      dbl_mb(k_a_sort + idima_sort - 1) = dbl_mb(k_a + idima - 1)
+      END DO
+      END DO
+      IF (.not.MA_POP_STACK(l_a)) CALL ERRQUIT('ccsdt_lr_beta_1_2',2,MA_
      &ERR)
       IF (.not.MA_PUSH_GET(mt_dbl,dimb,'noname',l_b_sort,k_b_sort)) CALL
-     & ERRQUIT('ccsdt_lr_beta_1_2',4,MA_ERR)
+     & ERRQUIT('ccsdt_lr_beta_1_2',3,MA_ERR)
       IF (.not.MA_PUSH_GET(mt_dbl,dimb,'noname',l_b,k_b)) CALL ERRQUIT('
-     &ccsdt_lr_beta_1_2',5,MA_ERR)
+     &ccsdt_lr_beta_1_2',4,MA_ERR)
       CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(h3b_2
      & - 1 + noab * (p1b_2 - noab - 1)))
-      CALL TCE_SORT_2(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+p1b-1)
-     &,int_mb(k_range+h3b-1),1,2,1.0d0)
-      IF (.not.MA_POP_STACK(l_b)) CALL ERRQUIT('ccsdt_lr_beta_1_2',6,MA_
+      DO p1 = 1,int_mb(k_range+p1b-1)
+      DO h3 = 1,int_mb(k_range+h3b-1)
+      idimb = h3 + int_mb(k_range+h3b-1) * ((p1 - 1))
+      idimb_sort = h3 + int_mb(k_range+h3b-1) * ((p1 - 1))
+      dbl_mb(k_b_sort + idimb_sort - 1) = dbl_mb(k_b + idimb - 1)
+      END DO
+      END DO
+      IF (.not.MA_POP_STACK(l_b)) CALL ERRQUIT('ccsdt_lr_beta_1_2',5,MA_
      &ERR)
+      IF (.not.MA_PUSH_GET(mt_dbl,dima_sort*dimb_sort,'noname',l_c_sort,
+     &k_c_sort)) CALL ERRQUIT('ccsdt_lr_beta_1_2',6,MA_ERR)
       CALL DGEMM('T','N',dima_sort,dimb_sort,dim_common,1.0d0,dbl_mb(k_a
-     &_sort),dim_common,dbl_mb(k_b_sort),dim_common,1.0d0,dbl_mb(k_c_sor
+     &_sort),dim_common,dbl_mb(k_b_sort),dim_common,0.0d0,dbl_mb(k_c_sor
      &t),dima_sort)
-      IF (.not.MA_POP_STACK(l_b_sort)) CALL ERRQUIT('ccsdt_lr_beta_1_2',
-     &7,MA_ERR)
-      IF (.not.MA_POP_STACK(l_a_sort)) CALL ERRQUIT('ccsdt_lr_beta_1_2',
-     &8,MA_ERR)
-      END IF
-      END IF
-      END IF
-      END DO
-      END DO
-      IF (.not.MA_PUSH_GET(mt_dbl,dimc,'noname',l_c,k_c)) CALL ERRQUIT('
-     &ccsdt_lr_beta_1_2',9,MA_ERR)
-      CALL TCE_SORT_0(dbl_mb(k_c_sort),dbl_mb(k_c),1.0d0)
-      CALL ADD_HASH_BLOCK(d_c,dbl_mb(k_c),dimc,int_mb(k_c_offset),0)
-      IF (.not.MA_POP_STACK(l_c)) CALL ERRQUIT('ccsdt_lr_beta_1_2',10,MA
-     &_ERR)
+      IF (.not.MA_PUSH_GET(mt_dbl,dima_sort*dimb_sort,'noname',l_c,k_c))
+     & CALL ERRQUIT('ccsdt_lr_beta_1_2',7,MA_ERR)
+      idimc_sort = 1
+      idimc = 1
+      dbl_mb(k_c + idimc - 1) = dbl_mb(k_c_sort + idimc_sort - 1)
+      CALL ADD_HASH_BLOCK(d_c,dbl_mb(k_c),dima_sort*dimb_sort,int_mb(k_c
+     &_offset),0)
+      IF (.not.MA_POP_STACK(l_c)) CALL ERRQUIT('ccsdt_lr_beta_1_2',8,MA_
+     &ERR)
       IF (.not.MA_POP_STACK(l_c_sort)) CALL ERRQUIT('ccsdt_lr_beta_1_2',
+     &9,MA_ERR)
+      IF (.not.MA_POP_STACK(l_b_sort)) CALL ERRQUIT('ccsdt_lr_beta_1_2',
+     &10,MA_ERR)
+      IF (.not.MA_POP_STACK(l_a_sort)) CALL ERRQUIT('ccsdt_lr_beta_1_2',
      &11,MA_ERR)
       END IF
-      next = nxtask(nprocs,1)
+      END IF
+      END IF
+      END DO
+      END DO
+      END IF
+      next = NXTASK(nprocs,1)
       END IF
       count = count + 1
-      next = nxtask(-nprocs,1)
+      next = NXTASK(-nprocs,1)
       call GA_SYNC()
       RETURN
       END

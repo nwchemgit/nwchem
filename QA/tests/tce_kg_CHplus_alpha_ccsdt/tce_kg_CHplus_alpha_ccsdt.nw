@@ -1,0 +1,93 @@
+# Reference: M. Kallay and J. Gauss, J. Mol. Struct. (THEOCHEM) 768, 71 (2006),
+#            doi:10.1016/j.theochem.2006.05.021, Table 1.
+# Frequency-dependent polarizability of CH+ (a.u.), basis of Olsen et al.
+# (Chem. Phys. Lett. 154, 380 (1989)), Cartesian d functions, R = 2.13713 bohr,
+# all electrons correlated.
+#
+#               CCSD      CCSDT     CCSDTQ    FCI
+# Exc. energy   0.119829  0.118594  0.118684  0.118684   (1Sigma+ -> 1Pi)
+# w = 0.0
+#   xx          5.7544    5.6959    5.6901    5.6900
+#   zz          8.2688    8.3263    8.3265    8.3265
+# w = 0.05
+#   xx          6.1134    6.0513    6.0436    6.0435
+#   zz          8.3350    8.3941    8.3944    8.3944
+# w = 0.1
+#   xx          9.4756    9.5381    9.4986    9.4983
+#   zz          8.5415    8.6057    8.6063    8.6063
+#
+# Note: the paper table gives the Cartesian-d basis; the 2007 beta paper uses
+# spherical d (see tce_okg_CHplus_beta_*).
+# CCSDT alpha at w = 0 (static), 0.05 and 0.1. Close to the 1Pi pole (0.1187):
+# tight convergence, long run.
+#
+# Basis note: the Olsen et al. paper prints 4231.61 for the first (contracted) C s
+# exponent; the inputs below use 4232.61, the value in the Dunning DZP tables (and the
+# NWChem library). This is believed to have no visible effect on the results.
+echo
+start tce_kg_CHplus_alpha_ccsdt
+
+memory stack 1000 mb heap 300 mb global 2000 mb
+
+charge 1
+geometry units bohr noautoz nocenter
+  symmetry c2v
+  C 0 0 0
+  H 0 0 2.13713
+end
+basis cartesian
+C S
+  4232.61   0.002029
+  634.882   0.015535
+  146.097   0.075411
+  42.4974   0.257121
+  14.1892   0.596555
+  1.9666    0.242517
+C S
+  5.1477 1.0
+C S
+  0.4962 1.0
+C S
+  0.1533 1.0
+C S
+  0.015 1.0
+C P
+  18.1557  0.018534
+  3.9864   0.115442
+  1.1429   0.386206
+  0.3594   0.640089
+C P
+  0.1146 1.0
+C P
+  0.011 1.0
+C D
+  0.75 1.0
+H S
+  19.2406 0.032828
+  2.8992  0.231208
+  0.6534  0.817238
+H S
+  0.1776 1.0
+H S
+  0.025 1.0
+H P
+  1.0 1.0
+end
+scf
+  rhf
+  singlet
+  thresh 1e-11
+  tol2e 1e-14
+  maxiter 200
+end
+tce
+  ccsdt
+  thresh 1e-10
+  maxiter 2000
+  io ga
+end
+set tce:lineresp T
+set tce:leftresp T
+set tce:respaxis T T T
+set tce:afreq 0.05 0.1
+task tce energy

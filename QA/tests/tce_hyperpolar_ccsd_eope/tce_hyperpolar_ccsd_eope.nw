@@ -1,0 +1,29 @@
+echo
+start tce_hyperpolar_ccsd_eope
+
+geometry units bohr noautoz nocenter noautosym
+  symmetry c1
+  H 0.0 0.0 0.0
+  F 0.0 0.0 1.7328795
+end
+basis spherical
+  * library cc-pvdz
+end
+scf
+  rhf
+  singlet
+  thresh 1e-11
+  tol2e 1e-14
+  maxiter 200
+end
+tce
+  ccsd
+  thresh 1e-15
+  maxiter 300
+  io ga
+end
+set tce:lineresp T
+set tce:respaxis T T T
+set tce:leftresp T
+set tce:eopefreq 0.0656
+task tce energy

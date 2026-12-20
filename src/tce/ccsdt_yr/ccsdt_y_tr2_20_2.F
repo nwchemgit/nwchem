@@ -98,20 +98,18 @@ C     i1 ( h3 p12 h13 p1 )_yttr + = -4 * Sum ( h8 ) * tr ( p12 h8 )_tr * i2 ( h3
       IF (.not.MA_PUSH_GET(mt_dbl,dimb,'noname',l_b,k_b)) CALL ERRQUIT('
      &ccsdt_y_tr2_20_2',5,MA_ERR)
       IF ((h8b .lt. h3b) .and. (h13b .le. p1b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2
-     & - noab - 1 + nvab * (h13b_2 - 1 + noab * (h3b_2 - 1 + noab * (h8b
-     &_2 - 1)))))
-      CALL TCE_SORT_4(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h8b-1)
-     &,int_mb(k_range+h3b-1),int_mb(k_range+h13b-1),int_mb(k_range+p1b-1
-     &),3,4,2,1,-1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(h13b_2
+     &-1+noab*(p1b_2-noab-1+nvab*(h3b_2-1+noab*(h8b_2-1)))))
+      CALLTCE_SORT_4(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h8b-1),
+     &int_mb(k_range+h3b-1),int_mb(k_range+p1b-1),int_mb(k_range+h13b-1)
+     &,4,3,2,1,-1.0d0)
       END IF
       IF ((h3b .le. h8b) .and. (h13b .le. p1b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2
-     & - noab - 1 + nvab * (h13b_2 - 1 + noab * (h8b_2 - 1 + noab * (h3b
-     &_2 - 1)))))
-      CALL TCE_SORT_4(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1)
-     &,int_mb(k_range+h8b-1),int_mb(k_range+h13b-1),int_mb(k_range+p1b-1
-     &),3,4,1,2,1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(h13b_2
+     &-1+noab*(p1b_2-noab-1+nvab*(h8b_2-1+noab*(h3b_2-1)))))
+      CALLTCE_SORT_4(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1),
+     &int_mb(k_range+h8b-1),int_mb(k_range+p1b-1),int_mb(k_range+h13b-1)
+     &,4,3,1,2,1.0d0)
       END IF
       IF (.not.MA_POP_STACK(l_b)) CALL ERRQUIT('ccsdt_y_tr2_20_2',6,MA_E
      &RR)

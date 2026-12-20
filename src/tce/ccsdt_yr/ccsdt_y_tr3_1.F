@@ -121,12 +121,11 @@ C     i0 ( h4 h5 h6 p1 p2 p3 )_vtry + = -1 * P( 9 ) * Sum ( h8 ) * y ( h4 h8 p1 
       IF (.not.MA_PUSH_GET(mt_dbl,dimb,'noname',l_b,k_b)) CALL ERRQUIT('
      &ccsdt_y_tr3_1',5,MA_ERR)
       IF ((h8b .le. p3b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p3b_2
-     & - noab - 1 + nvab * (h8b_2 - 1 + noab * (h6b_2 - 1 + noab * (h5b_
-     &2 - 1)))))
-      CALL TCE_SORT_4(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h5b-1)
-     &,int_mb(k_range+h6b-1),int_mb(k_range+h8b-1),int_mb(k_range+p3b-1)
-     &,4,2,1,3,1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(h8b_2-
+     &1+noab*(p3b_2-noab-1+nvab*(h6b_2-1+noab*(h5b_2-1)))))
+      CALLTCE_SORT_4(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h5b-1),
+     &int_mb(k_range+h6b-1),int_mb(k_range+p3b-1),int_mb(k_range+h8b-1),
+     &3,2,1,4,1.0d0)
       END IF
       IF (.not.MA_POP_STACK(l_b)) CALL ERRQUIT('ccsdt_y_tr3_1',6,MA_ERR)
       CALL DGEMM('T','N',dima_sort,dimb_sort,dim_common,1.0d0,dbl_mb(k_a

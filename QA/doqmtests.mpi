@@ -227,6 +227,18 @@ let "myexit+=$?"
 ./runtests.mpi.unix procs $np tce_polar_ccsd_small
 let "myexit+=$?"
 ./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_small
+./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_shg
+./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_eope
+./runtests.mpi.unix procs $np tce_okg_CHplus_beta_ccsd
+./runtests.mpi.unix procs $np tce_okg_HF_beta_ccsd
+# CCSDT quadratic response needs a build with CCSDTLR=1 CCSDTQ=1
+if [[ ! -z "$CCSDTLR" ]]; then
+  ./runtests.mpi.unix procs $np tce_hyperpolar_ccsdt_shg
+  ./runtests.mpi.unix procs $np tce_hyperpolar_ccsdt_eope
+  ./runtests.mpi.unix procs $np tce_okg_CHplus_beta_ccsdt
+  ./runtests.mpi.unix procs $np tce_okg_HF_beta_ccsdt
+  ./runtests.mpi.unix procs $np tce_dalton_H3_beta_ccsdt
+fi
 let "myexit+=$?"
 ./runtests.mpi.unix procs $np tce_eomsd_eomsol1
 let "myexit+=$?"
