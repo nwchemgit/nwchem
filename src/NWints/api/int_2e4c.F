@@ -72,6 +72,7 @@ c eri = <bra_g(ish).bra_g(jsh) | ket_g(ksh).ket_g(lsh)>
 c
 #include "bas.fh"
 #include "errquit.fh"
+#include "candoP.fh"
 #include "nwc_const.fh"
 #include "apiP.fh"
 #include "basP.fh"
@@ -242,6 +243,12 @@ c... stat rel
      &    .and. (brain .eq. ketin) .and. (brain .eq. ao_bsh)
 c... stat sim
       status_sim = cando_sim(brain,ish,jsh).and.cando_sim(ketin,ksh,lsh)
+c     set int:prefer_simint t: try Simint before SP/texas/NW
+      if (prefer_sim .and. status_sim .and. .not.status_rel) then
+        status_sp  = .false.
+        status_txs = .false.
+        status_nw  = .false.
+      endif
 c
 c  The following 4 lines are to take care of compiler warnings.
 c

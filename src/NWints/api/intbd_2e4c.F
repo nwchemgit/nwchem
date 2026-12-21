@@ -150,8 +150,8 @@ c:local
       integer numint
       integer ilo, jlo, klo, llo
       integer ihi, jhi, khi, lhi
-      logical cando_sim, status_sim
-      external cando_sim
+      logical intd_2e4c_lastsim, intd_2e4c_blocked
+      common /cintd_2e4c_lastsim/ intd_2e4c_lastsim, intd_2e4c_blocked
       integer ii
 *
 c
@@ -219,11 +219,13 @@ c
 * use memory copy instead of first part of scratch.  Otherwise scratch is 
 * way to big to do derivativeswith sphericals
 *
+      intd_2e4c_blocked = .true.
       call intd_2e4c(
      &    brain,icl(i_q),jcl(i_q),
      &    ketin,kcl(i_q),lcl(i_q),
      &    lscr,scr,
      &    numint,eri,idatom)
+      intd_2e4c_blocked = .false.
       call dcopy (numint,eri,1,scr,1)
       if (nint_s.gt.numint) then
         write(luout,*)' spherical/real size larger than cartesean size'
@@ -233,8 +235,10 @@ c
       endif
 * scr has integral derivatives in nwchem order (nint_s,3,4)      
       nint = 0
-      status_sim = cando_sim(brain,1,1).and.cando_sim(ketin,1,1)
-      if(status_sim.and.(.not.canonicalize)) then
+c     Was THIS quartet done by Simint?  (Not a property of the basis:
+c     with int:prefer_simint shells Simint cannot do, e.g. SP or g
+c     shells, are computed by the other codes in the same run.)
+      if(intd_2e4c_lastsim.and.(.not.canonicalize)) then
          call intbd_nw_label(nint,idatom,
      &    ilo,ihi,jlo,jhi,klo,khi,llo,lhi,
      &    ilab,jlab,klab,llab)

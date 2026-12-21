@@ -31,6 +31,7 @@ c eri = <bra_g(ish)|ket_g(jsh).ket_g(ksh)>
 c
 #include "apiP.fh"
 #include "errquit.fh"
+#include "candoP.fh"
 #include "bas.fh"
 #include "nwc_const.fh"
 #include "basP.fh"
@@ -220,6 +221,12 @@ c
         status_rel = status_rel .and. ket_rel
       end if
 c
+c     set int:prefer_simint t: try Simint before SP/texas/NW
+      if (prefer_sim .and. status_sim .and. .not.status_rel) then
+        status_sp  = .false.
+        status_txs = .false.
+        status_nw  = .false.
+      endif
       if (status_sp .and. .not.status_rel) then
         call genr70(
      &         brain,ish,coords(1,p_cent,p_geom),

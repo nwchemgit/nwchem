@@ -1,0 +1,554 @@
+ARMCI-MPI initialized with 1 process, MPI v3.1
+  Open MPI version       = 4.1.6
+  PROGRESS_THREAD        = DISABLED
+  EXPLICIT_NB_PROGRESS   = ENABLED
+  SHM_LIMIT              = UNLIMITED
+  WINDOW type used       = ALLOCATE
+  STRIDED_METHOD         = IOV
+  IOV_METHOD             = BATCHED
+  IOV_BATCHED_LIMIT      = UNLIMITED
+  RMA_ATOMICITY          = FALSE
+  NO_FLUSH_LOCAL         = FALSE
+  RMA_NOCHECK            = TRUE
+  MSG_BARRIER_SYNCS      = FALSE
+  USE_REQUEST_ATOMICS    = FALSE
+  FLUSH_REQUEST_ATOMICS  = FALSE
+  USE_RMA_REQUESTS       = TRUE
+  USE_ALLOC_SHM          = TRUE
+  DISABLE_SHM_ACC        = FALSE
+  USE_SAME_OP            = FALSE
+  ACCUMULATE_GRANULARITY = 1048576
+  RMA_ORDERING           = rar,raw,war,waw
+  IOV_CHECKS             = FALSE
+  SHR_BUF_METHOD         = NOGUARD
+  NONCOLLECTIVE_GROUPS   = FALSE
+  CACHE_RANK_TRANSLATION = TRUE
+  DEBUG_ALLOC            = FALSE
+
+  Warning: MPI_Win_allocate can lead to correctness issues.
+
+ argument  1 = ecp.nw
+  NWChem w/ OpenMP: maximum threads =    1
+
+
+
+============================== echo of input deck ==============================
+echo
+title "int:prefer_simint with an ECP"
+# Needs a build with USE_SIMINT=y.  Not part of doqmtests.
+# int_hf1sp adds the ECP matrix elements to the nuclear attraction V; Simint
+# cannot, so the Simint 1e path must be skipped when any basis has an ECP.
+# Regression for HBr/lanl2dz coming out 10.7 Eh too low with prefer_simint.
+# Same input without the "set int:prefer_simint t" line gives the same
+# energy and gradient.
+start simint_prefer_ecp
+
+geometry units angstrom noautosym noautoz
+  Br   0.0000000000 0.0000000000 0.0000000000
+  H   -0.3617344240 1.2662085279 -0.7007799583
+end
+
+basis "ao basis" spherical
+  Br library lanl2dz_ecp
+  H library 6-31g
+end
+ecp
+  Br library lanl2dz_ecp
+end
+
+set int:prefer_simint t
+
+scf
+  rhf
+  thresh 1e-9
+  tol2e 1e-14
+  maxiter 100
+  noprint "final vectors analysis" "final vector symmetries"
+end
+task scf gradient
+================================================================================
+
+
+                                         
+                                         
+
+
+             Northwest Computational Chemistry Package (NWChem) 7.3.1
+             --------------------------------------------------------
+
+
+                    Environmental Molecular Sciences Laboratory
+                       Pacific Northwest National Laboratory
+                                Richland, WA 99352
+
+                              Copyright (c) 1994-2025
+                       Pacific Northwest National Laboratory
+                            Battelle Memorial Institute
+
+             NWChem is an open-source computational chemistry package
+                        distributed under the terms of the
+                      Educational Community License (ECL) 2.0
+             A copy of the license is included with this distribution
+                              in the LICENSE.TXT file
+
+                                  ACKNOWLEDGMENT
+                                  --------------
+
+            This software and its documentation were developed at the
+            EMSL at Pacific Northwest National Laboratory, a multiprogram
+            national laboratory, operated for the U.S. Department of Energy
+            by Battelle under Contract Number DE-AC05-76RL01830. Support
+            for this work was provided by the Department of Energy Office
+            of Biological and Environmental Research, Office of Basic
+            Energy Sciences, and the Office of Advanced Scientific Computing.
+
+
+           Job information
+           ---------------
+
+    hostname        = oppenheimer
+    program         = /tmp/claude-361856843/s/415243728444/scratchpad/nwchem.v4
+    date            = Sun Dec 13 14:42:12 2026
+
+    compiled        = Sun_Dec_13_14:39:53_2026
+    source          = /home/jehammond/NWChem/github
+    nwchem branch   = 7.3.1
+    nwchem revision = v7.2.0-beta1-1989-g1f8586575e
+    ga revision     = 5.9.2
+    use scalapack   = F
+    input           = ecp.nw
+    prefix          = simint_prefer_ecp.
+    data base       = ./simint_prefer_ecp.db
+    status          = startup
+    nproc           =        1
+    time left       =     -1s
+
+
+
+           Memory information
+           ------------------
+
+    heap     =     26214398 doubles =      200.0 Mbytes
+    stack    =     26214395 doubles =      200.0 Mbytes
+    global   =     52428800 doubles =      400.0 Mbytes (distinct from heap & stack)
+    total    =    104857593 doubles =      800.0 Mbytes
+    verify   = yes
+    hardfail = no 
+
+
+           Directory information
+           ---------------------
+
+  0 permanent = .
+  0 scratch   = .
+
+
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+                           int:prefer_simint with an ECP
+                           -----------------------------
+
+ Scaling coordinates for geometry "geometry" by  1.889725989
+ (inverse scale =  0.529177249)
+
+
+
+                             Geometry "geometry" -> ""
+                             -------------------------
+
+ Output coordinates in angstroms (scale by  1.889725989 to convert to a.u.)
+
+  No.       Tag          Charge          X              Y              Z
+ ---- ---------------- ---------- -------------- -------------- --------------
+    1 Br                  35.0000     0.01004818    -0.03517246     0.01946611
+    2 H                    1.0000    -0.35168625     1.23103607    -0.68131385
+
+      Atomic Mass 
+      ----------- 
+
+      Br                79.916500
+      H                  1.007825
+
+
+ Effective nuclear repulsion energy (a.u.)      12.4160059925
+
+            Nuclear Dipole moment (a.u.) 
+            ----------------------------
+        X                 Y               Z
+ ---------------- ---------------- ----------------
+     0.0000000000     0.0000000000     0.0000000000
+
+
+            XYZ format geometry
+            -------------------
+     2
+ geometry
+ Br                    0.01004818    -0.03517246     0.01946611
+ H                    -0.35168625     1.23103607    -0.68131385
+
+ ==============================================================================
+                                internuclear distances
+ ------------------------------------------------------------------------------
+       center one      |      center two      | atomic units |  angstroms
+ ------------------------------------------------------------------------------
+    2 H                |   1 Br               |     2.81894  |     1.49172
+ ------------------------------------------------------------------------------
+                         number of included internuclear distances:          1
+ ==============================================================================
+
+
+
+                      Basis "ao basis" -> "" (spherical)
+                      -----
+  Br (Bromine)
+  ------------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  1.15900000E+00 -3.037877
+  1 S  7.10700000E-01  3.370374
+
+  2 S  1.90500000E-01  1.000000
+
+  3 P  2.69100000E+00 -0.118980
+  3 P  4.44600000E-01  1.042447
+
+  4 P  1.37700000E-01  1.000000
+
+  H (Hydrogen)
+  ------------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  1.87311370E+01  0.033495
+  1 S  2.82539370E+00  0.234727
+  1 S  6.40121700E-01  0.813757
+
+  2 S  1.61277800E-01  1.000000
+
+
+
+ Summary of "ao basis" -> "" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ Br                       lanl2dz ecp                4        8   2s2p
+ H                           6-31g                   2        2   2s
+
+
+                 ECP       "ecp basis" -> "" (cartesian)
+                -----
+  Br (Bromine) Replaces    28 electrons
+  -------------------------------------
+             Channel    R-exponent     Exponent     Coefficients
+         ------------ ---------------------------------------------------------
+  1 U L       Both         1.00      213.614397     -28.000000
+  1 U L       Both         2.00       41.058538    -134.926885
+  1 U L       Both         2.00        8.708653     -41.927191
+  1 U L       Both         2.00        2.607466      -5.933642
+
+  2 U-s       Both         0.00       54.198068       3.000000
+  2 U-s       Both         1.00       32.905356      27.343064
+  2 U-s       Both         2.00       13.674489     118.802885
+  2 U-s       Both         2.00        3.034115      43.435488
+
+  3 U-p       Both         0.00       54.256334       5.000000
+  3 U-p       Both         1.00       26.009559      25.050425
+  3 U-p       Both         2.00       28.201300      92.615746
+  3 U-p       Both         2.00        9.434106      95.824902
+  3 U-p       Both         2.00        2.532176      26.268498
+
+  4 U-d       Both         0.00       87.632872       3.000000
+  4 U-d       Both         1.00       61.737338      22.553356
+  4 U-d       Both         2.00       32.438510     178.124199
+  4 U-d       Both         2.00        8.753720      76.992416
+  4 U-d       Both         2.00        1.663319       9.481827
+
+                                 NWChem SCF Module
+                                 -----------------
+
+
+                           int:prefer_simint with an ECP
+
+
+
+  ao basis        = "ao basis"
+  functions       =    10
+  atoms           =     2
+  closed shells   =     4
+  open shells     =     0
+  charge          =   0.00
+  wavefunction    = RHF 
+  input vectors   = atomic
+  output vectors  = ./simint_prefer_ecp.movecs
+  use symmetry    = F
+  symmetry adapt  = F
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ Br                       lanl2dz ecp                4        8   2s2p
+ H                           6-31g                   2        2   2s
+
+
+  int_init: Simint preferred where possible
+
+  Using Simint Integral package
+  num_der                    1
+  simint: mem_2e4c                    22640
+  simint: memb_2e4c                   27168
+  simint: isz_2e4c                      96
+  simint: iszb_2e4c                     81
+  screen_method                     2
+  screen_tol    1.0000000000000000E-022
+
+
+ Forming initial guess at       0.0s
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:         -15.71780256
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =     -13.347319
+ 1-e energy   =     -26.954567
+ 2-e energy   =      11.124047
+ HOMO         =      -0.392777
+ LUMO         =       0.063875
+
+
+ Starting SCF solution at       0.0s
+
+
+
+ ----------------------------------------------
+         Quadratically convergent ROHF
+
+ Convergence threshold     :          1.000E-09
+ Maximum no. of iterations :          100
+ Final Fock-matrix accuracy:          1.000E-14
+ ----------------------------------------------
+
+ Local filesystem for scratch_dir
+
+ #quartets = 2.310D+02 #integrals = 1.189D+03 #direct =  0.0% #cached =100.0%
+
+
+ Integral file          = ./simint_prefer_ecp.aoints.0
+ Record size in doubles =    65536    No. of integs per rec  =    43688
+ Max. records in memory =        3    Max. records in file   =  1822621
+ No. of bits per label  =        8    No. of bits per value  =       64
+
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1      -13.4788390545  3.34D-01  2.40D-01      0.0
+                 2      -13.4949388753  5.49D-02  3.21D-02      0.0
+                 3      -13.4953166907  1.36D-03  7.63D-04      0.1
+                 4      -13.4953168837  1.94D-07  1.19D-07      0.1
+                 5      -13.4953168837  3.52D-11  2.08D-11      0.1
+
+
+       Final RHF  results 
+       ------------------ 
+
+         Total SCF energy =    -13.495316883650
+      One-electron energy =    -27.079390257929
+      Two-electron energy =     11.100872175778
+ Nuclear repulsion energy =      2.483201198501
+
+        Time for solution =      0.0s
+
+
+             Final eigenvalues
+             -----------------
+
+              1      
+    1   -1.0169
+    2   -0.5609
+    3   -0.4305
+    4   -0.4305
+    5    0.1129
+    6    0.6725
+    7    0.6751
+    8    0.6751
+    9    0.9281
+   10   17.9777
+
+ center of mass
+ --------------
+ x =   0.01047507 y =  -0.03666673 z =   0.02029311
+
+ moments of inertia (a.u.)
+ ------------------
+           7.443804227715           1.627928185752          -0.900972802654
+           1.627928185752           2.210505963459           3.153748635564
+          -0.900972802654           3.153748635564           6.163441525197
+
+  Mulliken analysis of the total density
+  --------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 Br   7     7.13   0.48  1.48  2.71  2.46
+    2 H    1     0.87   0.46  0.41
+
+       Multipole analysis of the density wrt the origin
+       ------------------------------------------------
+
+     L   x y z        total         open         nuclear
+     -   - - -        -----         ----         -------
+     0   0 0 0      0.000000      0.000000      8.000000
+
+     1   1 0 0     -0.138312      0.000000     -0.531673
+     1   0 1 0      0.484145      0.000000      1.861057
+     1   0 0 1     -0.267949      0.000000     -1.029997
+
+     2   2 0 0    -12.388378      0.000000      0.444205
+     2   1 1 0     -0.611020      0.000000     -1.554886
+     2   1 0 1      0.338167      0.000000      0.860548
+     2   0 2 0    -10.424134      0.000000      5.442693
+     2   0 1 1     -1.183715      0.000000     -3.012245
+     2   0 0 2    -11.907812      0.000000      1.667119
+
+
+ Parallel integral file used       1 records with       0 large values
+
+                              NWChem Gradients Module
+                              -----------------------
+
+
+                           int:prefer_simint with an ECP
+
+
+  wavefunction    =   RHF     
+
+  int_init: Simint preferred where possible
+
+  Using Simint Integral package
+  num_der                    1
+  simint: mem_2e4c                    22640
+  simint: memb_2e4c                   27168
+  simint: isz_2e4c                      96
+  simint: iszb_2e4c                     81
+  screen_method                     2
+  screen_tol    1.0000000000000000E-022
+
+
+  Using Simint Integral package
+  num_der                    1
+  simint: mem_2e4c                    32616
+  simint: memb_2e4c                   39136
+  simint: isz_2e4c                    1472
+  simint: iszb_2e4c                   1458
+  screen_method                     2
+  screen_tol    1.0000000000000000E-022
+
+
+
+                         RHF ENERGY GRADIENTS
+
+    atom               coordinates                        gradient
+                 x          y          z           x          y          z
+   1 Br      0.018988  -0.066466   0.036786    0.004870  -0.017046   0.009434
+   2 H      -0.664591   2.326321  -1.287496   -0.004870   0.017046  -0.009434
+
+                 ----------------------------------------
+                 |  Time  |  1-e(secs)   |  2-e(secs)   |
+                 ----------------------------------------
+                 |  CPU   |       0.00   |       0.00   |
+                 ----------------------------------------
+                 |  WALL  |       0.00   |       0.00   |
+                 ----------------------------------------
+
+ Task  times  cpu:        0.0s     wall:        0.0s
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+ Summary of allocated global arrays
+-----------------------------------
+  No active global arrays
+
+
+MA_summarize_allocated_blocks: starting scan ...
+MA_summarize_allocated_blocks: scan completed: 0 heap blocks, 0 stack blocks
+MA usage statistics:
+
+	allocation statistics:
+					      heap	     stack
+					      ----	     -----
+	current number of blocks	         0	         0
+	maximum number of blocks	        39	        28
+	current total bytes		         0	         0
+	maximum total bytes		   1599864	  22509176
+	maximum total K-bytes		      1600	     22510
+	maximum total M-bytes		         2	        23
+
+
+                                     CITATION
+                                     --------
+                Please cite the following reference when publishing
+                           results obtained with NWChem:
+
+          E. Apra, E. J. Bylaska, W. A. de Jong, N. Govind, K. Kowalski,
+       T. P. Straatsma, M. Valiev, H. J. J. van Dam, Y. Alexeev, J. Anchell,
+       V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman,
+     J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski,
+         J. Boschen, J. Brabec, A. Bruner, E. Cauet, Y. Chen, G. N. Chuev,
+      C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning Jr., M. Dupuis,
+   K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Fruchtl, L. Gagliardi,
+      J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Gotz, J. Hammond,
+       V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen,
+   B. G. Johnson, H. Jonsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov,
+      S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield,
+      A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin del Campo,
+   D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento,
+    J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer,
+    A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack,
+   R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein,
+   D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas,
+            V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis,
+      A. Vazquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis,
+        D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Wolinski,
+        A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao,
+                                and R. J. Harrison
+                        "NWChem: Past, present, and future
+                         J. Chem. Phys. 152, 184102 (2020)
+                               doi:10.1063/5.0004997
+
+                                      AUTHORS
+                                      -------
+        E. Apra, E. J. Bylaska, N. Govind, K. Kowalski, D. Mejia-Rodriguez,
+        N. P. Bauman, A. Panyala, R. J. Harrison, M. Valiev, W. A. de Jong,
+       T. P. Straatsma, H. J. J. van Dam, D. Wang, T. L. Windus, J. Hammond,
+     J. Autschbach, R. de P. Soares, A. Kunitsa, K. Bhaskaran-Nair, J. Brabec,
+      K. Lopata, S. A. Fischer, S. Krishnamoorthy, M. Jacquelin, R. Goswami,
+       A. Woods, W. Ma, M. Klemm, O. Villa, Y. Chen, V. Anisimov, F. Aquino,
+     S. Hirata, M. T. Hackler, E. Hermes, L. Jensen, J. E. Moore, J. C. Becca,
+      V. Konjkov, T. Risthaus, M. Malagoli, A. Marenich, A. Otero-de-la-Roza,
+        J. Mullin, P. Nichols, R. Peverati, J. Pittner, Y. Zhao, P.-D. Fan,
+        A. Fonari, M. J. Williamson, J. R. Rehr, M. Dupuis, D. Silverstein,
+    D. M. A. Smith, J. Nieplocha, V. Tipparaju, M. Krishnan, B. E. Van Kuiken,
+        A. Vazquez-Mayagoitia, M. Swart, Q. Wu, T. Van Voorhis, A. A. Auer,
+     M. Nooijen, L. D. Crosby, E. Brown, G. Cisneros, G. I. Fann, H. Fruchtl,
+   J. Garza, K. Hirao, R. A. Kendall, J. A. Nichols, K. Tsemekhman, K. Wolinski,
+     J. Anchell, D. E. Bernholdt, P. Borowski, T. Clark, D. Clerc, H. Dachsel,
+   M. J. O. Deegan, K. Dyall, D. Elwood, E. Glendening, M. Gutowski, A. C. Hess,
+         J. Jaffe, B. G. Johnson, J. Ju, R. Kobayashi, R. Kutteh, Z. Lin,
+   R. Littlefield, X. Long, B. Meng, T. Nakajima, S. Niu, L. Pollack, M. Rosing,
+   K. Glaesemann, G. Sandrone, M. Stave, H. Taylor, G. Thomas, J. H. van Lenthe,
+                               A. T. Wong, Z. Zhang.
+
+ Total times  cpu:        0.1s     wall:        0.1s
+[0] ARMCI Warning: Freed 1 leaked allocations

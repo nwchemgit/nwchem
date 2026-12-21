@@ -146,6 +146,17 @@ c     pipelined/vector machines
       nprimtest = 3
 #endif
       nsp = 0
+c
+c     set int:prefer_simint t: do not hand the block to texas and do not
+c     split off the SP quartets.  intb_2e4c then takes the per-quartet
+c     route (intb_nw_2e4c -> int_l2e4c -> int_2e4c), where Simint is
+c     chosen for every quartet it can do and the other codes remain the
+c     fallback for the rest.
+c
+      if (prefer_sim) then
+        txs_b2e4c = .false.
+        return
+      endif
       if (.not. (user_cando_sp.and.(.not.def_cando_sp))) then
          do 10 iq = 1, num_q
             iu = (sf_ibs_cn2ucn(icl(iq),bra))

@@ -270,10 +270,20 @@ do
     continue
   fi
   INPUTFILE=${NWCHEM_TOP}/QA/${TESTDIR}/${INPUTFILE}
-  if [[ ! -z "$USE_SIMINT" ]]; then
+  # USE_SIMINT=1        : CI Simint mode, only Simint (cando_txs/cando_nw off)
+  # USE_SIMINT_PREFER=1 : try Simint first for every integral entry point it
+  #                       supports, keeping the other codes as fallbacks
+  #                       (see src/NWints/simint/simint.txt). Can be combined.
+  if [[ ! -z "$USE_SIMINT" || ! -z "$USE_SIMINT_PREFER" ]]; then
       rm -f mynewinput.nw
-      echo 'set int:cando_txs f'  >> mynewinput.nw
-      echo 'set int:cando_nw f'  >> mynewinput.nw
+      # the simint_prefer_* tests need the other codes left on as fallbacks
+      if [[ ! -z "$USE_SIMINT" && "$TESTDIR" != *simint_prefer_* ]]; then
+          echo 'set int:cando_txs f'  >> mynewinput.nw
+          echo 'set int:cando_nw f'  >> mynewinput.nw
+      fi
+      if [[ ! -z "$USE_SIMINT_PREFER" ]]; then
+          echo 'set int:prefer_simint t'  >> mynewinput.nw
+      fi
       cat ${INPUTFILE} >> mynewinput.nw
       INPUTFILE=`pwd`/mynewinput.nw
       echo INPUTFILE modified for Simint is ${INPUTFILE}
