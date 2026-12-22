@@ -13,3 +13,4 @@ on:
 jobs:
   reuse-docker-cross:
     uses: nwchemgit/nwchem-dockerfiles/.github/workflows/cross_compile.yml@master
+    secrets: inherit
