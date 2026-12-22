@@ -104,6 +104,11 @@ c
         return
       endif
 #endif
+*.... int:prefer_cint: skip texas, go through intd_2e4c one quartet at a time
+      if (prefer_cint) then
+        txs_b2e4c = .false.
+        return
+      endif
 *.... check first 20 quartets but every other one
       do iq = 1,min(20,num_q),2
         status = status.and. (cando_txs(brain,icl(iq),jcl(iq)))

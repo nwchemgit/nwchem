@@ -1,0 +1,22 @@
+c     Tables for the libcint interface (see nwccint.c).
+c     cint_sh(ish,bas)  libcint shell index of NWChem shell ish of the
+c                       basis with handle bas (BASIS_HANDLE_OFFSET added)
+c     cint_nuc_*        nuclei stored in the libcint atom table, used to
+c                       check that the nuclear attraction integrals are
+c                       asked for the same point charges
+      integer cint_max_bases
+      parameter (cint_max_bases = nw_max_basis_sets)
+      integer cint_sh(nw_max_shells,cint_max_bases)
+      integer cint_noshell(cint_max_bases)
+      integer cint_bas(cint_max_bases)
+      integer cint_nbas
+      integer cint_maxl
+      logical cint_initialized
+      integer cint_nnuc
+      integer cint_nuc_max
+      parameter (cint_nuc_max = 5000)
+      double precision cint_nuc_q(cint_nuc_max)
+      double precision cint_nuc_xyz(3,cint_nuc_max)
+      common /nwccint_tab/ cint_sh, cint_noshell, cint_bas, cint_nbas,
+     &    cint_maxl, cint_initialized, cint_nnuc, cint_nuc_q,
+     &    cint_nuc_xyz

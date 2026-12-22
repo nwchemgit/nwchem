@@ -127,6 +127,9 @@ c........ spd
          endif
       enddo
 c
+c     libcint keeps its own copy of the contraction data
+      call nwccint_terminate()
+c
       end
 C>
 C> @}

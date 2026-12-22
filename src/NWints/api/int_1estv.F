@@ -73,6 +73,8 @@ cc AJL/Begin
 cc AJL/End
 c:tex-\end{verbatim}
       implicit none
+      logical nwccint_dd_on
+      external nwccint_dd_on
 #include "nwc_const.fh"
 #include "errquit.fh"
 #include "basP.fh"
@@ -96,6 +98,8 @@ c::functions
       logical cando_nw_1e
       logical cando_nw
       logical cando_sim
+      logical cando_cint
+      logical nwccint_nuc_match
       logical int_chk_init
       logical int_chk_sh
       external int_chk_init
@@ -104,6 +108,8 @@ c::functions
       external cando_nw_1e
       external cando_nw
       external cando_sim
+      external cando_cint
+      external nwccint_nuc_match
 c::passed
 c:tex-\begin{verbatim}
       integer i_basis !< [Input] basis set handle for ish
@@ -126,6 +132,7 @@ c::local
       integer isim, nsim
       double precision xsim(nw_max_atom), ysim(nw_max_atom),
      &    zsim(nw_max_atom)
+      logical ocint_ok
       logical shells_ok, orel, oirel, ojrel, oNR, canAB
       integer i_geom, j_geom, ibas, jbas, ucont, uconts
       integer lbas, sbas, abas, isbas, jsbas
@@ -263,7 +270,19 @@ c     Simint cannot do: keep the NWChem code whenever any basis has an ECP
      &    .and. (.not.geom_any_finuc(j_geom))
       onw1e_ok = cando_nw_1e(i_basis,ish,0)
      &    .and. cando_nw_1e(j_basis,jsh,0)
-      if (orel) then
+c     int:prefer_cint: libcint does the bare S, T and point-nucleus V
+c     (no ECP/spin-orbit/finite nuclei/relativistic); V needs the same
+c     nuclei that nwccint_init registered
+      ocint_ok = nwccint_dd_on(16).and.cando_cint(i_basis,ish,0)
+     &    .and. cando_cint(j_basis,jsh,0)
+     &    .and. (.not.orel) .and. (.not.any_ecp) .and. (.not.any_so)
+     &    .and. (.not.geom_any_finuc(i_geom))
+     &    .and. (.not.geom_any_finuc(j_geom))
+      if (ocint_ok .and. doV) ocint_ok = nwccint_nuc_match(
+     &    ncenter(i_geom),charge(1,i_geom),coords(1,1,i_geom))
+      if (ocint_ok) then
+        call nwccint_hf1(ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
+      elseif (orel) then
         call rel_onel (
      &      coords(1,i_cent,i_geom),
      &      dbl_mb(mb_exndcf(i_iexp,ibas)),
@@ -822,6 +841,8 @@ c::functions
       external cando_hnd_1e
       external cando_nw_1e
       external cando_nw
+      logical cando_cint
+      external cando_cint
 c::passed
 c:tex-\begin{verbatim}
       integer i_basis !< [Input] basis set handle for ish
@@ -1036,6 +1057,12 @@ c
       elseif (osim_pref) then
         call int_1e_simpot(nefc,dbl_mb(iefc_c),dbl_mb(iefc_q),
      &      ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
+      elseif (
+     &    cando_cint(i_basis,ish,0).and.cando_cint(j_basis,jsh,0)
+     &    .and.doV.and..not.doS.and..not.doT
+     &    .and..not.geom_any_finuc(i_geom)) then
+        call nwccint_1epot(ibas,ish,jbas,jsh,nefc,dbl_mb(iefc_q),
+     &      dbl_mb(iefc_c),V)
       elseif (.true.) then
         call hf1(
      &      coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),
@@ -1230,6 +1257,8 @@ c::functions
       external cando_hnd_1e
       external cando_nw_1e
       external cando_nw
+      logical cando_cint
+      external cando_cint
 c::passed
 c:tex-\begin{verbatim}
       integer i_basis !< [Input] basis set handle for ish
@@ -1423,6 +1452,12 @@ c     &      geom_invnucexp(1,i_geom),ncenter(cosmo_geom_efc),
       else if (osim_pref) then
         call int_1e_simpot(bq_ncent,dbl_mb(i_cbq),dbl_mb(i_qbq),
      &      ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
+      else if (
+     &    cando_cint(i_basis,ish,0).and.cando_cint(j_basis,jsh,0)
+     &    .and.doV.and..not.doS.and..not.doT
+     &    .and..not.geom_any_finuc(i_geom)) then
+        call nwccint_1epot(ibas,ish,jbas,jsh,bq_ncent,dbl_mb(i_qbq),
+     &      dbl_mb(i_cbq),V)
       else if (ohnd_ok) then
         call hnd_stvint(
      &      coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),
@@ -1640,6 +1675,8 @@ c::functions
       external cando_hnd_1e
       external cando_nw_1e
       external cando_nw
+      logical cando_cint
+      external cando_cint
 c::passed
 c:tex-\begin{verbatim}
       integer i_basis !< [Input] basis set handle for ish
@@ -1842,6 +1879,13 @@ c      call util_flush(luout)
         call int_1e_simpot(ncenter(fde_geom),coords(1,1,fde_geom),
      &      charge(1,fde_geom),
      &      ibas,ish,jbas,jsh,S,T,V,lstv,doS,doT,doV)
+      else if (
+     &    cando_cint(i_basis,ish,0).and.cando_cint(j_basis,jsh,0)
+     &    .and.doV.and..not.doS.and..not.doT
+     &    .and..not.geom_any_finuc(i_geom)
+     &    .and..not.geom_any_finuc(fde_geom)) then
+        call nwccint_1epot(ibas,ish,jbas,jsh,ncenter(fde_geom),
+     &      charge(1,fde_geom),coords(1,1,fde_geom),V)
       else if (ohnd_ok) then
         call hnd_stvint(
      &      coords(1,i_cent,i_geom),dbl_mb(mb_exndcf(i_iexp,ibas)),

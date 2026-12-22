@@ -43,6 +43,7 @@ c     on the cando_sim flags: int:prefer_simint can start Simint while
 c     they say "off" (NESC2E), and a stale shell list would be reused
 c     at the next geometry.
       call nwcsim_terminate()
+      call nwccint_terminate()
       if (.not.spcart_terminate()) then
         call errquit('int_terminate: spcart_terminate failed',0, 
      &             INT_ERR)
@@ -137,6 +138,7 @@ c     on the cando_sim flags: int:prefer_simint can start Simint while
 c     they say "off" (NESC2E), and a stale shell list would be reused
 c     at the next geometry.
       call nwcsim_terminate()
+      call nwccint_terminate()
 *:rak:this should not be here      call int_app_unset_no_texas(rtdbIused)
 c
       if (any_ecp) then
@@ -203,6 +205,8 @@ c
       if (.not.(user_cando_txs.and.(.not.def_cando_txs))) then
         call texas_terminate()
       endif
+c
+      call nwccint_terminate()
 c
       if (any_ecp) then
         call int_ecp_terminate()

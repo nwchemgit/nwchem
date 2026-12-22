@@ -158,5 +158,11 @@ src/util/util_version.F
 src/NWints/simint/libsimint_source/simint.l5_p5_d1.install/
 src/NWints/simint/libsimint_source/simint.l5_p5_d1/
 
+src/NWints/libcint/libcint_source/libcint_install/
+src/NWints/libcint/libcint_source/libcint-*.tar.gz
+src/NWints/libcint/libcint_source/libcint-src/
+src/NWints/libcint/libcint_source/libcint_build/
+
 # QA run artifacts
 QA/testoutputs/
+QA/mynewinput.nw

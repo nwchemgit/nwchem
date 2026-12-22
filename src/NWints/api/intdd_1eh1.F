@@ -135,6 +135,11 @@ c::functions
       logical cando_nw
       external cando_hnd_1edd
       external cando_nw
+      logical cando_cint, nwccint_1eh1d_ok, geom_any_finuc
+      external cando_cint, nwccint_1eh1d_ok, geom_any_finuc
+      logical ocint_ok
+      logical nwccint_dd_on
+      external nwccint_dd_on
 c::passed
       integer i_basis   ! [input] ish basis set handle
       integer ish       ! [input] ``i'' contraction index
@@ -206,7 +211,17 @@ c
         doT = .true.
       endif
 c       
-      if (cando_hnd_1edd(i_basis,ish,0).and.
+c     int:prefer_cint: libcint second derivatives (point nuclei only)
+      ocint_ok = nwccint_dd_on(2).and.cando_cint(i_basis,ish,0)
+     &    .and.cando_cint(j_basis,jsh,0)
+     &    .and. (.not.geom_any_finuc(igeom))
+      if (ocint_ok) ocint_ok = nwccint_1eh1d_ok(ncenter(igeom),
+     &    charge(1,igeom),coords(1,1,igeom))
+      if (ocint_ok) then
+        call nwccint_1edd(ibas,ish,jbas,jsh,ncenter(igeom),
+     &      coords(1,1,igeom),charge(1,igeom),.false.,doT,scr,H1a)
+c       the V+T block of the buffer lands in Ta, which follows H1a
+      else if (cando_hnd_1edd(i_basis,ish,0).and.
      &    cando_hnd_1edd(j_basis,jsh,0)) then
         call hnd_stvintdd(
      &       coords(1,iatom,igeom),

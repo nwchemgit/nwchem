@@ -147,13 +147,13 @@ c     pipelined/vector machines
 #endif
       nsp = 0
 c
-c     set int:prefer_simint t: do not hand the block to texas and do not
-c     split off the SP quartets.  intb_2e4c then takes the per-quartet
-c     route (intb_nw_2e4c -> int_l2e4c -> int_2e4c), where Simint is
-c     chosen for every quartet it can do and the other codes remain the
-c     fallback for the rest.
+c     set int:prefer_simint or int:prefer_cint: do not hand the block to
+c     texas and do not split off the SP quartets.  intb_2e4c then takes the
+c     per-quartet route (intb_nw_2e4c -> int_l2e4c -> int_2e4c), where Simint
+c     or libcint is chosen for every quartet it can do and the other codes
+c     remain the fallback for the rest.
 c
-      if (prefer_sim) then
+      if (prefer_sim .or. prefer_cint) then
         txs_b2e4c = .false.
         return
       endif

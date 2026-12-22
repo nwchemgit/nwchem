@@ -96,6 +96,10 @@ ckw
       integer int_nint
       external int_nint
 c
+      logical nwccint_dd_on
+      external nwccint_dd_on
+      logical cando_cint
+      external cando_cint
       logical cando_nw
       logical cando_txs
       external cando_nw
@@ -178,6 +182,12 @@ c
       status_txs =.true.
       status_txs = status_txs .and.
      &    cando_txs(brain,ish,0).and.cando_txs(ketin,jsh,ksh)
+c
+      if (nwccint_dd_on(1).and.cando_cint(brain,ish,0)
+     &    .and.cando_cint(ketin,jsh,ksh)) then
+        call intdd_cint(3,brain,ish,jsh,ketin,ksh,0,lscr,scr,leri,eri)
+        return
+      endif
 c
       if (status_txs) then
         call dcopy(3,0.0d00,0,roff,1)

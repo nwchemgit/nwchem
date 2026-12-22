@@ -16,9 +16,12 @@ ifdef USE_SIMINT
            LIB_DEFINES +=  -DSIMINT_GRADIENT
       endif
 endif
+ifdef USE_LIBCINT
+      LIB_DEFINES += -DUSE_LIBCINT
+endif
 
 
-    OBJ = cando_sp.o     exact_mem.o    exactd_mem.o \
+    OBJ = cando_sp.o cando_cint.o     exact_mem.o    exactd_mem.o \
           int_1cg.o      int_1e3ov.o    int_1estv.o \
           int_2e2c.o     int_2e3c.o \
           int_acc.o      int_canon.o \
@@ -35,7 +38,7 @@ endif
           intd_2e3c.o    intd_2e4c.o    intd_init.o \
           intd_1e3ov.o   intbd_init4c.o intbd_2e4c.o \
           intbdd_init4c.o intbdd_2e4c.o intd_mpolel.o \
-          intdd_1eh1.o   intdd_1eov.o   intdd_2e2c.o \
+          intdd_1eh1.o   intdd_1eov.o   intdd_2e2c.o intdd_cint.o \
           intdd_2e4c.o   intdd_2e3c.o   intdd_init.o \
           intp_1eke.o    intp_1eov.o    intp_1epe.o \
           intp_2e2c.o    intp_2e3c.o    intp_mpole.o \
@@ -61,7 +64,7 @@ endif
 
  USES_BLAS = int_1e3ov.F int_hf1sp.F int_lgen1e.F intb_2e4c.F intbd_2e4c.F intd_1e3ov.F \
              intd_1eh1.F intd_2e2c.F intd_2e4c.F intd_mpolel.F intp_txyz.F intpd_mpolel.F  intbdd_2e4c.F  int_2e4c.F intdd_2e2c.F intdd_2e3c.F intd_2e3c.F intdd_2e4c.F intd_1epot.F intd_1epot_cosmo.F \
-intpd_1eov.F intpd_2e3c.F intpd_1eke.F intpd_2e2c.F intpd_2e3ct.F
+intpd_1eov.F intpd_2e3c.F intpd_1eke.F intpd_2e2c.F intpd_2e3ct.F intdd_cint.F
 
 
 include ../../config/makelib.h
