@@ -48,6 +48,14 @@ if [[ "$FC" == "nvfortran" ]]; then
      export MPICH_FC=nvfortran
      export OMPI_FC=nvfortran
 fi
+if [[ "$FC" == "aof" ]]; then
+    source  $TRAVIS_BUILD_DIR/setenv_AOCC.sh
+    export PATH=$TRAVIS_BUILD_DIR/aocc-compiler-latest/bin:$PATH
+    export LD_LIBRARY_PATH=$TRAVIS_BUILD_DIR/aocc-compiler-latest/ompd:$TRAVIS_BUILD_DIR/aocc-compiler-latest/lib:$TRAVIS_BUILD_DIR/aocc-compiler-latest/lib32:$LD_LIBRARY_PATH
+    echo "aocc bin dir" $(ls -lrt $TRAVIS_BUILD_DIR/aocc-compiler-latest/bin)
+    echo aof is  $(aof -v)
+    echo clang is $(clang -v)
+fi
 if [[ "$FC" == "ifort" ]] || [[ "$FC" == "ifx" ]] ; then
     if [[ "$os" == "Darwin" ]]; then
 	IONEAPI_ROOT=~/apps/oneapi
