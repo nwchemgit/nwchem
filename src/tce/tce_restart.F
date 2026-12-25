@@ -476,6 +476,7 @@ c
       INTEGER request
       logical nodezero
       character*255 filename
+      character*32 fname
       INTEGER NXTASK
       INTEGER next
       INTEGER nprocs
@@ -487,27 +488,11 @@ c
 c
         chunk_tr1=((tile_dim)**2)
 c
-      if(axis.eq.1) then
-        call util_file_name('tr1_1_copy',.false.,.false.,filename)
-      elseif(axis.eq.2) then
-        call util_file_name('tr1_2_copy',.false.,.false.,filename)
-      elseif(axis.eq.3) then
-        call util_file_name('tr1_3_copy',.false.,.false.,filename)
-      elseif(axis.eq.4) then
-        call util_file_name('tr1_4_copy',.false.,.false.,filename)
-      elseif(axis.eq.5) then
-        call util_file_name('tr1_5_copy',.false.,.false.,filename)
-      elseif(axis.eq.6) then
-        call util_file_name('tr1_6_copy',.false.,.false.,filename)
-      elseif(axis.eq.7) then
-        call util_file_name('tr1_7_copy',.false.,.false.,filename)
-      elseif(axis.eq.8) then
-        call util_file_name('tr1_8_copy',.false.,.false.,filename)
-      elseif(axis.eq.9) then
-        call util_file_name('tr1_9_copy',.false.,.false.,filename)
-      else
-        call errquit('tr1_restart_save: too many saved',axis,DISK_ERR)
+      if (axis.lt.1) then
+        call errquit('tr1_restart_save: invalid index',axis,DISK_ERR)
       endif
+      write(fname,'(a,i0,a)') 'tr1_',axis,'_copy'
+      call util_file_name(fname,.false.,.false.,filename)
 c
         if(nodezero) write(6,1)'tr1_restart_save',filename
     1 format(1x,A20,' filename: ',A80)
@@ -955,6 +940,7 @@ c
       INTEGER request
       logical nodezero
       character*255 filename
+      character*32 fname
       INTEGER NXTASK
       INTEGER next
       INTEGER nprocs
@@ -965,27 +951,11 @@ c
       nodezero=(ga_nodeid().eq.0)
 c
         chunk_tr2=((tile_dim)**4)
-      if(axis.eq.1) then
-        call util_file_name('tr2_1_copy',.false.,.false.,filename)
-      elseif(axis.eq.2) then
-        call util_file_name('tr2_2_copy',.false.,.false.,filename)
-      elseif(axis.eq.3) then
-        call util_file_name('tr2_3_copy',.false.,.false.,filename)
-      elseif(axis.eq.4) then
-        call util_file_name('tr2_4_copy',.false.,.false.,filename)
-      elseif(axis.eq.5) then
-        call util_file_name('tr2_5_copy',.false.,.false.,filename)
-      elseif(axis.eq.6) then
-        call util_file_name('tr2_6_copy',.false.,.false.,filename)
-      elseif(axis.eq.7) then
-        call util_file_name('tr2_7_copy',.false.,.false.,filename)
-      elseif(axis.eq.8) then
-        call util_file_name('tr2_8_copy',.false.,.false.,filename)
-      elseif(axis.eq.9) then
-        call util_file_name('tr2_9_copy',.false.,.false.,filename)
-      else
-        call errquit('tr2_restart_save: too many saved',axis,DISK_ERR)
+      if (axis.lt.1) then
+        call errquit('tr2_restart_save: invalid index',axis,DISK_ERR)
       endif
+      write(fname,'(a,i0,a)') 'tr2_',axis,'_copy'
+      call util_file_name(fname,.false.,.false.,filename)
 c
         if(nodezero) write(6,1)'tr2_restart_save',filename
     1 format(1x,A20,' filename: ',A80)
@@ -1786,6 +1756,7 @@ c
       INTEGER request
       logical nodezero
       character*255 filename
+      character*32 fname
       INTEGER NXTASK
       INTEGER next
       INTEGER nprocs
@@ -1797,27 +1768,11 @@ c
 c
         chunk_tr1=((tile_dim)**2)
 c
-      if(axis.eq.1) then
-        call util_file_name('tr1_1_copy',.false.,.false.,filename)
-      elseif(axis.eq.2) then
-        call util_file_name('tr1_2_copy',.false.,.false.,filename)
-      elseif(axis.eq.3) then
-        call util_file_name('tr1_3_copy',.false.,.false.,filename)
-      elseif(axis.eq.4) then
-        call util_file_name('tr1_4_copy',.false.,.false.,filename)
-      elseif(axis.eq.5) then
-        call util_file_name('tr1_5_copy',.false.,.false.,filename)
-      elseif(axis.eq.6) then
-        call util_file_name('tr1_6_copy',.false.,.false.,filename)
-      elseif(axis.eq.7) then
-        call util_file_name('tr1_7_copy',.false.,.false.,filename)
-      elseif(axis.eq.8) then
-        call util_file_name('tr1_8_copy',.false.,.false.,filename)
-      elseif(axis.eq.9) then
-        call util_file_name('tr1_9_copy',.false.,.false.,filename)
-      else
-        call errquit('tr1_restart_read: cannot exist',axis,DISK_ERR)
+      if (axis.lt.1) then
+        call errquit('tr1_restart_read: invalid index',axis,DISK_ERR)
       endif
+      write(fname,'(a,i0,a)') 'tr1_',axis,'_copy'
+      call util_file_name(fname,.false.,.false.,filename)
 c
         if(nodezero) write(6,1)'tr1_restart_read',filename
     1 format(1x,A20,' filename: ',A80)
@@ -2249,6 +2204,7 @@ c
       INTEGER request
       logical nodezero
       character*255 filename
+      character*32 fname
       INTEGER NXTASK
       INTEGER next
       INTEGER nprocs
@@ -2259,27 +2215,11 @@ c
       nodezero=(ga_nodeid().eq.0)
 c
         chunk_tr2=((tile_dim)**4)
-      if(axis.eq.1) then
-        call util_file_name('tr2_1_copy',.false.,.false.,filename)
-      elseif(axis.eq.2) then
-        call util_file_name('tr2_2_copy',.false.,.false.,filename)
-      elseif(axis.eq.3) then
-        call util_file_name('tr2_3_copy',.false.,.false.,filename)
-      elseif(axis.eq.4) then
-        call util_file_name('tr2_4_copy',.false.,.false.,filename)
-      elseif(axis.eq.5) then
-        call util_file_name('tr2_5_copy',.false.,.false.,filename)
-      elseif(axis.eq.6) then
-        call util_file_name('tr2_6_copy',.false.,.false.,filename)
-      elseif(axis.eq.7) then
-        call util_file_name('tr2_7_copy',.false.,.false.,filename)
-      elseif(axis.eq.8) then
-        call util_file_name('tr2_8_copy',.false.,.false.,filename)
-      elseif(axis.eq.9) then
-        call util_file_name('tr2_9_copy',.false.,.false.,filename)
-      else
-        call errquit('tr2_restart_read: cannot exist',axis,DISK_ERR)
+      if (axis.lt.1) then
+        call errquit('tr2_restart_read: invalid index',axis,DISK_ERR)
       endif
+      write(fname,'(a,i0,a)') 'tr2_',axis,'_copy'
+      call util_file_name(fname,.false.,.false.,filename)
 c
         if(nodezero) write(6,1)'tr2_restart_read',filename
     1 format(1x,A20,' filename: ',A80)

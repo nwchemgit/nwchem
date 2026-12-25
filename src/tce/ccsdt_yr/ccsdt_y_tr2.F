@@ -543,17 +543,6 @@ C                 i3 ( h3 h4 h6 h10 p1 p7 )_ytr + = -1 * Sum ( p9 ) * tr ( p9 h1
       CALL DELETEFILE(d_i1)
       IF (.not.MA_POP_STACK(l_i1_offset)) CALL ERRQUIT('ccsdt_y_tr2',-1,
      &MA_ERR)
-      CALL OFFSET_ccsdt_y_tr2_13_1(l_i1_offset,k_i1_offset,size_i1)
-      CALL TCE_FILENAME('ccsdt_y_tr2_13_1_i1',filename)
-      CALL CREATEFILE(filename,d_i1,size_i1)
-      CALL ccsdt_y_tr2_13_1(d_tr1,k_tr1_offset,d_v2,k_v2_offset,d_i1,k_i
-     &1_offset)
-      CALL RECONCILEFILE(d_i1,size_i1)
-      CALL ccsdt_y_tr2_13(d_y3,k_y3_offset,d_i1,k_i1_offset,d_i0,k_i0_of
-     &fset)
-      CALL DELETEFILE(d_i1)
-      IF (.not.MA_POP_STACK(l_i1_offset)) CALL ERRQUIT('ccsdt_y_tr2',-1,
-     &MA_ERR)
       CALL OFFSET_ccsdt_y_tr2_14_1(l_i1_offset,k_i1_offset,size_i1)
       CALL TCE_FILENAME('ccsdt_y_tr2_14_1_i1',filename)
       CALL CREATEFILE(filename,d_i1,size_i1)
@@ -945,3 +934,4 @@ C                 i3 ( h3 h4 h6 h10 p1 p7 )_ytr + = -1 * Sum ( p9 ) * tr ( p9 h1
       RETURN
       END
 #endif
+

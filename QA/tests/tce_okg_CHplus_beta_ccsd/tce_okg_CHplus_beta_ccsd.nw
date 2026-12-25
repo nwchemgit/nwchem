@@ -1,0 +1,101 @@
+# Reference: D. P. O'Neill, M. Kallay and J. Gauss, J. Chem. Phys. 127, 134109 (2007),
+#            doi:10.1063/1.2770714
+# Table I: static and SHG hyperpolarizability beta(-2w;w,w) of CH+ (a.u.), basis of
+# Olsen et al. (Chem. Phys. Lett. 154, 380 (1989)), spherical d functions,
+# R = 2.13713 bohr, all electrons correlated. FCI excitation energy 0.1187.
+#
+#               CCSD      CC3       CCSDT     CCSDTQ    FCI
+# Exc. energy   0.1198    0.1190    0.1186    0.1187    0.1187
+# beta_zzz
+#   w = 0.000   -12.1892  -12.0378  -12.1013  -12.0661  -12.0662
+#   w = 0.025   -12.4161  -12.2782  -12.3309  -12.2954  -12.2954
+#   w = 0.050   -13.1325  -12.9970  -13.0575  -13.0206  -13.0206
+#   w = 0.100   -16.6460  -16.5091  -16.6528  -16.6091  -16.6091
+# beta_xxz
+#   w = 0.000    0.0335    0.4178    0.5289    0.5674    0.5675
+#   w = 0.025   -0.7857   -0.3305   -0.1906   -0.1434   -0.1434
+#   w = 0.050   -7.5756   -6.5635   -6.2612   -6.1141   -6.1139
+# beta_zxx
+#   w = 0.000    0.0335    0.4178    0.5289    0.5674    0.5675
+#   w = 0.025    0.2431    0.6499    0.7707    0.8104    0.8105
+#   w = 0.050    1.0599    1.5584    1.7108    1.7540    1.7540
+#   w = 0.100   15.8977   17.7744   18.4551   18.2799   18.2797
+#
+# NWChem prints beta(Z,Z,Z), beta(X,X,Z) and beta(Z,X,X) for each task below.
+#
+# Basis note: the Olsen et al. paper prints 4231.61 for the first (contracted) C s
+# exponent; the inputs below use 4232.61, the value in the Dunning DZP tables (and the
+# NWChem library). This is believed to have no visible effect on the results.
+echo
+start tce_okg_CHplus_beta_ccsd
+
+memory stack 1000 mb heap 300 mb global 2000 mb
+
+charge 1
+geometry units bohr noautoz nocenter
+  symmetry c2v
+  C 0 0 0
+  H 0 0 2.13713
+end
+basis spherical
+C S
+  4232.61   0.002029
+  634.882   0.015535
+  146.097   0.075411
+  42.4974   0.257121
+  14.1892   0.596555
+  1.9666    0.242517
+C S
+  5.1477 1.0
+C S
+  0.4962 1.0
+C S
+  0.1533 1.0
+C S
+  0.015 1.0
+C P
+  18.1557  0.018534
+  3.9864   0.115442
+  1.1429   0.386206
+  0.3594   0.640089
+C P
+  0.1146 1.0
+C P
+  0.011 1.0
+C D
+  0.75 1.0
+H S
+  19.2406 0.032828
+  2.8992  0.231208
+  0.6534  0.817238
+H S
+  0.1776 1.0
+H S
+  0.025 1.0
+H P
+  1.0 1.0
+end
+scf
+  rhf
+  singlet
+  thresh 1e-11
+  tol2e 1e-14
+  maxiter 200
+end
+tce
+  ccsd
+  thresh 1e-12
+  maxiter 2000
+  io ga
+end
+set tce:lineresp T
+set tce:leftresp T
+set tce:respaxis T T T
+set tce:shgfreq 0.0
+task tce energy
+set tce:shgfreq 0.025
+task tce energy
+set tce:shgfreq 0.05
+task tce energy
+set tce:shgfreq 0.1
+task tce energy

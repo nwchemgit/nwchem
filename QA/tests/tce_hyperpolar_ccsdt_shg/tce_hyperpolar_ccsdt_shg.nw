@@ -1,0 +1,30 @@
+echo
+start tce_hyperpolar_ccsdt_shg
+
+charge 1
+geometry units bohr noautoz nocenter noautosym
+  symmetry c1
+  He 0.0 0.0 0.0
+  H  0.0 0.0 1.4632
+end
+basis spherical
+  * library 6-31g
+end
+scf
+  rhf
+  singlet
+  thresh 1e-11
+  tol2e 1e-14
+  maxiter 200
+end
+tce
+  ccsdt
+  thresh 1e-10
+  maxiter 300
+  io ga
+end
+set tce:lineresp T
+set tce:respaxis F F T
+set tce:leftresp T
+set tce:shgfreq 0.0656
+task tce energy

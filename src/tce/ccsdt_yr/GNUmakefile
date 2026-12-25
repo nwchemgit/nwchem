@@ -2,54 +2,12 @@
 
 ifndef CCSDTLR
 
-OBJ_OPTIMIZE = ccsdt_lambda_o1.o ccsdt_lambda_o2.o ccsdt_lambda_o3.o \
+OBJ_OPTIMIZE = \
                ccsdt_y_tr1.o ccsdt_y_tr2.o ccsdt_y_tr3.o
 
 else
 
 OBJ_OPTIMIZE = \
-ccsdt_lambda_o1.o\
-ccsdt_lambda_o1_1.o\
-ccsdt_lambda_o1_1_1.o\
-OFFSET_ccsdt_lambda_o1_1_1.o\
-ccsdt_lambda_o1_1_2.o\
-ccsdt_lambda_o1_2.o\
-ccsdt_lambda_o1_3.o\
-ccsdt_lambda_o1_4.o\
-ccsdt_lambda_o1_4_1.o\
-OFFSET_ccsdt_lambda_o1_4_1.o\
-ccsdt_lambda_o1_4_2.o\
-ccsdt_lambda_o1_4_3.o\
-ccsdt_lambda_o1_5.o\
-ccsdt_lambda_o1_5_1.o\
-OFFSET_ccsdt_lambda_o1_5_1.o\
-ccsdt_lambda_o1_6.o\
-ccsdt_lambda_o1_6_1.o\
-OFFSET_ccsdt_lambda_o1_6_1.o\
-ccsdt_lambda_o2.o\
-ccsdt_lambda_o2_1.o\
-ccsdt_lambda_o2_2.o\
-ccsdt_lambda_o2_2_1.o\
-OFFSET_ccsdt_lambda_o2_2_1.o\
-ccsdt_lambda_o2_2_2.o\
-ccsdt_lambda_o2_3.o\
-ccsdt_lambda_o2_4.o\
-ccsdt_lambda_o2_4_1.o\
-OFFSET_ccsdt_lambda_o2_4_1.o\
-ccsdt_lambda_o2_4_2.o\
-ccsdt_lambda_o2_5.o\
-ccsdt_lambda_o2_5_1.o\
-OFFSET_ccsdt_lambda_o2_5_1.o\
-ccsdt_lambda_o3.o\
-ccsdt_lambda_o3_1.o\
-ccsdt_lambda_o3_2.o\
-ccsdt_lambda_o3_3.o\
-ccsdt_lambda_o3_4.o\
-ccsdt_lambda_o3_4_1.o\
-OFFSET_ccsdt_lambda_o3_4_1.o\
-ccsdt_lambda_o3_5.o\
-ccsdt_lambda_o3_5_1.o\
-OFFSET_ccsdt_lambda_o3_5_1.o\
 ccsdt_y_tr1.o\
 ccsdt_y_tr1_1.o\
 ccsdt_y_tr1_1_1.o\
@@ -663,48 +621,6 @@ ccsdt_y_tr3_12_3_1.o\
 OFFSET_ccsdt_y_tr3_12_3_1.o
 
 USES_BLAS = \
-ccsdt_lambda_o1.F\
-ccsdt_lambda_o1_1.F\
-ccsdt_lambda_o1_1_1.F\
-OFFSET_ccsdt_lambda_o1_1_1.F\
-ccsdt_lambda_o1_1_2.F\
-ccsdt_lambda_o1_2.F\
-ccsdt_lambda_o1_3.F\
-ccsdt_lambda_o1_4.F\
-ccsdt_lambda_o1_4_1.F\
-OFFSET_ccsdt_lambda_o1_4_1.F\
-ccsdt_lambda_o1_4_2.F\
-ccsdt_lambda_o1_4_3.F\
-ccsdt_lambda_o1_5.F\
-ccsdt_lambda_o1_5_1.F\
-OFFSET_ccsdt_lambda_o1_5_1.F\
-ccsdt_lambda_o1_6.F\
-ccsdt_lambda_o1_6_1.F\
-OFFSET_ccsdt_lambda_o1_6_1.F\
-ccsdt_lambda_o2.F\
-ccsdt_lambda_o2_1.F\
-ccsdt_lambda_o2_2.F\
-ccsdt_lambda_o2_2_1.F\
-OFFSET_ccsdt_lambda_o2_2_1.F\
-ccsdt_lambda_o2_2_2.F\
-ccsdt_lambda_o2_3.F\
-ccsdt_lambda_o2_4.F\
-ccsdt_lambda_o2_4_1.F\
-OFFSET_ccsdt_lambda_o2_4_1.F\
-ccsdt_lambda_o2_4_2.F\
-ccsdt_lambda_o2_5.F\
-ccsdt_lambda_o2_5_1.F\
-OFFSET_ccsdt_lambda_o2_5_1.F\
-ccsdt_lambda_o3.F\
-ccsdt_lambda_o3_1.F\
-ccsdt_lambda_o3_2.F\
-ccsdt_lambda_o3_3.F\
-ccsdt_lambda_o3_4.F\
-ccsdt_lambda_o3_4_1.F\
-OFFSET_ccsdt_lambda_o3_4_1.F\
-ccsdt_lambda_o3_5.F\
-ccsdt_lambda_o3_5_1.F\
-OFFSET_ccsdt_lambda_o3_5_1.F\
 ccsdt_y_tr1.F\
 ccsdt_y_tr1_1.F\
 ccsdt_y_tr1_1_1.F\

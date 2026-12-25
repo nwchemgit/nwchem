@@ -78,6 +78,11 @@ echo 'Please check the final values for the last optimized structure.'
 ./runtests.mpi.unix procs $np tce_ozone_2eorb
 ./runtests.mpi.unix procs $np tce_polar_ccsd_small
 ./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_small
+./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_shg
+./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_eope
+# CCSDT quadratic response needs a build with CCSDTLR=1 CCSDTQ=1
+#./runtests.mpi.unix procs $np tce_hyperpolar_ccsdt_shg
+#./runtests.mpi.unix procs $np tce_hyperpolar_ccsdt_eope
 ./runtests.mpi.unix procs $np tce_eomsd_eomsol1
 ./runtests.mpi.unix procs $np tce_eomsd_eomsol2
 ./runtests.mpi.unix procs $np tce_uracil_creomact

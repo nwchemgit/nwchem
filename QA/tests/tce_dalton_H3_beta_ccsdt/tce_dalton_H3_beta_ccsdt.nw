@@ -1,0 +1,57 @@
+echo
+start tce_dalton_H3_beta_ccsdt
+# Open-shell CCSDT quadratic response: static and SHG beta of a scalene H3 doublet,
+# UHF reference, cc-pVDZ (15 orbitals), C1, geometry in bohr.  For three electrons CCSDT
+# is exact (FCI), so the reference is DALTON CASSCF quadratic response with all 15
+# orbitals active, which is also FCI.  DALTON input:
+#   .MCSCF; *CONFIGURATION INPUT: .SYMMETRY 1, .SPIN MULTIPLICITY 2, .ELECTRONS 3,
+#   .INACTIVE 0, .CAS SPACE 15; *OPTIMIZATION .THRESH 1.0D-11; *CI INPUT .THRESH 1.0D-13;
+#   **RESPONSE *QUADRATIC: .DIPLEN, .THCLR 1.0D-11, .BFREQ/.CFREQ 0.0 and 0.05.
+# (DALTON's default THCLR of 1.0D-3 is too loose: it gives errors of about 1e-4.)
+# DALTON total energy -1.578900241898, identical to the NWChem CCSDT energy.
+#
+# DALTON CASSCF beta in a.u.  NWChem beta(A,B,C) = DALTON beta(A;C,B).  Components not
+# listed follow from the symmetry of the tensor or vanish by the mirror plane (x = 0).
+#   beta(A,B,C)   static (w = 0)    SHG, w = 0.05
+#   xxy            -0.06331186        -0.03609098
+#   xxz             0.12793285         0.16515398
+#   yxx            -0.06331186        -0.07462951
+#   zxx             0.12793285         0.12445755
+#   yyy           -65.76147435       -38.20777630
+#   yyz             2.33673926      -155.51488745
+#   zyy             2.33673926       560.34280495
+#   yzz            63.83802924      -328.39346238
+#   zyz            63.83802924       318.05545998
+#   zzz           117.38395073       -58.39787812
+# NWChem agrees to better than 1e-7 relative (the response threshold here is 1e-9: the
+# left-hand response solver for the z axis at w = 0.05 stalls near 8e-10, so 1e-10 does
+# not converge).
+geometry units bohr noautoz nocenter noautosym
+  symmetry c1
+  H 0.0 0.0 0.0
+  H 0.0 0.0 2.0
+  H 0.0 1.5 0.8
+end
+basis spherical
+  * library cc-pvdz
+end
+scf
+  uhf
+  doublet
+  thresh 1e-11
+  tol2e 1e-14
+  maxiter 200
+end
+tce
+  ccsdt
+  thresh 1e-9
+  maxiter 2000
+  io ga
+end
+set tce:lineresp T
+set tce:leftresp T
+set tce:respaxis T T T
+set tce:shgfreq 0.0
+task tce energy
+set tce:shgfreq 0.05
+task tce energy

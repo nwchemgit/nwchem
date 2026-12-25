@@ -1,0 +1,99 @@
+# Reference: D. P. O'Neill, M. Kallay and J. Gauss, J. Chem. Phys. 127, 134109 (2007),
+#            doi:10.1063/1.2770714
+# Table II: static and SHG beta_zzz, beta_xxz, beta_zxx of HF (a.u.), d-aug-cc-pVDZ, frozen core,
+# R = 1.7328 bohr.  The doubly augmented basis here is the aug-cc-pVDZ basis plus one
+# extra diffuse function per angular momentum with exponent zeta_min**2/zeta_next
+# (the construction used by DALTON and MRCC), with spherical d functions.
+# NOTE: this is d-aug-cc-pVDZ with the exact (unrounded) doubly-augmenting exponents.
+# NWChem's library d-aug-cc-pvdz stores rounded values for these exponents (F s 0.0250,
+# p 0.0208, d 0.131; H s 0.00725, p 0.0273), which is why they are given explicitly here.
+# With the library basis the
+# CCSDT beta_zzz at w = 0, 0.05, 0.075 is -8.32455, -8.77100, -9.38171 (paper -8.3274,
+# -8.7740, -9.3850), so the explicit exponents are needed to reproduce the paper.
+#
+#   w        CCSD      CC3       CCSDT     CCSDTQ
+#   0.000    -8.6354   -8.2283   -8.3274   -8.2073
+#   0.050    -9.0911   -8.6706   -8.7740   -8.6458
+#   0.075    -9.7143   -9.2169   -9.3850   -9.2455
+#   0.100   -10.7032  -10.2355  -10.3546  -10.1968
+#   0.125   -12.2206  -11.5937  -11.8427  -11.6558
+#   0.150   -14.5780  -13.8215  -14.1541  -13.9197
+#   0.175   -18.4202  -17.4355  -17.9190  -17.6013
+#   0.200   -25.2678  -23.8265  -24.6219  -24.1399
+#
+#   w        CCSD      CC3       CCSDT     CCSDTQ    (beta_xxz)
+#   0.000    -0.6878   -0.4942   -0.5430   -0.4906
+#   0.050    -0.8602   -0.6498   -0.7020   -0.6424
+#   0.075    -1.1399   -0.8742   -0.9600   -0.8890
+#   0.100    -1.7091   -1.4169   -1.4846   -1.3902
+#   0.125    -2.9893   -2.4979   -2.6575   -2.5085
+#   0.150    -6.6729   -5.6534   -5.9694   -5.6415
+#   0.175   -28.0847  -22.0600  -23.6655  -21.8093
+#
+#   w        CCSD      CC3       CCSDT     CCSDTQ    (beta_zxx)
+#   0.000    -0.6878   -0.4942   -0.5430   -0.4906
+#   0.050    -0.7221   -0.5235   -0.5738   -0.5173
+#   0.075    -0.7660   -0.5283   -0.6135   -0.5512
+#   0.100    -0.8284   -0.6147   -0.6699   -0.5984
+#   0.125    -0.9051   -0.6040   -0.7397   -0.6535
+#   0.150    -0.9727   -0.6115   -0.8024   -0.6926
+#   0.175    -0.9194   -0.4651   -0.7608   -0.6125
+#   0.200    -0.1183    0.4425   -0.0805    0.1230
+# w = 0.2 is not run: 2w = 0.4 lies above the 1Pi pole (0.378) and the iterative
+# response solver does not converge there.
+# Excitation energies: 1Pi 0.3779 (CCSD) 0.3813 (CCSDT); 1Sigma+ 0.4795 (CCSD) 0.4847 (CCSDT).
+# CCSDT: very long run (hours per frequency).
+echo
+start tce_okg_HF_beta_ccsdt
+
+memory stack 1000 mb heap 300 mb global 2000 mb
+
+geometry units bohr noautoz nocenter
+  symmetry c2v
+  F 0 0 0
+  H 0 0 1.7328
+end
+basis spherical
+  * library aug-cc-pvdz
+  F s
+    0.024962476007185014 1.0
+  F p
+    0.020825123595505615 1.0
+  F d
+    0.13127804878048782 1.0
+  H s
+    0.007249734426229508 1.0
+  H p
+    0.027346629986244837 1.0
+end
+scf
+  rhf
+  singlet
+  thresh 1e-11
+  tol2e 1e-14
+  maxiter 200
+end
+tce
+  freeze atomic
+  ccsdt
+  thresh 1e-10
+  maxiter 2000
+  io ga
+end
+set tce:lineresp T
+set tce:leftresp T
+set tce:respaxis T T T
+set tce:shgfreq 0.0
+task tce energy
+set tce:shgfreq 0.05
+task tce energy
+set tce:shgfreq 0.075
+task tce energy
+set tce:shgfreq 0.1
+task tce energy
+set tce:shgfreq 0.125
+task tce energy
+set tce:shgfreq 0.15
+task tce energy
+set tce:shgfreq 0.175
+task tce energy

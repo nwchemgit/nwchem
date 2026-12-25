@@ -104,12 +104,11 @@ C     i1 ( h3 h4 p11 h8 h10 p1 )_yttr + = 1 * tr ( p11 h10 )_tr * i2 ( h3 h4 h8 
       IF (.not.MA_PUSH_GET(mt_dbl,dimb,'noname',l_b,k_b)) CALL ERRQUIT('
      &ccsdt_y_tr2_23_2',5,MA_ERR)
       IF ((h8b .le. p1b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2
-     & - noab - 1 + nvab * (h8b_2 - 1 + noab * (h4b_2 - 1 + noab * (h3b_
-     &2 - 1)))))
-      CALL TCE_SORT_4(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1)
-     &,int_mb(k_range+h4b-1),int_mb(k_range+h8b-1),int_mb(k_range+p1b-1)
-     &,3,4,2,1,1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(h8b_2-
+     &1+noab*(p1b_2-noab-1+nvab*(h4b_2-1+noab*(h3b_2-1)))))
+      CALLTCE_SORT_4(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1),
+     &int_mb(k_range+h4b-1),int_mb(k_range+p1b-1),int_mb(k_range+h8b-1),
+     &4,3,2,1,1.0d0)
       END IF
       IF (.not.MA_POP_STACK(l_b)) CALL ERRQUIT('ccsdt_y_tr2_23_2',6,MA_E
      &RR)

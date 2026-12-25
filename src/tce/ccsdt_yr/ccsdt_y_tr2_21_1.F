@@ -109,54 +109,54 @@ C     i1 ( h3 h4 h9 h6 h8 p1 )_yttr + = 1 * Sum ( p5 ) * tr ( p5 h6 )_tr * i2 ( 
       IF (.not.MA_PUSH_GET(mt_dbl,dimb,'noname',l_b,k_b)) CALL ERRQUIT('
      &ccsdt_y_tr2_21_1',5,MA_ERR)
       IF ((h9b .lt. h3b) .and. (h8b .le. p5b) .and. (p5b .lt. p1b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2
-     & - noab - 1 + nvab * (p5b_2 - noab - 1 + nvab * (h8b_2 - 1 + noab 
-     &* (h4b_2 - 1 + noab * (h3b_2 - 1 + noab * (h9b_2 - 1)))))))
-      CALL TCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h9b-1)
-     &,int_mb(k_range+h3b-1),int_mb(k_range+h4b-1),int_mb(k_range+h8b-1)
-     &,int_mb(k_range+p5b-1),int_mb(k_range+p1b-1),4,6,1,3,2,5,-1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2-
+     &noab-1+nvab*(h8b_2-1+noab*(p5b_2-noab-1+nvab*(h4b_2-1+noab*(h3b_2-
+     &1+noab*(h9b_2-1)))))))
+      CALLTCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h9b-1),
+     &int_mb(k_range+h3b-1),int_mb(k_range+h4b-1),int_mb(k_range+p5b-1),
+     &int_mb(k_range+h8b-1),int_mb(k_range+p1b-1),5,6,1,3,2,4,-1.0d0)
       END IF
       IF ((h9b .lt. h3b) .and. (h8b .le. p1b) .and. (p1b .le. p5b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p5b_2
-     & - noab - 1 + nvab * (p1b_2 - noab - 1 + nvab * (h8b_2 - 1 + noab 
-     &* (h4b_2 - 1 + noab * (h3b_2 - 1 + noab * (h9b_2 - 1)))))))
-      CALL TCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h9b-1)
-     &,int_mb(k_range+h3b-1),int_mb(k_range+h4b-1),int_mb(k_range+h8b-1)
-     &,int_mb(k_range+p1b-1),int_mb(k_range+p5b-1),4,5,1,3,2,6,1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p5b_2-
+     &noab-1+nvab*(h8b_2-1+noab*(p1b_2-noab-1+nvab*(h4b_2-1+noab*(h3b_2-
+     &1+noab*(h9b_2-1)))))))
+      CALLTCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h9b-1),
+     &int_mb(k_range+h3b-1),int_mb(k_range+h4b-1),int_mb(k_range+p1b-1),
+     &int_mb(k_range+h8b-1),int_mb(k_range+p5b-1),5,4,1,3,2,6,1.0d0)
       END IF
       IF ((h3b .le. h9b) .and. (h9b .lt. h4b) .and. (h8b .le. p5b) .and.
      & (p5b .lt. p1b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2
-     & - noab - 1 + nvab * (p5b_2 - noab - 1 + nvab * (h8b_2 - 1 + noab 
-     &* (h4b_2 - 1 + noab * (h9b_2 - 1 + noab * (h3b_2 - 1)))))))
-      CALL TCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1)
-     &,int_mb(k_range+h9b-1),int_mb(k_range+h4b-1),int_mb(k_range+h8b-1)
-     &,int_mb(k_range+p5b-1),int_mb(k_range+p1b-1),4,6,2,3,1,5,1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2-
+     &noab-1+nvab*(h8b_2-1+noab*(p5b_2-noab-1+nvab*(h4b_2-1+noab*(h9b_2-
+     &1+noab*(h3b_2-1)))))))
+      CALLTCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1),
+     &int_mb(k_range+h9b-1),int_mb(k_range+h4b-1),int_mb(k_range+p5b-1),
+     &int_mb(k_range+h8b-1),int_mb(k_range+p1b-1),5,6,2,3,1,4,1.0d0)
       END IF
       IF ((h3b .le. h9b) .and. (h9b .lt. h4b) .and. (h8b .le. p1b) .and.
      & (p1b .le. p5b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p5b_2
-     & - noab - 1 + nvab * (p1b_2 - noab - 1 + nvab * (h8b_2 - 1 + noab 
-     &* (h4b_2 - 1 + noab * (h9b_2 - 1 + noab * (h3b_2 - 1)))))))
-      CALL TCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1)
-     &,int_mb(k_range+h9b-1),int_mb(k_range+h4b-1),int_mb(k_range+h8b-1)
-     &,int_mb(k_range+p1b-1),int_mb(k_range+p5b-1),4,5,2,3,1,6,-1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p5b_2-
+     &noab-1+nvab*(h8b_2-1+noab*(p1b_2-noab-1+nvab*(h4b_2-1+noab*(h9b_2-
+     &1+noab*(h3b_2-1)))))))
+      CALLTCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1),
+     &int_mb(k_range+h9b-1),int_mb(k_range+h4b-1),int_mb(k_range+p1b-1),
+     &int_mb(k_range+h8b-1),int_mb(k_range+p5b-1),5,4,2,3,1,6,-1.0d0)
       END IF
       IF ((h4b .le. h9b) .and. (h8b .le. p5b) .and. (p5b .lt. p1b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2
-     & - noab - 1 + nvab * (p5b_2 - noab - 1 + nvab * (h8b_2 - 1 + noab 
-     &* (h9b_2 - 1 + noab * (h4b_2 - 1 + noab * (h3b_2 - 1)))))))
-      CALL TCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1)
-     &,int_mb(k_range+h4b-1),int_mb(k_range+h9b-1),int_mb(k_range+h8b-1)
-     &,int_mb(k_range+p5b-1),int_mb(k_range+p1b-1),4,6,3,2,1,5,-1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2-
+     &noab-1+nvab*(h8b_2-1+noab*(p5b_2-noab-1+nvab*(h9b_2-1+noab*(h4b_2-
+     &1+noab*(h3b_2-1)))))))
+      CALLTCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1),
+     &int_mb(k_range+h4b-1),int_mb(k_range+h9b-1),int_mb(k_range+p5b-1),
+     &int_mb(k_range+h8b-1),int_mb(k_range+p1b-1),5,6,3,2,1,4,-1.0d0)
       END IF
       IF ((h4b .le. h9b) .and. (h8b .le. p1b) .and. (p1b .le. p5b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p5b_2
-     & - noab - 1 + nvab * (p1b_2 - noab - 1 + nvab * (h8b_2 - 1 + noab 
-     &* (h9b_2 - 1 + noab * (h4b_2 - 1 + noab * (h3b_2 - 1)))))))
-      CALL TCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1)
-     &,int_mb(k_range+h4b-1),int_mb(k_range+h9b-1),int_mb(k_range+h8b-1)
-     &,int_mb(k_range+p1b-1),int_mb(k_range+p5b-1),4,5,3,2,1,6,1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p5b_2-
+     &noab-1+nvab*(h8b_2-1+noab*(p1b_2-noab-1+nvab*(h9b_2-1+noab*(h4b_2-
+     &1+noab*(h3b_2-1)))))))
+      CALLTCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h3b-1),
+     &int_mb(k_range+h4b-1),int_mb(k_range+h9b-1),int_mb(k_range+p1b-1),
+     &int_mb(k_range+h8b-1),int_mb(k_range+p5b-1),5,4,3,2,1,6,1.0d0)
       END IF
       IF (.not.MA_POP_STACK(l_b)) CALL ERRQUIT('ccsdt_y_tr2_21_1',6,MA_E
      &RR)
