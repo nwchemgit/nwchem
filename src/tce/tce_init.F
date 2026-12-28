@@ -65,6 +65,8 @@ c
      1              'quintet ','sextet  ','septet  ','octet   '/
       character*26 date
       integer ma_type
+      character*16 bkey
+      double precision btmp(maxnumfreq)
       double precision t_i,dt
       double precision fac,xxx
       double precision pi
@@ -522,6 +524,47 @@ c
         bnumfreq = maxnumfreq
         if (.not.rtdb_put(rtdb,'tce:bnumfreq',mt_int,1,bnumfreq))
      1    call errquit('tce_init: failed to write bnumfreq',0,RTDB_ERR)
+      endif
+c
+c     frequency pairs (w1,w2) for the quadratic response function
+c     beta(-(w1+w2);w1,w2), from the process-specific keywords
+c       tce:shgfreq  w   ->  (w, w)   second harmonic generation
+c       tce:eopefreq w   ->  (w, 0)   electro-optic Pockels effect
+c       tce:orfreq   w   ->  (w,-w)   optical rectification
+c     (0.0 in any of them gives the static value).  Without any of
+c     them the pairs are (afreq(i),bfreq(i)), which is the old input.
+c
+      nbetapair = 0
+      do i=1,3
+        if (i.eq.1) then
+          bkey = 'tce:shgfreq'
+        elseif (i.eq.2) then
+          bkey = 'tce:eopefreq'
+        else
+          bkey = 'tce:orfreq'
+        endif
+        if (rtdb_get_info(rtdb,bkey,ma_type,n,date)) then
+          if (n.gt.maxnumfreq) call errquit(
+     1      'tce_init: too many frequencies in '//bkey,n,INPUT_ERR)
+          if (.not.rtdb_get(rtdb,bkey,mt_dbl,n,btmp))
+     1      call errquit('tce_init: failed to read '//bkey,0,RTDB_ERR)
+          do j=1,n
+            if (nbetapair.ge.maxnumfreq) call errquit(
+     1        'tce_init: too many beta frequency pairs',0,INPUT_ERR)
+            nbetapair = nbetapair + 1
+            betaw1(nbetapair) = btmp(j)
+            if (i.eq.1) betaw2(nbetapair) = btmp(j)
+            if (i.eq.2) betaw2(nbetapair) = 0.0d0
+            if (i.eq.3) betaw2(nbetapair) = -btmp(j)
+          enddo
+        endif
+      enddo
+      if (nbetapair.eq.0) then
+        nbetapair = min(anumfreq,bnumfreq)
+        do j=1,nbetapair
+          betaw1(j) = afreq(j)
+          betaw2(j) = bfreq(j)
+        enddo
       endif
 c
       if (.not.rtdb_get(rtdb,'tce:respaxis',mt_log,3,respaxis)) then

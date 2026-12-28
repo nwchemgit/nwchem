@@ -149,7 +149,7 @@ c
         call reconcilefile(d_yrr2,size_yr2)
         rr1 = ddotfile(d_yrr1,d_yrr1,size_yr1)
         rr2 = ddotfile(d_yrr2,d_yrr2,size_yr2)
-        residual = max(rr1,rr2)
+        residual = dsqrt(max(rr1,rr2))
         cpu=cpu+util_cpusec()
         wall=wall+util_wallsec()
         if (nodezero) write(LuOut,9420) iter,residual,cpu,wall

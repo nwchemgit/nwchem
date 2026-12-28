@@ -386,15 +386,15 @@ c
       character*5 yr4filename(6) ! File name stub
       data yr4filename/'yr4x+','yr4y+','yr4z+','yr4x-','yr4y-','yr4z-'/
 !     RESPONSE AMPLITUDES
-      integer d_tr1(6)             ! SF handle for tr1 amplitudes
+      integer d_tr1(6*maxnumfreq)  ! SF handle for tr1 amplitudes
       integer l_tr1_offset(3)      ! Offset for tr1 file
       integer k_tr1_offset(3)      ! Offset for tr1 file
       integer size_tr1(3)          ! File size in doubles
-      integer d_tr2(6)             ! SF handle for tr2 amplitudes
+      integer d_tr2(6*maxnumfreq)  ! SF handle for tr2 amplitudes
       integer l_tr2_offset(3)      ! Offset for tr2 file
       integer k_tr2_offset(3)      ! Offset for tr2 file
       integer size_tr2(3)          ! File size in doubles
-      integer d_tr3(6)             ! SF handle for tr3 amplitudes
+      integer d_tr3(6*maxnumfreq)  ! SF handle for tr3 amplitudes
       integer l_tr3_offset(3)      ! Offset for tr3 file
       integer k_tr3_offset(3)      ! Offset for tr3 file
       integer size_tr3(3)          ! File size in doubles
@@ -439,6 +439,8 @@ c
       integer omegasign
       integer dynfreq
       integer dynaxis
+      integer ifreq,isgn,islot,ibase
+      character*8 trstub
       integer axisA
       integer axisB
       integer axisC
@@ -2286,6 +2288,21 @@ c
      1          size_tr1(axis),axis,handle_tr1(axis+3),irrep_x)
             endif
             call gatoeaf(d_tr1(axis+3))
+c
+c           further frequencies of the omega vector: slots 6*(k-1)+axis
+c           (omega) and 6*(k-1)+3+axis (-omega)
+c
+            do ifreq = 2, anumfreq
+              do isgn = 0, 1
+                if ((isgn.eq.0).or.(afreq(ifreq).ne.0.0d0)) then
+                  islot = 6*(ifreq-1)+3*isgn+axis
+                  write(trstub,9815) 'u1',axis,2*(ifreq-1)+isgn
+                  call tce_filename(trstub,filename)
+                  call createfile(filename,d_tr1(islot),size_tr1(axis))
+                  call gatoeaf(d_tr1(islot))
+                endif
+              enddo
+            enddo
             if (nodezero.and.util_print('tr1',print_debug)) then
               write(LuOut,*)
               write(LuOut,9440) axisname(axis),irrepname
@@ -2461,6 +2478,17 @@ c
      1          size_tr2(axis),axis,handle_tr2(axis+3),irrep_x)
             endif
             call gatoeaf(d_tr2(axis+3))
+            do ifreq = 2, anumfreq
+              do isgn = 0, 1
+                if ((isgn.eq.0).or.(afreq(ifreq).ne.0.0d0)) then
+                  islot = 6*(ifreq-1)+3*isgn+axis
+                  write(trstub,9815) 'u2',axis,2*(ifreq-1)+isgn
+                  call tce_filename(trstub,filename)
+                  call createfile(filename,d_tr2(islot),size_tr2(axis))
+                  call gatoeaf(d_tr2(islot))
+                endif
+              enddo
+            enddo
             if (nodezero.and.util_print('tr2',print_debug)) then
               write(LuOut,*)
               write(LuOut,9440) axisname(axis),irrepname
@@ -2557,6 +2585,17 @@ c
      1          size_tr3(axis),axis,handle_tr3(axis+3),irrep_x)
             endif
             call gatoeaf(d_tr3(axis+3))
+            do ifreq = 2, anumfreq
+              do isgn = 0, 1
+                if ((isgn.eq.0).or.(afreq(ifreq).ne.0.0d0)) then
+                  islot = 6*(ifreq-1)+3*isgn+axis
+                  write(trstub,9815) 'u3',axis,2*(ifreq-1)+isgn
+                  call tce_filename(trstub,filename)
+                  call createfile(filename,d_tr3(islot),size_tr3(axis))
+                  call gatoeaf(d_tr3(islot))
+                endif
+              enddo
+            enddo
           endif
           enddo ! axis
         endif ! lineresp
@@ -3327,7 +3366,7 @@ c
      3         k_f1_offset,k_v2_offset,k_d1_offset,
      4         k_t1_offset,k_t2_offset,k_l1_offset,k_l2_offset,
      5         k_tr1_offset,k_tr2_offset,k_yr1_offset,k_yr2_offset,
-     6         size_yr1,size_yr2)
+     6         size_tr1,size_tr2,size_yr1,size_yr2)
 #endif
         endif ! leftresp
       endif ! (model.eq.'ccsd').or.do_ccsd
@@ -4101,7 +4140,7 @@ c Tsource
           r1 = ddotfile(d_lr1,d_lr1,size_l1)
           r2 = ddotfile(d_lr2,d_lr2,size_l2)
           r3 = ddotfile(d_lr3,d_lr3,size_l3)
-          residual = max(r1,r2,r3)
+          residual = dsqrt(max(r1,r2,r3))
           cpu=cpu+util_cpusec()
           wall=wall+util_wallsec()
           if (nodezero) write(LuOut,9420) iter,residual,cpu,wall
@@ -4260,12 +4299,26 @@ c Tsource
 !            if (nodezero) write(LuOut,*) "omegasign is go"
             if (omegasign.eq.1) then
               omega = (1.0d0)*afreq(omegacount)
-              dynaxis = 0
+              dynaxis = 6*(omegacount-1)
             elseif (omegasign.eq.2) then
               omega = (-1.0d0)*afreq(omegacount)
-              dynaxis = 3
+              dynaxis = 6*(omegacount-1) + 3
             endif
             if (nodezero) write(LuOut,9431) omega
+c
+c           start from the amplitudes of the previous frequency
+c
+            if (omegacount.gt.1) then
+              islot = dynaxis - 6
+              if ((omegasign.eq.2).and.(afreq(omegacount-1)
+     1            .eq.0.0d0)) islot = dynaxis - 9
+              call copyfile(d_tr1(axis+islot),d_tr1(axis+dynaxis),
+     1             size_tr1(axis))
+              call copyfile(d_tr2(axis+islot),d_tr2(axis+dynaxis),
+     1             size_tr2(axis))
+              call copyfile(d_tr3(axis+islot),d_tr3(axis+dynaxis),
+     1             size_tr3(axis))
+            endif
 !            if (nodezero) write(LuOut,*) "omega = ",omega
 !            if (nodezero) write(LuOut,*) "dynaxis = ",dynaxis
 !
@@ -4452,21 +4505,22 @@ c Tsource
               alpha1=0.0d0
               alpha2=0.0d0
 !
+              ibase = 6*(omegacount-1)
               if (omega.ne.0.0d0) then
-                dynaxis = 3
+                dynaxis = ibase + 3
               else
-                dynaxis = 0
+                dynaxis = ibase
               endif
 !
               irrep_c=irrep_a
               irrep_oa=irrep_a
               irrep_ob=irrep_b
 !              if (nodezero) write(LuOut,*) "ccsdt_lr_alpha_offdiag #1"
-              call ccsdt_lr_alpha_offdiag(d_tr1(axisA),
-     1             d_tr2(axisA),d_tr3(axisA),
+              call ccsdt_lr_alpha_offdiag(d_tr1(axisA+ibase),
+     1             d_tr2(axisA+ibase),d_tr3(axisA+ibase),
      2             d_tr1(axisB+dynaxis),d_tr2(axisB+dynaxis),
-     3             d_tr3(axisB+dynaxis),d_tr1(axisA),
-     4             d_tr2(axisA),d_tr3(axisA),
+     3             d_tr3(axisB+dynaxis),d_tr1(axisA+ibase),
+     4             d_tr2(axisA+ibase),d_tr3(axisA+ibase),
      5             d_f1,d_a0,d_d1(axisA),d_d1(axisB),d_t1,d_t2,d_t3,
      6             d_v2,d_lambda1,d_lambda2,d_lambda3,
      7             k_tr1_offset(axisA),k_tr2_offset(axisA),
@@ -4489,8 +4543,8 @@ c Tsource
 !                if (nodezero) write(LuOut,*) "ccsdt_lr_alpha_offdiag #2"
                 call ccsdt_lr_alpha_offdiag(d_tr1(axisA+dynaxis),
      1               d_tr2(axisA+dynaxis),d_tr3(axisA+dynaxis),
-     2               d_tr1(axisB),d_tr2(axisB),
-     3               d_tr3(axisB),d_tr1(axisA+dynaxis),
+     2               d_tr1(axisB+ibase),d_tr2(axisB+ibase),
+     3               d_tr3(axisB+ibase),d_tr1(axisA+dynaxis),
      4               d_tr2(axisA+dynaxis),d_tr3(axisA+dynaxis),
      5               d_f1,d_a0,d_d1(axisA),d_d1(axisB),d_t1,d_t2,d_t3,
      6               d_v2,d_lambda1,d_lambda2,d_lambda3,
@@ -4567,511 +4621,16 @@ c Tsource
 #if !defined(CCSDTLR)
       CALL ERRQUIT('CCSDTLR not compiled (tce_energy.F)',0,CAPMIS_ERR)
 #else
-!
-          do omegacount=1,anumfreq
-            omega1 = afreq(omegacount)
-            if (omega1.eq.(0.0d0)) then
-              dynfreq = 1
-            else
-              dynfreq = 2
-            endif
-!
-          do axis = 1, 3
-          if (respaxis(axis)) then
-            irrep_d=sym_abelian_axis(geom,axis)
-            call sym_irrepname(geom,irrep_d+1,irrepname)
-            if (nodezero.and.util_print('mod1',print_default)) then
-              write(LuOut,*)
-              write(LuOut,9440) axisname(axis),irrepname
-            endif
-            irrep_o=irrep_d
-            irrep_x=irrep_d
-!
-          do omegasign=1,dynfreq
-            if (omegasign.eq.1) then
-              omega1 = (1.0d0)*afreq(omegacount)
-              dynaxis = 0
-            elseif (omegasign.eq.2) then
-              omega1 = (-1.0d0)*afreq(omegacount)
-              dynaxis = 3
-            endif
-            if (nodezero) write(LuOut,9431) omega1
-!            if (nodezero) write(LuOut,*) "omega1 = ",omega1
-!            if (nodezero) write(LuOut,*) "dynaxis = ",dynaxis
-!
-            call tce_diis_init()
-            do iter=1,maxiter
-              cpu=-util_cpusec()
-              wall=-util_wallsec()
-              if (nodezero.and.(iter.eq.1))
-     &          write(LuOut,9400) "CCSDT-YR (Static)"
-!        write(LuOut,*) "tce_filename"
-              call tce_filename(yrr1filename(axis),filename)
-!        write(LuOut,*) "createfile"
-              call createfile(filename,d_yrr1(axis),size_yr1(axis))
-!        write(LuOut,*) "tce_zero"
-              call tce_zero(d_yrr1(axis),size_yr1(axis))
-              call daxpyfile(1,(1.0d0)*omega1,d_yr1(axis+dynaxis),
-     1             d_yrr1(axis),size_yr1(axis))
-!        write(LuOut,*) "ccsdt_y_o1"
-              irrep_y=irrep_g ! using Lambda(0) amplitudes
-              call ccsdt_lambda_o1(d_yrr1(axis),d_d1(axis),d_t1,d_t2,
-     1             d_t3,d_lambda1,d_lambda2,d_lambda3,
-     2             k_yr1_offset(axis),k_d1_offset(axis),
-     3             k_t1_offset,k_t2_offset,k_t3_offset,
-     3             k_l1_offset,k_l2_offset,k_l3_offset)
-!              call ga_print(d_yrr1(axis))
-!        write(LuOut,*) "ccsdt_y_tr1"
-              irrep_y=irrep_g ! using Lambda(0) amplitudes
-              call ccsdt_y_tr1(d_f1,d_yrr1(axis),d_t1,d_t2,d_t3,d_v2,
-     1             d_tr1(axis+dynaxis),d_tr2(axis+dynaxis),
-     2             d_tr3(axis+dynaxis),d_lambda1,d_lambda2,d_lambda3,
-     2             k_f1_offset,k_yr1_offset(axis),k_t1_offset,
-     3             k_t2_offset,k_v2_offset,k_tr1_offset(axis),
-     4             k_tr2_offset(axis),k_tr3_offset(axis),
-     5             k_l1_offset,k_l2_offset,k_l3_offset)
-!              call ga_print(d_yrr1(axis))
-!        write(LuOut,*) "eomccsdt_y1"
-              irrep_y=irrep_d ! using Lambda(1) amplitudes
-              call eomccsdt_y1(d_f1,d_yrr1(axis),d_t1,d_t2,d_t3,d_v2,
-     1             d_yr1(axis+dynaxis),d_yr2(axis+dynaxis),
-     2             d_yr3(axis+dynaxis),k_f1_offset,k_yr1_offset(axis),
-     3             k_t1_offset,k_t2_offset,k_t3_offset,k_v2_offset,
-     4             k_yr1_offset(axis),k_yr2_offset(axis),
-     5             k_yr3_offset(axis))
-!              call ga_print(d_yrr1(axis))
-!        write(LuOut,*) "tce_filename"
-              call tce_filename(yrr2filename(axis),filename)
-!        write(LuOut,*) "createfile"
-              call createfile(filename,d_yrr2(axis),size_yr2(axis))
-!        write(LuOut,*) "tce_zero"
-              call tce_zero(d_yrr2(axis),size_yr2(axis))
-              call daxpyfile(1,(1.0d0)*omega1,d_yr2(axis+dynaxis),
-     1             d_yrr2(axis),size_yr2(axis))
-!        write(LuOut,*) "ccsdt_y_o2"
-              irrep_y=irrep_g ! using Lambda(0) amplitudes
-              call ccsdt_lambda_o2(d_yrr2(axis),d_d1(axis),d_t1,d_t2,
-     1             d_lambda1,d_lambda2,d_lambda3,k_yr2_offset(axis),
-     2             k_d1_offset(axis),k_t1_offset,k_t2_offset,
-     3             k_l1_offset,k_l2_offset,k_l3_offset)
-!        write(LuOut,*) "ccsdt_y_tr2"
-              irrep_y=irrep_g ! using Lambda(0) amplitudes
-              call ccsdt_y_tr2(d_f1,d_yrr2(axis),d_t1,d_t2,d_v2,
-     1             d_tr1(axis+dynaxis),d_tr2(axis+dynaxis),
-     2             d_tr3(axis+dynaxis),d_lambda1,d_lambda2,
-     2             d_lambda3,k_f1_offset,k_yr2_offset(axis),
-     3             k_t1_offset,k_t2_offset,k_v2_offset,
-     4             k_tr1_offset(axis),k_tr2_offset(axis),
-     5             k_tr3_offset(axis),k_l1_offset,k_l2_offset,
-     6             k_l3_offset)
-!        write(LuOut,*) "eomccsdt_y2"
-              irrep_y=irrep_d ! using Lambda(1) amplitudes
-              call eomccsdt_y2(d_f1,d_yrr2(axis),d_t1,d_t2,d_t3,d_v2,
-     1             d_yr1(axis+dynaxis),d_yr2(axis+dynaxis),
-     2             d_yr3(axis+dynaxis),k_f1_offset,k_yr2_offset(axis),
-     3             k_t1_offset,k_t2_offset,k_t3_offset,k_v2_offset,
-     4             k_yr1_offset(axis),k_yr2_offset(axis),
-     5             k_yr3_offset(axis))
-!        write(LuOut,*) "tce_filename"
-              call tce_filename(yrr3filename(axis),filename)
-!        write(LuOut,*) "createfile"
-              call createfile(filename,d_yrr3(axis),size_yr3(axis))
-!        write(LuOut,*) "tce_zero"
-              call tce_zero(d_yrr2(axis),size_yr2(axis))
-              call daxpyfile(1,(1.0d0)*omega1,d_yr2(axis+dynaxis),
-     1             d_yrr2(axis),size_yr2(axis))
-!        write(LuOut,*) "ccsdt_y_o3"
-              irrep_y=irrep_g ! using Lambda(0) amplitudes
-              call ccsdt_lambda_o3(d_yrr3(axis),d_d1(axis),d_t1,
-     1             d_lambda2,d_lambda3,k_yr3_offset(axis),
-     2             k_d1_offset(axis),k_t1_offset,
-     3             k_l2_offset,k_l3_offset)
-!        write(LuOut,*) "ccsdt_y_tr3"
-              irrep_y=irrep_g ! using Lambda(0) amplitudes
-              call ccsdt_y_tr3(d_f1,d_yrr3(axis),d_t1,d_v2,
-     1             d_tr1(axis+dynaxis),d_tr2(axis+dynaxis),d_lambda2,
-     2             d_lambda3,k_f1_offset,k_yr3_offset(axis),
-     3             k_t1_offset,k_v2_offset,
-     4             k_tr1_offset(axis),k_tr2_offset(axis),
-     5             k_l2_offset,k_l3_offset)
-!        write(LuOut,*) "eomccsdt_y3"
-              irrep_y=irrep_d ! using Lambda(1) amplitudes
-              call eomccsdt_y3(d_f1,d_yrr3(axis),d_t1,d_t2,d_v2,
-     1             d_yr1(axis+dynaxis),d_yr2(axis+dynaxis),
-     2             d_yr3(axis+dynaxis),k_f1_offset,k_yr3_offset(axis),
-     3             k_t1_offset,k_t2_offset,k_v2_offset,
-     4             k_yr1_offset(axis),k_yr2_offset(axis),
-     5             k_yr3_offset(axis))
-!        write(LuOut,*) "reconcilefile"
-              call reconcilefile(d_yrr1(axis),size_yr1(axis))
-              call reconcilefile(d_yrr2(axis),size_yr2(axis))
-              call reconcilefile(d_yrr3(axis),size_yr3(axis))
-!        write(LuOut,*) "ddotfile"
-              rr1 = ddotfile(d_yrr1(axis),d_yrr1(axis),size_yr1(axis))
-              rr2 = ddotfile(d_yrr2(axis),d_yrr2(axis),size_yr2(axis))
-              rr3 = ddotfile(d_yrr3(axis),d_yrr3(axis),size_yr3(axis))
-              residual = max(rr1,rr2,rr3)
-              cpu=cpu+util_cpusec()
-              wall=wall+util_wallsec()
-              if (nodezero) write(LuOut,9420) iter,residual,cpu,wall
-              if (residual .lt. thresh) then
-                if (nodezero) then
-                  write(LuOut,9410)
-                endif
-                if (ampnorms) then
-                  r1 = ddotfile(d_yr1(axis+dynaxis),
-     1                          d_yr1(axis+dynaxis),size_yr1(axis))
-                  r2 = ddotfile(d_yr2(axis+dynaxis),
-     1                          d_yr2(axis+dynaxis),size_yr2(axis))
-                  r3 = ddotfile(d_yr3(axis+dynaxis),
-     1                          d_yr3(axis+dynaxis),size_yr3(axis))
-                  if (nodezero) then
-                    write(LuOut,9082) "Lambda(1) singles",r1
-                    write(LuOut,9082) "Lambda(1) doubles",r2
-                    write(LuOut,9082) "Lambda(1) triples",r3
-                  endif
-                endif
-!
-!                call ga_print(d_yrr1(axis))
-!                call ga_print(d_yrr2(axis))
-!                call ga_print(d_yrr3(axis))
-!
-                call deletefile(d_yrr3(axis))
-                call deletefile(d_yrr2(axis))
-                call deletefile(d_yrr1(axis))
-                call tce_diis_tidy()
-                if (save_lr(1)) then
-                  if(nodezero) then
-                    write(LuOut,*) 'Saving L1(1) now...'
-                  endif
-                  call yr1_restart_save(d_yr1(axis),k_yr1_offset(axis),
-     1                 size_yr1(axis),axis,handle_yr1(axis),irrep_d)
-                endif
-                if (save_lr(2)) then
-                  if(nodezero) then
-                    write(LuOut,*) 'Saving L2(1) now...'
-                  endif
-                  call yr2_restart_save(d_yr2(axis),k_yr2_offset(axis),
-     1                 size_yr2(axis),axis,handle_yr2(axis),irrep_d)
-                endif
-                if (save_lr(3)) then
-                  if(nodezero) then
-                    write(LuOut,*) 'Saving L3(1) now...'
-                  endif
-                  call yr3_restart_save(d_yr3(axis),k_yr3_offset(axis),
-     1                 size_yr3(axis),axis,handle_yr3(axis),irrep_d)
-                endif
-                goto 2339
-              endif
-              if (save_lr(1).and.(mod(iter,save_interval).eq.0)) then
-                if(nodezero) then
-                  write(LuOut,*) 'Saving L1(1) now...'
-                endif
-                call yr1_restart_save(d_yr1(axis),k_yr1_offset(axis),
-     1               size_yr1(axis),axis,handle_yr1(axis),irrep_d)
-              endif
-              if (save_lr(2).and.(mod(iter,save_interval).eq.0)) then
-                if(nodezero) then
-                  write(LuOut,*) 'Saving L2(1) now...'
-                endif
-                call yr2_restart_save(d_yr2(axis),k_yr2_offset(axis),
-     1               size_yr2(axis),axis,handle_yr2(axis),irrep_d)
-              endif
-              if (save_lr(3).and.(mod(iter,save_interval).eq.0)) then
-                if(nodezero) then
-                  write(LuOut,*) 'Saving L3(1) now...'
-                endif
-                call yr3_restart_save(d_yr3(axis),k_yr3_offset(axis),
-     1               size_yr3(axis),axis,handle_yr3(axis),irrep_d)
-              endif
-!       write(LuOut,*) "before tce_diis2"
-              irrep_y=irrep_d
-              call tce_diis2(.true.,iter,.true.,.true.,.false.,.false.,
-     1             d_yrr1(axis),d_yr1(axis+dynaxis),k_yr1_offset(axis),
-     2             size_yr1(axis),
-     3             d_yrr2(axis),d_yr2(axis+dynaxis),k_yr2_offset(axis),
-     4             size_yr2(axis),
-     5             d_yrr3(axis),d_yr3(axis+dynaxis),k_yr3_offset(axis),
-     6             size_yr3(axis),
-     6             dummy,dummy,dummy,dummy,omega)
-!       write(LuOut,*) "after tce_diis2"
-              call deletefile(d_yrr3(axis))
-              call deletefile(d_yrr2(axis))
-              call deletefile(d_yrr1(axis))
-              if (nodezero) call util_flush(LuOut)
-            enddo ! iter loop
-          call errquit('tce_energy: maxiter exceeded',iter,CALC_ERR)
- 2339 continue
-!
-          enddo ! omegasign loop
-!
-          endif ! respaxis(axis)
-          enddo ! axis loop
-          call errquit('tce_energy: manual stop',911,CALC_ERR)
-!
-!         EVALUATE POLARIZABILITY
-!
-          cpu=-util_cpusec()
-          wall=-util_wallsec()
-          do axisA = 1, 3
-          irrep_a=sym_abelian_axis(geom,axisA)
-          do axisB = 1, 3
-          irrep_b=sym_abelian_axis(geom,axisB)
-          alpha(axisA,axisB)=0.0d0
-          if ( respaxis(axisA).and.respaxis(axisB) ) then
-!
-            alpha1=0.0d0
-            alpha2=0.0d0
-            alpha3=0.0d0
-            alpha4=0.0d0
-            call tce_filename('a0',filename)
-            call createfile(filename,d_a0,size_a0)
-!
-            irrep_y=irrep_g
-            irrep_d=irrep_a
-            irrep_tr=irrep_b
-!
-            call alpha_1(d_d1(axisA),d_a0,d_t1,d_t2,
-     1           d_tr1(axisB),d_tr2(axisB),
-     2           d_lambda1,d_lambda2,k_d1_offset(axisA),k_a0_offset,
-     4           k_t1_offset,k_t2_offset,k_tr1_offset(axisB),
-     5           k_tr2_offset(axisB),k_l1_offset,k_l2_offset)
-            call reconcilefile(d_a0,size_a0)
-            call get_block(d_a0,alpha1,1,0)
-            call tce_zero(d_a0,size_a0)
-!
-            if (omega1.eq.0.0d0) then
-              alpha2=alpha1
-            else
-              call alpha_1(d_d1(axisA),d_a0,d_t1,d_t2,
-     1             d_tr1(axisB+3),d_tr2(axisB+3),
-     2             d_lambda1,d_lambda2,k_d1_offset(axisA),k_a0_offset,
-     4             k_t1_offset,k_t2_offset,k_tr1_offset(axisB),
-     5             k_tr2_offset(axisB),k_l1_offset,k_l2_offset)
-              call reconcilefile(d_a0,size_a0)
-              call get_block(d_a0,alpha2,1,0)
-              call tce_zero(d_a0,size_a0)
-            endif
-!
-            irrep_o=irrep_a
-            irrep_y=irrep_b
-!
-            call alpha_2_yr(d_a0,d_d1(axisA),d_t1,d_t2,
-     1           d_yr1(axisB),d_yr2(axisB),
-     2           k_a0_offset,k_d1_offset(axisA),k_t1_offset,
-     3           k_t2_offset,k_yr1_offset(axisB),k_yr2_offset(axisB))
-            call reconcilefile(d_a0,size_a0)
-            call get_block(d_a0,alpha3,1,0)
-            call tce_zero(d_a0,size_a0)
-!
-            if (omega1.eq.0.0d0) then
-              alpha4=alpha3
-            else
-              call alpha_2_yr(d_a0,d_d1(axisA),d_t1,d_t2,
-     1             d_yr1(axisB+3),d_yr2(axisB+3),
-     2             k_a0_offset,k_d1_offset(axisA),k_t1_offset,
-     3             k_t2_offset,k_yr1_offset(axisB),k_yr2_offset(axisB))
-              call reconcilefile(d_a0,size_a0)
-              call get_block(d_a0,alpha4,1,0)
-              call tce_zero(d_a0,size_a0)
-            endif
-!
-!            write(LuOut,*) "alpha1 = ",alpha1
-!            write(LuOut,*) "alpha2 = ",alpha2
-!            write(LuOut,*) "alpha3 = ",alpha3
-!            write(LuOut,*) "alpha4 = ",alpha4
-            alpha(axisA,axisB)=(-0.5d0)*(alpha1+alpha2+alpha3+alpha4)
-            call deletefile(d_a0)
-!
-          endif ! respaxis(axisA,axisB)
-          enddo ! axisB loop
-          enddo ! axisA loop
-          cpu=cpu+util_cpusec()
-          wall=wall+util_wallsec()
-!
-          do j = 1, 3
-            do i = 1, 3
-              alphacopy(i,j)=alpha(i,j)
-            enddo
-          enddo
-!
-          call hnd_diag(alphacopy,alphaevr,3,.false.,.false.)
-!
-          alphaiso = (alphaevr(1)+alphaevr(2)+alphaevr(3))/3.0d0
-          alphaani = (alphaevr(1)-alphaevr(2))*(alphaevr(1)-alphaevr(2))
-     1             + (alphaevr(1)-alphaevr(3))*(alphaevr(1)-alphaevr(3))
-     2             + (alphaevr(2)-alphaevr(3))*(alphaevr(2)-alphaevr(3))
-          alphaani = dsqrt(0.5d0*alphaani)
-!
-          if ((.not.(respaxis(1).and.respaxis(2).and.respaxis(3)))
-     1        .and.nodezero) write(LuOut,9911)
-!
-          if (nodezero) write(LuOut,9434) "CCSDT Lambda Response",
-     1      afreq(omegacount),auXnm/afreq(omegacount),
-     2      alpha(1,1),alpha(2,1),alpha(3,1),
-     3      au2ang3*alpha(1,1),au2ang3*alpha(2,1),au2ang3*alpha(3,1),
-     4      alpha(2,1),alpha(2,2),alpha(3,2),
-     5      au2ang3*alpha(2,1),au2ang3*alpha(2,2),au2ang3*alpha(3,2),
-     6      alpha(3,1),alpha(3,2),alpha(3,3),
-     7      au2ang3*alpha(3,1),au2ang3*alpha(3,2),au2ang3*alpha(3,3),
-     8      alphaevr(1),alphaevr(2),alphaevr(3),
-     9      au2ang3*alphaevr(1),au2ang3*alphaevr(2),au2ang3*alphaevr(3),
-     1      alphaiso,au2ang3*alphaiso,
-     2      alphaani,au2ang3*alphaani
-          if (nodezero) write(LuOut,9020) cpu, wall
-          call util_flush(LuOut)
-!
-!
-!         EVALUATE HYPERPOLARIZABILITY
-!
-          cpu=-util_cpusec()
-          wall=-util_wallsec()
-          do axisA = 1, 3
-          do axisB = 1, 3
-          do axisC = 1, 3
-            beta(axisA,axisB,axisC)=0.0d0
-          enddo
-          enddo
-          enddo
-!
-          do axisA = 1, 3
-            irrep_a=sym_abelian_axis(geom,axisA)
-          do axisB = 1, 3
-            irrep_b=sym_abelian_axis(geom,axisB)
-          do axisC = 1, 3
-            irrep_c=sym_abelian_axis(geom,axisC)
-          if ( ( respaxis(axisA).and.respaxis(axisB) )
-     &                          .and.respaxis(axisC) ) then
-!
-!            write(LuOut,*) "axisA = ",axisA
-!            write(LuOut,*) "axisB = ",axisB
-!            write(LuOut,*) "axisC = ",axisC
-!            call util_flush(LuOut)
-!
-            beta1=0.0d0
-            beta2=0.0d0
-            beta3=0.0d0
-            beta4=0.0d0
-            call tce_filename('b0',filename)
-            call createfile(filename,d_b0,size_b0)
-!
-            irrep_y=irrep_g
-            irrep_tra=irrep_a
-            irrep_trb=irrep_b
-            irrep_trc=irrep_c
-!            write(LuOut,*) "beta_1"
-            call beta_1(d_b0,d_t1,d_tr1(axisA),d_tr2(axisA),
-     1           d_tr1(axisB),d_tr2(axisB),d_tr1(axisC),d_tr2(axisC),
-     2           d_v2,d_lambda1,d_lambda2,k_b0_offset,k_t1_offset,
-     3           k_tr1_offset(axisA),k_tr2_offset(axisA),
-     4           k_tr1_offset(axisB),k_tr2_offset(axisB),
-     5           k_tr1_offset(axisC),k_tr2_offset(axisC),
-     6           k_v2_offset,k_l1_offset,k_l2_offset)
-            call reconcilefile(d_b0,size_b0)
-            call get_block(d_b0,beta1,1,0)
-            call tce_zero(d_b0,size_b0)
-!
-            irrep_y=irrep_g
-            irrep_d=irrep_a
-            irrep_tra=irrep_b
-            irrep_trb=irrep_c
-!            write(LuOut,*) "beta_2"
-            call beta_2(d_d1(axisA),d_b0,d_tr1(axisB),d_tr2(axisB),
-     1           d_tr1(axisC),d_tr2(axisC),d_lambda1,d_lambda2,
-     2           k_d1_offset(axisA),k_b0_offset,
-     3           k_tr1_offset(axisB),k_tr2_offset(axisB),
-     4           k_tr1_offset(axisC),k_tr2_offset(axisC),
-     5           k_l1_offset,k_l2_offset)
-            call reconcilefile(d_b0,size_b0)
-            call get_block(d_b0,beta2,1,0)
-            call tce_zero(d_b0,size_b0)
-!
-            irrep_y=irrep_a
-            irrep_tra=irrep_b
-            irrep_trb=irrep_c
-!            write(LuOut,*) "beta_3"
-            call beta_3(d_f1,d_b0,d_t1,d_t2,d_tr1(axisB),d_tr2(axisB),
-     1           d_tr1(axisC),d_tr2(axisC),d_v2,
-     2           d_yr1(axisA),d_yr2(axisA),
-     3           k_f1_offset,k_b0_offset,k_t1_offset,k_t2_offset,
-     4           k_tr1_offset(axisB),k_tr2_offset(axisB),
-     5           k_tr1_offset(axisC),k_tr2_offset(axisC),k_v2_offset,
-     6           k_yr1_offset(axisA),k_yr2_offset(axisA))
-            call reconcilefile(d_b0,size_b0)
-            call get_block(d_b0,beta3,1,0)
-            call tce_zero(d_b0,size_b0)
-!
-            irrep_y=irrep_a
-            irrep_d=irrep_b
-            irrep_tr=irrep_c
-!            write(LuOut,*) "beta_4"
-            call beta_4(d_d1(axisB),d_b0,d_t1,d_t2,
-     1           d_tr1(axisC),d_tr2(axisC),d_yr1(axisA),d_yr2(axisA),
-     2           k_d1_offset(axisB),k_b0_offset,k_t1_offset,k_t2_offset,
-     3           k_tr1_offset(axisC),k_tr2_offset(axisC),
-     4           k_yr1_offset(axisA),k_yr2_offset(axisA))
-            call reconcilefile(d_b0,size_b0)
-            call get_block(d_b0,beta4,1,0)
-            call tce_zero(d_b0,size_b0)
-!
-!            write(LuOut,*) "beta1 = ",beta1
-!            write(LuOut,*) "beta2 = ",beta2
-!            write(LuOut,*) "beta3 = ",beta3
-!            write(LuOut,*) "beta4 = ",beta4
-!
-!           This term contributes to only one component
-!
-            beta(axisA,axisB,axisC)=beta(axisA,axisB,axisC)-beta1
-!
-!           These terms both contribute to three components
-!
-            beta(axisA,axisB,axisC)=beta(axisA,axisB,axisC)-beta2
-            beta(axisB,axisC,axisA)=beta(axisB,axisC,axisA)-beta2
-            beta(axisC,axisA,axisB)=beta(axisC,axisA,axisB)-beta2
-!
-            beta(axisA,axisB,axisC)=beta(axisA,axisB,axisC)-beta3
-            beta(axisB,axisC,axisA)=beta(axisB,axisC,axisA)-beta3
-            beta(axisC,axisA,axisB)=beta(axisC,axisA,axisB)-beta3
-!
-!           This term contributes to six components
-!
-            beta(axisA,axisB,axisC)=beta(axisA,axisB,axisC)-beta4
-            beta(axisA,axisC,axisB)=beta(axisA,axisC,axisB)-beta4
-            beta(axisB,axisA,axisC)=beta(axisB,axisA,axisC)-beta4
-            beta(axisB,axisC,axisA)=beta(axisB,axisC,axisA)-beta4
-            beta(axisC,axisA,axisB)=beta(axisC,axisA,axisB)-beta4
-            beta(axisC,axisB,axisA)=beta(axisC,axisB,axisA)-beta4
-!
-            call deletefile(d_b0)
-!
-          endif ! respaxis(axisA,axisB,axisC)
-          enddo ! axisB loop
-          enddo ! axisB loop
-          enddo ! axisA loop
-!
-          if (nodezero) then
-            write(LuOut,*)
-            write(LuOut,9120) "CCSDT Quadratic Response"
-            write(LuOut,9504)
-            write(LuOut,9502)
-            do axisA = 1, 3
-            do axisB = 1, 3
-            do axisC = 1, 3
-              if (dabs(beta(axisA,axisB,axisC)).gt.1.0d-8)
-     1        write(LuOut,9503) axisname(axisA),axisname(axisB),
-     2                          axisname(axisC),beta(axisA,axisB,axisC),
-     3                          ' / au'
-            enddo
-            enddo
-            enddo
-            write(LuOut,9502)
-          endif
-          cpu=cpu+util_cpusec()
-          wall=wall+util_wallsec()
-          if (nodezero) write(LuOut,9020) cpu, wall
-          call util_flush(LuOut)
-!
-          enddo ! omegacount loop
+          call ccsdt_qr_beta(rtdb,d_b0,d_f1,d_v2,d_d1,
+     1         d_t1,d_t2,d_t3,d_lambda1,d_lambda2,d_lambda3,
+     1         d_tr1,d_tr2,d_tr3,
+     2         k_b0_offset,k_f1_offset,k_v2_offset,k_d1_offset,
+     3         k_t1_offset,k_t2_offset,k_t3_offset,
+     4         k_l1_offset,k_l2_offset,k_l3_offset,
+     5         k_tr1_offset,k_tr2_offset,k_tr3_offset,
+     6         k_yr1_offset,k_yr2_offset,k_yr3_offset,
+     7         size_tr1,size_tr2,size_tr3,
+     8         size_yr1,size_yr2,size_yr3)
 ! CCSDTLR
 #endif
         endif ! leftresp
@@ -5392,7 +4951,7 @@ c Tsource
           r2 = ddotfile(d_lr2,d_lr2,size_l2)
           r3 = ddotfile(d_lr3,d_lr3,size_l3)
           r4 = ddotfile(d_lr4,d_lr4,size_l4)
-          residual = max(r1,r2,r3,r4)
+          residual = dsqrt(max(r1,r2,r3,r4))
           cpu=cpu+util_cpusec()
           wall=wall+util_wallsec()
           if (nodezero) write(LuOut,9420) iter,residual,cpu,wall
@@ -10911,6 +10470,13 @@ c
         if (lineresp) then
           do axis = 3, 1, -1
           if (respaxis(axis)) then
+            do ifreq = anumfreq, 2, -1
+              do isgn = 1, 0, -1
+                if ((isgn.eq.0).or.(afreq(ifreq).ne.0.0d0)) then
+                  call deletefile(d_tr3(6*(ifreq-1)+3*isgn+axis))
+                endif
+              enddo
+            enddo
             call deletefile(d_tr3(axis))
             call deletefile(d_tr3(axis+3))
             if (.not.ma_pop_stack(l_tr3_offset(axis)))
@@ -10951,6 +10517,13 @@ c
         if (lineresp) then
           do axis = 3, 1, -1
           if (respaxis(axis)) then
+            do ifreq = anumfreq, 2, -1
+              do isgn = 1, 0, -1
+                if ((isgn.eq.0).or.(afreq(ifreq).ne.0.0d0)) then
+                  call deletefile(d_tr2(6*(ifreq-1)+3*isgn+axis))
+                endif
+              enddo
+            enddo
             call deletefile(d_tr2(axis))
             call deletefile(d_tr2(axis+3))
             if (.not.ma_pop_stack(l_tr2_offset(axis)))
@@ -10981,6 +10554,13 @@ c
         if (lineresp) then
           do axis = 3, 1, -1
           if (respaxis(axis)) then
+            do ifreq = anumfreq, 2, -1
+              do isgn = 1, 0, -1
+                if ((isgn.eq.0).or.(afreq(ifreq).ne.0.0d0)) then
+                  call deletefile(d_tr1(6*(ifreq-1)+3*isgn+axis))
+                endif
+              enddo
+            enddo
             call deletefile(d_tr1(axis))
             call deletefile(d_tr1(axis+3))
             if (.not.ma_pop_stack(l_tr1_offset(axis)))
@@ -11122,6 +10702,7 @@ c
 !
  9000 format(1x,A,' file size   = ',i16)
  9010 format(1x,A,' file name   = ',A)
+ 9815 format(A2,i1,i3.3)
  9090 format(1x,A,' file handle = ',i10)
  9020 format(1x,'Cpu & wall time / sec',2f15.1)
  9480 format(1x,'Cpu & wall time / sec for ',A,2f15.1)

@@ -143,19 +143,19 @@ c          tqN  -  T(2) amplitudes
 c     =====================================================
 c               CC-T(1) Amplitudes and Residual Amplitudes
 c     =====================================================
-      integer d_tr1(12)            ! SF handle for tr1 amplitudes
+      integer d_tr1(600)            ! SF handle for tr1 amplitudes
       integer l_tr1_offset(3)      ! Offset for tr1 file
       integer k_tr1_offset(3)      ! Offset for tr1 file
       integer size_tr1(3)          ! File size in doubles
-      integer d_tr2(12)            ! SF handle for tr2 amplitudes
+      integer d_tr2(600)            ! SF handle for tr2 amplitudes
       integer l_tr2_offset(3)      ! Offset for tr2 file
       integer k_tr2_offset(3)      ! Offset for tr2 file
       integer size_tr2(3)          ! File size in doubles
-      integer d_tr3(12)            ! SF handle for tr3 amplitudes
+      integer d_tr3(600)            ! SF handle for tr3 amplitudes
       integer l_tr3_offset(3)      ! Offset for tr3 file
       integer k_tr3_offset(3)      ! Offset for tr3 file
       integer size_tr3(3)          ! File size in doubles
-      integer d_tr4(12)            ! SF handle for tr4 amplitudes
+      integer d_tr4(600)            ! SF handle for tr4 amplitudes
       integer l_tr4_offset(3)      ! Offset for tr4 file
       integer k_tr4_offset(3)      ! Offset for tr4 file
       integer size_tr4(3)          ! File size in doubles

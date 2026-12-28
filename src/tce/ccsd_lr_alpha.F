@@ -18,12 +18,12 @@
 c
       integer rtdb
       integer i,j,dummy,axis
-      integer omegacount,omegasign,dynaxis,dynfreq
+      integer omegacount,omegasign,dynaxis,dynfreq,ibase,iprev
       integer irrep_g
       parameter (irrep_g=0)
       integer d_d0,d_a0,d_f1,d_v2,d_d1(3)
       integer d_t1,d_t2,d_lambda1,d_lambda2
-      integer d_tr1(6),d_tr2(6)
+      integer d_tr1(*),d_tr2(*)
       integer k_d0_offset,k_a0_offset
       integer k_f1_offset,k_v2_offset,k_d1_offset(3)
       integer k_t1_offset,k_t2_offset,k_l1_offset,k_l2_offset
@@ -65,16 +65,29 @@ c
             if (skip_tr) then
               if (nodezero) write(LuOut,9700)
             else
+              ibase = 6*(omegacount-1)
               do omegasign=1,dynfreq
                 if (omegasign.eq.1) then
                   omega = (1.0d0)*afreq(omegacount)
-                  dynaxis = 0
+                  dynaxis = ibase
                 elseif (omegasign.eq.2) then
                   omega = (-1.0d0)*afreq(omegacount)
-                  dynaxis = 3
+                  dynaxis = ibase + 3
                 endif
 c
                 if (nodezero) write(LuOut,9431) omega
+c
+c               start from the amplitudes of the previous frequency
+c
+                if (omegacount.gt.1) then
+                  iprev = dynaxis - 6
+                  if ((omegasign.eq.2).and.(afreq(omegacount-1)
+     1                .eq.0.0d0)) iprev = dynaxis - 9
+                  call copyfile(d_tr1(axis+iprev),d_tr1(axis+dynaxis),
+     1                 size_tr1(axis))
+                  call copyfile(d_tr2(axis+iprev),d_tr2(axis+dynaxis),
+     1                 size_tr2(axis))
+                endif
 c
                 if ((omegacount.eq.1).and.guess_lr_real) then
                   call ccsd_lr_guess(d_f1,d_v2,d_d1,d_t1,d_t2,
@@ -99,7 +112,7 @@ c
               call createfile(filename,d_d0,1)
               call tce_zero(d_d0,1)
               call dip_r(d_d0,d_d1(axis),d_t1,
-     1             d_tr1(axis),d_tr2(axis),d_v2,
+     1             d_tr1(axis+ibase),d_tr2(axis+ibase),d_v2,
      2             k_d0_offset,k_d1_offset(axis),k_t1_offset,
      3             k_tr1_offset(axis),k_tr2_offset(axis),k_v2_offset)
               call reconcilefile(d_d0,1)
@@ -120,7 +133,8 @@ c
         if (nopolar) then
           if (nodezero) write(LuOut,9701)
         else
-          call ccsd_lr_alpha_eval(rtdb,omega,d_a0,d_f1,d_v2,d_d1,
+          call ccsd_lr_alpha_eval(rtdb,omega,6*(omegacount-1),
+     1         d_a0,d_f1,d_v2,d_d1,
      1         d_t1,d_t2,d_lambda1,d_lambda2,d_tr1,d_tr2,
      2         k_a0_offset,k_f1_offset,k_v2_offset,k_d1_offset,
      4         k_t1_offset,k_t2_offset,k_l1_offset,k_l2_offset,
@@ -172,7 +186,7 @@ c
       integer irrep_g
       parameter (irrep_g=0)
       integer d_f1,d_v2,d_d1(3),d_t1,d_t2
-      integer d_tr1(6),d_tr2(6),d_rr1(3),d_rr2(3)
+      integer d_tr1(*),d_tr2(*),d_rr1(3),d_rr2(3)
       integer k_f1_offset,k_v2_offset,k_d1_offset(3)
       integer k_t1_offset,k_t2_offset
       integer k_tr1_offset(3),k_tr2_offset(3)
@@ -324,12 +338,14 @@ c
       end
 
 
-      subroutine ccsd_lr_alpha_eval(rtdb,omega,d_a0,d_f1,d_v2,d_d1,
+      subroutine ccsd_lr_alpha_eval(rtdb,omega,ibase,d_a0,d_f1,d_v2,
+     1           d_d1,
      1           d_t1,d_t2,d_lambda1,d_lambda2,d_tr1,d_tr2,
      2           k_a0_offset,k_f1_offset,k_v2_offset,k_d1_offset,
      4           k_t1_offset,k_t2_offset,k_l1_offset,k_l2_offset,
      6           k_tr1_offset,k_tr2_offset)
       implicit none
+      integer ibase
 #include "rtdb.fh"
 #include "global.fh"
 #include "mafdecls.fh"
@@ -345,7 +361,7 @@ c
       integer dynfreq,dynaxis,axisA,axisB,omegasign
       integer d_a0,d_f1,d_v2,d_d1(3)
       integer d_t1,d_t2,d_lambda1,d_lambda2
-      integer d_tr1(6),d_tr2(6)
+      integer d_tr1(*),d_tr2(*)
       integer k_a0_offset,k_f1_offset,k_v2_offset,k_d1_offset(3)
       integer k_t1_offset,k_t2_offset,k_l1_offset,k_l2_offset
       integer k_tr1_offset(3),k_tr2_offset(3)
@@ -412,9 +428,9 @@ c
             do omegasign=1, 2
 c
               if ((omegasign.eq.2).and.(omega.ne.0.0d0)) then
-                dynaxis = 3
+                dynaxis = ibase + 3
               else
-                dynaxis = 0
+                dynaxis = ibase
               endif
 c
               irrep_d=irrep_a
@@ -468,7 +484,7 @@ c
             irrep_tra=irrep_a
             irrep_trb=irrep_b
             call alpha_2(d_f1,d_a0,d_t1,d_t2,
-     1           d_tr1(axisA),d_tr2(axisA),
+     1           d_tr1(axisA+ibase),d_tr2(axisA+ibase),
      2           d_tr1(axisB+dynaxis),d_tr2(axisB+dynaxis),
      3           d_v2,d_lambda1,d_lambda2,k_f1_offset,k_a0_offset,
      4           k_t1_offset,k_t2_offset,
@@ -483,7 +499,7 @@ c
 c
             call alpha_2(d_f1,d_a0,d_t1,d_t2,
      1           d_tr1(axisA+dynaxis),d_tr2(axisA+dynaxis),
-     2           d_tr1(axisB),d_tr2(axisB),
+     2           d_tr1(axisB+ibase),d_tr2(axisB+ibase),
      3           d_v2,d_lambda1,d_lambda2,k_f1_offset,k_a0_offset,
      4           k_t1_offset,k_t2_offset,
      5           k_tr1_offset(axisA),k_tr2_offset(axisA),
@@ -677,10 +693,10 @@ c
       integer k_t1_offset
       integer d_t2
       integer k_t2_offset
-      integer d_tr1(6)
+      integer d_tr1(*)
       integer k_tr1_offset(3)
       integer size_tr1(3)
-      integer d_tr2(6)
+      integer d_tr2(*)
       integer k_tr2_offset(3)
       integer size_tr2(3)
       integer d_rr1(3)
@@ -722,9 +738,9 @@ c
 c     3. Hit with preconditioner
 c
       call tce_jacobi_tr1(d_rr1(axis),d_tr1(axis+dynaxis),
-     1                    k_tr1_offset(axis),0.0d0)
+     1                    k_tr1_offset(axis),0.0d0,0.0d0)
       call tce_jacobi_tr2(d_rr2(axis),d_tr2(axis+dynaxis),
-     1                    k_tr2_offset(axis),0.0d0)
+     1                    k_tr2_offset(axis),0.0d0,0.0d0)
 c
 c     4. Delete dummies
 c

@@ -1,0 +1,935 @@
+ARMCI-MPI initialized with 1 process, MPI v3.1
+  Open MPI version       = 4.1.6
+  PROGRESS_THREAD        = DISABLED
+  EXPLICIT_NB_PROGRESS   = ENABLED
+  SHM_LIMIT              = UNLIMITED
+  WINDOW type used       = ALLOCATE
+  STRIDED_METHOD         = IOV
+  IOV_METHOD             = BATCHED
+  IOV_BATCHED_LIMIT      = UNLIMITED
+  RMA_ATOMICITY          = FALSE
+  NO_FLUSH_LOCAL         = FALSE
+  RMA_NOCHECK            = TRUE
+  MSG_BARRIER_SYNCS      = FALSE
+  USE_REQUEST_ATOMICS    = FALSE
+  FLUSH_REQUEST_ATOMICS  = FALSE
+  USE_RMA_REQUESTS       = TRUE
+  USE_ALLOC_SHM          = TRUE
+  DISABLE_SHM_ACC        = FALSE
+  USE_SAME_OP            = FALSE
+  ACCUMULATE_GRANULARITY = 1048576
+  RMA_ORDERING           = rar,raw,war,waw
+  IOV_CHECKS             = FALSE
+  SHR_BUF_METHOD         = NOGUARD
+  NONCOLLECTIVE_GROUPS   = FALSE
+  CACHE_RANK_TRANSLATION = TRUE
+  DEBUG_ALLOC            = FALSE
+
+  Warning: MPI_Win_allocate can lead to correctness issues.
+
+ argument  1 = tce_hyperpolar_ccsdt_shg.nw
+  NWChem w/ OpenMP: maximum threads =    1
+
+
+
+============================== echo of input deck ==============================
+echo
+start tce_hyperpolar_ccsdt_shg
+
+charge 1
+geometry units bohr noautoz nocenter noautosym
+  symmetry c1
+  He 0.0 0.0 0.0
+  H  0.0 0.0 1.4632
+end
+basis spherical
+  * library 6-31g
+end
+scf
+  rhf
+  singlet
+  thresh 1e-11
+  tol2e 1e-14
+  maxiter 200
+end
+tce
+  ccsdt
+  thresh 1e-10
+  maxiter 300
+  io ga
+end
+set tce:lineresp T
+set tce:respaxis F F T
+set tce:leftresp T
+set tce:shgfreq 0.0656
+task tce energy
+================================================================================
+
+
+                                         
+                                         
+
+
+             Northwest Computational Chemistry Package (NWChem) 7.3.1
+             --------------------------------------------------------
+
+
+                    Environmental Molecular Sciences Laboratory
+                       Pacific Northwest National Laboratory
+                                Richland, WA 99352
+
+                              Copyright (c) 1994-2025
+                       Pacific Northwest National Laboratory
+                            Battelle Memorial Institute
+
+             NWChem is an open-source computational chemistry package
+                        distributed under the terms of the
+                      Educational Community License (ECL) 2.0
+             A copy of the license is included with this distribution
+                              in the LICENSE.TXT file
+
+                                  ACKNOWLEDGMENT
+                                  --------------
+
+            This software and its documentation were developed at the
+            EMSL at Pacific Northwest National Laboratory, a multiprogram
+            national laboratory, operated for the U.S. Department of Energy
+            by Battelle under Contract Number DE-AC05-76RL01830. Support
+            for this work was provided by the Department of Energy Office
+            of Biological and Environmental Research, Office of Basic
+            Energy Sciences, and the Office of Advanced Scientific Computing.
+
+
+           Job information
+           ---------------
+
+    hostname        = oppenheimer
+    program         = /home/jehammond/NWChem/github_cint/bin/LINUX64/nwchem
+    date            = Mon Dec 21 09:50:01 2026
+
+    compiled        = Mon_Dec_21_09:43:09_2026
+    source          = /home/jehammond/NWChem/github
+    nwchem branch   = 7.3.1
+    nwchem revision = v7.2.0-beta1-1994-g1e4a9155ee
+    ga revision     = 5.9.2
+    use scalapack   = F
+    input           = tce_hyperpolar_ccsdt_shg.nw
+    prefix          = tce_hyperpolar_ccsdt_shg.
+    data base       = ./tce_hyperpolar_ccsdt_shg.db
+    status          = startup
+    nproc           =        1
+    time left       =     -1s
+
+
+
+           Memory information
+           ------------------
+
+    heap     =     26214396 doubles =      200.0 Mbytes
+    stack    =     26214401 doubles =      200.0 Mbytes
+    global   =     52428800 doubles =      400.0 Mbytes (distinct from heap & stack)
+    total    =    104857597 doubles =      800.0 Mbytes
+    verify   = yes
+    hardfail = no 
+
+
+           Directory information
+           ---------------------
+
+  0 permanent = .
+  0 scratch   = .
+
+
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+
+
+                             Geometry "geometry" -> ""
+                             -------------------------
+
+ Output coordinates in a.u. (scale by  1.000000000 to convert to a.u.)
+
+  No.       Tag          Charge          X              Y              Z
+ ---- ---------------- ---------- -------------- -------------- --------------
+    1 He                   2.0000     0.00000000     0.00000000     0.00000000
+    2 H                    1.0000     0.00000000     0.00000000     1.46320000
+
+      Atomic Mass 
+      ----------- 
+
+      He                 4.002600
+      H                  1.007825
+
+
+ Effective nuclear repulsion energy (a.u.)       1.3668671405
+
+            Nuclear Dipole moment (a.u.) 
+            ----------------------------
+        X                 Y               Z
+ ---------------- ---------------- ----------------
+     0.0000000000     0.0000000000     1.4632000000
+
+
+            XYZ format geometry
+            -------------------
+     2
+ geometry
+ He                    0.00000000     0.00000000     0.00000000
+ H                     0.00000000     0.00000000     0.77429215
+
+
+
+ Summary of "ao basis" -> "" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ *                           6-31g                    on all atoms 
+
+
+                      Basis "ao basis" -> "ao basis" (spherical)
+                      -----
+  He (Helium)
+  -----------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  3.84216340E+01  0.023766
+  1 S  5.77803000E+00  0.154679
+  1 S  1.24177400E+00  0.469630
+
+  2 S  2.97964000E-01  1.000000
+
+  H (Hydrogen)
+  ------------
+            Exponent  Coefficients 
+       -------------- ---------------------------------------------------------
+  1 S  1.87311370E+01  0.033495
+  1 S  2.82539370E+00  0.234727
+  1 S  6.40121700E-01  0.813757
+
+  2 S  1.61277800E-01  1.000000
+
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ He                          6-31g                   2        2   2s
+ H                           6-31g                   2        2   2s
+
+
+                                 NWChem SCF Module
+                                 -----------------
+
+
+
+  ao basis        = "ao basis"
+  functions       =     4
+  atoms           =     2
+  closed shells   =     1
+  open shells     =     0
+  charge          =   1.00
+  wavefunction    = RHF 
+  input vectors   = atomic
+  output vectors  = ./tce_hyperpolar_ccsdt_shg.movecs
+  use symmetry    = F
+  symmetry adapt  = F
+
+
+ Summary of "ao basis" -> "ao basis" (spherical)
+ ------------------------------------------------------------------------------
+       Tag                 Description            Shells   Functions and Types
+ ---------------- ------------------------------  ------  ---------------------
+ He                          6-31g                   2        2   2s
+ H                           6-31g                   2        2   2s
+
+
+
+ Forming initial guess at       0.2s
+
+
+      Superposition of Atomic Density Guess
+      -------------------------------------
+
+ Sum of atomic energies:          -3.35339293
+
+ Renormalizing density from       3.00 to      2
+
+      Non-variational initial energy
+      ------------------------------
+
+ Total energy =      -2.316619
+ 1-e energy   =      -4.594508
+ 2-e energy   =       0.911022
+ HOMO         =      -1.673363
+ LUMO         =      -0.369974
+
+
+ Starting SCF solution at       0.2s
+
+
+
+ ----------------------------------------------
+         Quadratically convergent ROHF
+
+ Convergence threshold     :          1.000E-11
+ Maximum no. of iterations :          200
+ Final Fock-matrix accuracy:          1.000E-14
+ ----------------------------------------------
+
+ Local filesystem for scratch_dir
+
+ #quartets = 5.500D+01 #integrals = 5.500D+01 #direct =  0.0% #cached =100.0%
+
+
+ Integral file          = ./tce_hyperpolar_ccsdt_shg.aoints.0
+ Record size in doubles =    65536    No. of integs per rec  =    43688
+ Max. records in memory =        3    Max. records in file   =  1726267
+ No. of bits per label  =        8    No. of bits per value  =       64
+
+
+              iter       energy          gnorm     gmax       time
+             ----- ------------------- --------- --------- --------
+                 1       -2.9059482717  2.36D-01  1.73D-01      0.2
+                 2       -2.9097549264  3.34D-02  3.19D-02      0.3
+                 3       -2.9098394142  8.00D-05  6.41D-05      0.3
+                 4       -2.9098394146  1.99D-10  1.42D-10      0.3
+                 5       -2.9098394146  2.18D-12  1.61D-12      0.3
+
+
+       Final RHF  results 
+       ------------------ 
+
+         Total SCF energy =     -2.909839414635
+      One-electron energy =     -5.291404248528
+      Two-electron energy =      1.014697693380
+ Nuclear repulsion energy =      1.366867140514
+
+        Time for solution =      0.1s
+
+
+             Final eigenvalues
+             -----------------
+
+              1      
+    1   -1.6310
+    2   -0.2642
+    3    0.4398
+    4    1.0757
+
+                       ROHF Final Molecular Orbital Analysis
+                       -------------------------------------
+
+ Vector    2  Occ=0.000000D+00  E=-2.642440D-01
+              MO Center=  0.0D+00,  0.0D+00,  9.3D-01, r^2= 1.1D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     4      1.115584  2 H  s                  2     -0.788462  1 He s          
+     3      0.371881  2 H  s                  1     -0.256577  1 He s          
+
+ Vector    3  Occ=0.000000D+00  E= 4.398366D-01
+              MO Center=  0.0D+00,  0.0D+00,  6.7D-01, r^2= 1.2D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     3      1.242056  2 H  s                  4     -1.041960  2 H  s          
+     2     -0.201634  1 He s          
+
+ Vector    4  Occ=0.000000D+00  E= 1.075690D+00
+              MO Center=  0.0D+00,  0.0D+00,  7.2D-02, r^2= 1.0D+00
+   Bfn.  Coefficient  Atom+Function         Bfn.  Coefficient  Atom+Function  
+  ----- ------------  ---------------      ----- ------------  ---------------
+     2      1.677055  1 He s                  1     -1.174220  1 He s          
+     4     -0.871165  2 H  s                  3      0.237185  2 H  s          
+
+
+ center of mass
+ --------------
+ x =   0.00000000 y =   0.00000000 z =   0.29431626
+
+ moments of inertia (a.u.)
+ ------------------
+           1.723693871568           0.000000000000           0.000000000000
+           0.000000000000           1.723693871568           0.000000000000
+           0.000000000000           0.000000000000           0.000000000000
+
+  Mulliken analysis of the total density
+  --------------------------------------
+
+    Atom       Charge   Shell Charges
+ -----------   ------   -------------------------------------------------------
+    1 He   2     1.73   1.09  0.65
+    2 H    1     0.27   0.27 -0.00
+
+       Multipole analysis of the density wrt the origin
+       ------------------------------------------------
+
+     L   x y z        total         open         nuclear
+     -   - - -        -----         ----         -------
+     0   0 0 0      1.000000      0.000000      3.000000
+
+     1   1 0 0      0.000000      0.000000      0.000000
+     1   0 1 0      0.000000      0.000000      0.000000
+     1   0 0 1      1.051838      0.000000      1.463200
+
+     2   2 0 0     -0.657067      0.000000      0.000000
+     2   1 1 0      0.000000      0.000000      0.000000
+     2   1 0 1      0.000000      0.000000      0.000000
+     2   0 2 0     -0.657067      0.000000      0.000000
+     2   0 1 1      0.000000      0.000000      0.000000
+     2   0 0 2      1.029493      0.000000      2.140954
+
+
+ Parallel integral file used       1 records with       0 large values
+
+                   NWChem Extensible Many-Electron Theory Module
+                   ---------------------------------------------
+
+              ======================================================
+                   This portion of the program was automatically
+                  generated by a Tensor Contraction Engine (TCE).
+                  The development of this portion of the program
+                 and TCE was supported by US Department of Energy,
+                Office of Science, Office of Basic Energy Science.
+                      TCE is a product of Battelle and PNNL.
+              Please cite: S.Hirata, J.Phys.Chem.A 107, 9887 (2003).
+              ======================================================
+
+            General Information
+            -------------------
+      Number of processors :     1
+         Wavefunction type : Restricted Hartree-Fock
+          No. of electrons :     2
+           Alpha electrons :     1
+            Beta electrons :     1
+           No. of orbitals :     8
+            Alpha orbitals :     4
+             Beta orbitals :     4
+        Alpha frozen cores :     0
+         Beta frozen cores :     0
+     Alpha frozen virtuals :     0
+      Beta frozen virtuals :     0
+         Spin multiplicity : singlet 
+    Number of AO functions :     4
+       Number of AO shells :     4
+        Use of symmetry is : off
+      Symmetry adaption is : off
+         Schwarz screening : 0.10D-13
+
+          Correlation Information
+          -----------------------
+          Calculation type : Coupled-cluster singles, doubles, & triples                 
+   Perturbative correction : none                                                        
+            Max iterations :      300
+        Residual threshold : 0.10D-09
+     T(0) DIIS level shift : 0.00D+00
+     L(0) DIIS level shift : 0.00D+00
+     T(1) DIIS level shift : 0.00D+00
+     L(1) DIIS level shift : 0.00D+00
+     T(R) DIIS level shift : 0.00D+00
+     T(I) DIIS level shift : 0.00D+00
+   CC-T/L Amplitude update :  5-th order DIIS
+    CC-LR Amplitude update :  5-th order DIIS
+                I/O scheme : Global Array Library
+        L-threshold :  0.10D-09
+        EOM-threshold :  0.10D-09
+ no EOMCCSD initial starts read in
+ TCE RESTART OPTIONS
+ READ_INT:   F
+ WRITE_INT:  F
+ READ_TA:    F
+ WRITE_TA:   F
+ READ_XA:    F
+ WRITE_XA:   F
+ READ_IN3:   F
+ WRITE_IN3:  F
+ SLICE:      F
+ D4D5:       F
+ quantumc:   F
+ qrotation:  F
+ pwtce:      F
+ qducc:      F
+ nacto:                         0
+ nrotv:                         0
+ nrot:                          0
+
+            Memory Information
+            ------------------
+          Available GA space size is      52428784 doubles
+          Available MA space size is      52428252 doubles
+
+ Maximum block size        20 doubles
+
+ tile_dim =      3
+
+ Block   Spin    Irrep     Size     Offset   Alpha
+ -------------------------------------------------
+   1    alpha     a      1 doubles       0       1
+   2    beta      a      1 doubles       1       1
+   3    alpha     a      3 doubles       2       3
+   4    beta      a      3 doubles       5       3
+
+ Global array virtual files algorithm will be used
+
+ Parallel file system coherency ......... OK
+
+ SCF dipole moments / hartree & Debye
+ ------------------------------------
+   X         0.0000000      0.0000000
+   Y         0.0000000      0.0000000
+   Z         1.8745624      4.7646983
+ Total       1.8745624      4.7646983
+ ------------------------------------
+
+ Cpu & wall time / sec            0.0            0.0
+
+ X   axis ( a   symmetry)
+ dipole file size   =               16
+ dipole file name   = ./tce_hyperpolar_ccsdt_shg.d1x
+
+ Y   axis ( a   symmetry)
+ dipole file size   =               16
+ dipole file name   = ./tce_hyperpolar_ccsdt_shg.d1y
+
+ Z   axis ( a   symmetry)
+ dipole file size   =               16
+ dipole file name   = ./tce_hyperpolar_ccsdt_shg.d1z
+ Local filesystem for scratch_dir
+
+ #quartets = 5.500D+01 #integrals = 5.500D+01 #direct =  0.0% #cached =100.0%
+
+
+ Integral file          = ./tce_hyperpolar_ccsdt_shg.aoints.0
+ Record size in doubles =    65536    No. of integs per rec  =    43688
+ Max. records in memory =        3    Max. records in file   =  1726272
+ No. of bits per label  =        8    No. of bits per value  =       64
+
+
+ Fock matrix recomputed
+ 1-e file size   =               16
+ 1-e file name   = ./tce_hyperpolar_ccsdt_shg.f1
+ Cpu & wall time / sec            0.0            0.0
+
+ tce_ao2e: fast2e=1
+ half-transformed integrals in memory
+
+ 2-e (intermediate) file size =             672
+ 2-e (intermediate) file name = ./tce_hyperpolar_ccsdt_shg.v2i
+ Cpu & wall time / sec            0.0            0.0
+
+ tce_mo2e: fast2e=1
+ 2-e integrals stored in memory
+
+ 2-e file size   =              425
+ 2-e file name   = ./tce_hyperpolar_ccsdt_shg.v2
+ Cpu & wall time / sec            0.0            0.0
+ T1-number-of-tasks                    1
+
+ t1 file size   =                3
+ t1 file name   = ./tce_hyperpolar_ccsdt_shg.t1
+ t1 file handle =       -998
+ T2-number-of-boxes                    2
+
+ t2 file size   =               18
+ t2 file name   = ./tce_hyperpolar_ccsdt_shg.t2
+ t2 file handle =       -988
+
+ t3 file size   =               81
+ t3 file name   = ./tce_hyperpolar_ccsdt_shg.t3
+
+ CCSDT iterations
+ --------------------------------------------------------
+ Iter          Residuum       Correlation     Cpu    Wall
+ --------------------------------------------------------
+    1   0.0643030815731  -0.0168562753745     0.0     0.0
+    2   0.0192336527247  -0.0207314008408     0.0     0.0
+    3   0.0067268588014  -0.0218680302178     0.0     0.0
+    4   0.0025841487041  -0.0222431844639     0.0     0.0
+    5   0.0010386985903  -0.0223772558795     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6   0.0000065037113  -0.0224614485731     0.0     0.0
+    7   0.0000015962551  -0.0224614166973     0.0     0.0
+    8   0.0000004826454  -0.0224614301869     0.0     0.0
+    9   0.0000001589188  -0.0224614367870     0.0     0.0
+   10   0.0000000549668  -0.0224614396643     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                   10                    5
+   11   0.0000000028875  -0.0224614416820     0.0     0.0
+   12   0.0000000007350  -0.0224614418020     0.0     0.0
+   13   0.0000000002483  -0.0224614418388     0.1     0.1
+   14   0.0000000000954  -0.0224614418514     0.1     0.1
+ --------------------------------------------------------
+ Iterations converged
+ CCSDT correlation energy / hartree =        -0.022461441851358
+ CCSDT total energy / hartree       =        -2.932300856486021
+
+ Singles contributions
+
+ Doubles contributions
+
+ CCSDT Lambda iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.0723738478089     0.2     0.2
+    2          0.0038875615197     0.1     0.1
+    3          0.0003457295024     0.1     0.1
+    4          0.0000422912563     0.1     0.1
+    5          0.0000062610060     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0000000018959     0.1     0.1
+    7          0.0000000001654     0.1     0.1
+    8          0.0000000000279     0.1     0.1
+ ---------------------------------------------
+ Iterations converged
+
+ CCSDT dipole moments / hartree & Debye
+ ------------------------------------
+   X         0.0000000      0.0000000
+   Y         0.0000000      0.0000000
+   Z         1.9197671      4.8795981
+ Total       1.9197671      4.8795981
+ ------------------------------------
+
+ Z   axis ( a   symmetry)
+
+ Frequency =       0.0000000 / au
+
+ CCSDT-LR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3198297483758     0.1     0.1
+    2          0.2874456425508     0.1     0.1
+    3          0.1307069609445     0.1     0.1
+    4          0.0557768958793     0.1     0.1
+    5          0.0234960706984     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0002473458868     0.1     0.1
+    7          0.0000432851886     0.1     0.1
+    8          0.0000107659105     0.1     0.1
+    9          0.0000030573062     0.1     0.1
+   10          0.0000009427708     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                   10                    5
+   11          0.0000000301306     0.1     0.1
+   12          0.0000000229576     0.1     0.1
+   13          0.0000000097598     0.1     0.1
+   14          0.0000000040138     0.1     0.1
+   15          0.0000000016548     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                   15                    5
+   16          0.0000000000115     0.1     0.1
+ ---------------------------------------------
+ Iterations converged
+
+ Warning: you have not solved the response equations for all axes.  Please analyze the results carefully as the average and anisotropic polarizabilities are surely wrong.
+
+
+ CCSDT Linear Response polarizability / au 
+ Frequency  =       0.0000000 / au
+ Wavelength =        Infinity / nm
+ -------------------------------------------------------|-----------------------------------------------
+                     atomic units (bohr^3)              |                   angstroms^3           
+                  X              Y              Z       |             X              Y              Z
+ -------------------------------------------------------|-----------------------------------------------
+ X            0.0000000      0.0000000      0.0000000   |      0.0000000      0.0000000      0.0000000
+ Y            0.0000000      0.0000000      0.0000000   |      0.0000000      0.0000000      0.0000000
+ Z            0.0000000      0.0000000      1.5878387   |      0.0000000      0.0000000      0.2352935
+ -------------------------------------------------------|-----------------------------------------------
+ Eigs =       0.0000000      0.0000000      1.5878387   |      0.0000000      0.0000000      0.2352935
+ Isotropic   =               0.5292796                  |                     0.0784312
+ Anisotropic =               1.5878387                  |                     0.2352935
+ -------------------------------------------------------|-----------------------------------------------
+ Cpu & wall time / sec            3.2            3.2
+
+ CCSDT quadratic response: omega1 =    0.0656000, omega2 =    0.0656000, -omega_sigma =   -0.1312000
+
+ Z   axis ( a   symmetry)
+
+ Frequency =      -0.1312000 / au
+
+ CCSDT-LR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3198297483758     0.1     0.1
+    2          0.3009462915221     0.1     0.1
+    3          0.0736343075104     0.0     0.0
+    4          0.0257056919709     0.0     0.0
+    5          0.0079570333804     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0002971710893     0.1     0.1
+    7          0.0000389469605     0.1     0.1
+    8          0.0000075079103     0.1     0.1
+    9          0.0000014077353     0.0     0.0
+   10          0.0000002937409     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                   10                    5
+   11          0.0000000168849     0.1     0.1
+   12          0.0000000139616     0.0     0.0
+   13          0.0000000037215     0.0     0.0
+   14          0.0000000012671     0.0     0.0
+   15          0.0000000003953     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                   15                    5
+   16          0.0000000000161     0.1     0.1
+ ---------------------------------------------
+ Iterations converged
+ Forming RHS
+ Cpu & wall time / sec            0.1            0.1
+
+ CCSDT-YR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3684490197585     0.0     0.0
+    2          0.0806223281519     0.0     0.0
+    3          0.0192887958282     0.0     0.0
+    4          0.0040299648022     0.0     0.0
+    5          0.0008182531385     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0000000865328     0.0     0.0
+    7          0.0000000038012     0.0     0.0
+    8          0.0000000003072     0.0     0.0
+    9          0.0000000000311     0.0     0.0
+ ---------------------------------------------
+ Iterations converged
+
+ Z   axis ( a   symmetry)
+
+ Frequency =       0.0656000 / au
+
+ CCSDT-LR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3198297483758     0.0     0.0
+    2          0.2819788778821     0.0     0.0
+    3          0.1538422014287     0.0     0.0
+    4          0.0749970432436     0.1     0.1
+    5          0.0356161619472     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0002408614647     0.1     0.1
+    7          0.0000587161873     0.0     0.0
+    8          0.0000201891549     0.0     0.0
+    9          0.0000072964025     0.1     0.1
+   10          0.0000027300707     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                   10                    5
+   11          0.0000000643624     0.1     0.1
+   12          0.0000000406975     0.0     0.0
+   13          0.0000000197206     0.0     0.0
+   14          0.0000000089347     0.0     0.0
+   15          0.0000000040570     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                   15                    5
+   16          0.0000000000309     0.0     0.0
+ ---------------------------------------------
+ Iterations converged
+ Forming RHS
+ Cpu & wall time / sec            0.1            0.1
+
+ CCSDT-YR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3550012141133     0.1     0.1
+    2          0.0606358207446     0.1     0.1
+    3          0.0119033518478     0.1     0.1
+    4          0.0020449515379     0.1     0.1
+    5          0.0003414686222     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0000000387537     0.1     0.1
+    7          0.0000000011098     0.1     0.1
+    8          0.0000000000635     0.0     0.0
+ ---------------------------------------------
+ Iterations converged
+
+ Z   axis ( a   symmetry)
+
+ Frequency =       0.1312000 / au
+
+ CCSDT-LR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3198297483758     0.0     0.0
+    2          0.2772038970954     0.0     0.0
+    3          0.1739493269741     0.0     0.0
+    4          0.0954814234336     0.0     0.0
+    5          0.0505344949390     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0002921068975     0.0     0.0
+    7          0.0000979435645     0.0     0.0
+    8          0.0000401110544     0.1     0.1
+    9          0.0000166341009     0.1     0.1
+   10          0.0000070555959     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                   10                    5
+   11          0.0000001106971     0.1     0.1
+   12          0.0000000624712     0.1     0.1
+   13          0.0000000365015     0.1     0.1
+   14          0.0000000193564     0.1     0.1
+   15          0.0000000100737     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                   15                    5
+   16          0.0000000001749     0.1     0.1
+   17          0.0000000000538     0.0     0.0
+ ---------------------------------------------
+ Iterations converged
+ Forming RHS
+ Cpu & wall time / sec            0.1            0.1
+
+ CCSDT-YR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3493599803204     0.1     0.1
+    2          0.0553812006864     0.0     0.0
+    3          0.0102377252934     0.0     0.0
+    4          0.0016575032931     0.1     0.1
+    5          0.0002608603376     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0000000304082     0.0     0.0
+    7          0.0000000007817     0.0     0.0
+    8          0.0000000000407     0.1     0.1
+ ---------------------------------------------
+ Iterations converged
+
+ Z   axis ( a   symmetry)
+
+ Frequency =      -0.0656000 / au
+
+ CCSDT-LR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3198297483758     0.1     0.1
+    2          0.2937207709047     0.1     0.1
+    3          0.1040410809231     0.1     0.1
+    4          0.0388602023382     0.1     0.1
+    5          0.0143459568855     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0002721171264     0.0     0.0
+    7          0.0000402398500     0.0     0.0
+    8          0.0000080300557     0.0     0.0
+    9          0.0000017801260     0.0     0.0
+   10          0.0000004252010     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                   10                    5
+   11          0.0000000262954     0.0     0.0
+   12          0.0000000147430     0.0     0.0
+   13          0.0000000052413     0.0     0.0
+   14          0.0000000019598     0.0     0.0
+   15          0.0000000007249     0.0     0.0
+ MICROCYCLE DIIS UPDATE:                   15                    5
+   16          0.0000000000183     0.0     0.0
+ ---------------------------------------------
+ Iterations converged
+ Forming RHS
+ Cpu & wall time / sec            0.2            0.2
+
+ CCSDT-YR iterations
+ ---------------------------------------------
+ Iter          Residuum            Cpu    Wall
+ ---------------------------------------------
+    1          0.3644528488766     0.1     0.1
+    2          0.0731095083513     0.1     0.1
+    3          0.0163223567776     0.1     0.1
+    4          0.0031843805275     0.1     0.1
+    5          0.0006037543878     0.1     0.1
+ MICROCYCLE DIIS UPDATE:                    5                    5
+    6          0.0000000651103     0.1     0.1
+    7          0.0000000024332     0.1     0.1
+    8          0.0000000001739     0.0     0.0
+    9          0.0000000000158     0.0     0.0
+ ---------------------------------------------
+ Iterations converged
+
+ CCSDT Quadratic Response
+ Hyperpolarizability beta(-0.1312000; 0.0656000, 0.0656000)
+ -----------------------------------------------
+ beta(Z,Z,Z) =       -3.820300204 / au
+ -----------------------------------------------
+ Cpu & wall time / sec            2.3            2.3
+
+ Parallel integral file used       1 records with       0 large values
+
+
+ Task  times  cpu:       10.9s     wall:       10.9s
+ Summary of allocated global arrays
+-----------------------------------
+  No active global arrays
+
+
+MA_summarize_allocated_blocks: starting scan ...
+MA_summarize_allocated_blocks: scan completed: 0 heap blocks, 0 stack blocks
+MA usage statistics:
+
+	allocation statistics:
+					      heap	     stack
+					      ----	     -----
+	current number of blocks	         0	         0
+	maximum number of blocks	        17	        43
+	current total bytes		         0	         0
+	maximum total bytes		   1577032	  22509032
+	maximum total K-bytes		      1578	     22510
+	maximum total M-bytes		         2	        23
+
+
+                                NWChem Input Module
+                                -------------------
+
+
+
+
+                                     CITATION
+                                     --------
+                Please cite the following reference when publishing
+                           results obtained with NWChem:
+
+          E. Apra, E. J. Bylaska, W. A. de Jong, N. Govind, K. Kowalski,
+       T. P. Straatsma, M. Valiev, H. J. J. van Dam, Y. Alexeev, J. Anchell,
+       V. Anisimov, F. W. Aquino, R. Atta-Fynn, J. Autschbach, N. P. Bauman,
+     J. C. Becca, D. E. Bernholdt, K. Bhaskaran-Nair, S. Bogatko, P. Borowski,
+         J. Boschen, J. Brabec, A. Bruner, E. Cauet, Y. Chen, G. N. Chuev,
+      C. J. Cramer, J. Daily, M. J. O. Deegan, T. H. Dunning Jr., M. Dupuis,
+   K. G. Dyall, G. I. Fann, S. A. Fischer, A. Fonari, H. Fruchtl, L. Gagliardi,
+      J. Garza, N. Gawande, S. Ghosh, K. Glaesemann, A. W. Gotz, J. Hammond,
+       V. Helms, E. D. Hermes, K. Hirao, S. Hirata, M. Jacquelin, L. Jensen,
+   B. G. Johnson, H. Jonsson, R. A. Kendall, M. Klemm, R. Kobayashi, V. Konkov,
+      S. Krishnamoorthy, M. Krishnan, Z. Lin, R. D. Lins, R. J. Littlefield,
+      A. J. Logsdail, K. Lopata, W. Ma, A. V. Marenich, J. Martin del Campo,
+   D. Mejia-Rodriguez, J. E. Moore, J. M. Mullin, T. Nakajima, D. R. Nascimento,
+    J. A. Nichols, P. J. Nichols, J. Nieplocha, A. Otero-de-la-Roza, B. Palmer,
+    A. Panyala, T. Pirojsirikul, B. Peng, R. Peverati, J. Pittner, L. Pollack,
+   R. M. Richard, P. Sadayappan, G. C. Schatz, W. A. Shelton, D. W. Silverstein,
+   D. M. A. Smith, T. A. Soares, D. Song, M. Swart, H. L. Taylor, G. S. Thomas,
+            V. Tipparaju, D. G. Truhlar, K. Tsemekhman, T. Van Voorhis,
+      A. Vazquez-Mayagoitia, P. Verma, O. Villa, A. Vishnu, K. D. Vogiatzis,
+        D. Wang, J. H. Weare, M. J. Williamson, T. L. Windus, K. Wolinski,
+        A. T. Wong, Q. Wu, C. Yang, Q. Yu, M. Zacharias, Z. Zhang, Y. Zhao,
+                                and R. J. Harrison
+                        "NWChem: Past, present, and future
+                         J. Chem. Phys. 152, 184102 (2020)
+                               doi:10.1063/5.0004997
+
+                                      AUTHORS
+                                      -------
+        E. Apra, E. J. Bylaska, N. Govind, K. Kowalski, D. Mejia-Rodriguez,
+        N. P. Bauman, A. Panyala, R. J. Harrison, M. Valiev, W. A. de Jong,
+       T. P. Straatsma, H. J. J. van Dam, D. Wang, T. L. Windus, J. Hammond,
+     J. Autschbach, R. de P. Soares, A. Kunitsa, K. Bhaskaran-Nair, J. Brabec,
+      K. Lopata, S. A. Fischer, S. Krishnamoorthy, M. Jacquelin, R. Goswami,
+       A. Woods, W. Ma, M. Klemm, O. Villa, Y. Chen, V. Anisimov, F. Aquino,
+     S. Hirata, M. T. Hackler, E. Hermes, L. Jensen, J. E. Moore, J. C. Becca,
+      V. Konjkov, T. Risthaus, M. Malagoli, A. Marenich, A. Otero-de-la-Roza,
+        J. Mullin, P. Nichols, R. Peverati, J. Pittner, Y. Zhao, P.-D. Fan,
+        A. Fonari, M. J. Williamson, J. R. Rehr, M. Dupuis, D. Silverstein,
+    D. M. A. Smith, J. Nieplocha, V. Tipparaju, M. Krishnan, B. E. Van Kuiken,
+        A. Vazquez-Mayagoitia, M. Swart, Q. Wu, T. Van Voorhis, A. A. Auer,
+     M. Nooijen, L. D. Crosby, E. Brown, G. Cisneros, G. I. Fann, H. Fruchtl,
+   J. Garza, K. Hirao, R. A. Kendall, J. A. Nichols, K. Tsemekhman, K. Wolinski,
+     J. Anchell, D. E. Bernholdt, P. Borowski, T. Clark, D. Clerc, H. Dachsel,
+   M. J. O. Deegan, K. Dyall, D. Elwood, E. Glendening, M. Gutowski, A. C. Hess,
+         J. Jaffe, B. G. Johnson, J. Ju, R. Kobayashi, R. Kutteh, Z. Lin,
+   R. Littlefield, X. Long, B. Meng, T. Nakajima, S. Niu, L. Pollack, M. Rosing,
+   K. Glaesemann, G. Sandrone, M. Stave, H. Taylor, G. Thomas, J. H. van Lenthe,
+                               A. T. Wong, Z. Zhang.
+
+ Total times  cpu:       11.1s     wall:       11.1s
+[0] ARMCI Warning: Freed 1 leaked allocations

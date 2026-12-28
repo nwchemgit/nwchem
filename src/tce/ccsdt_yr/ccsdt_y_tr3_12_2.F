@@ -109,20 +109,20 @@ C     i1 ( h4 h5 h6 h10 h12 p1 )_yttr + = 2 * Sum ( p7 ) * tr ( p7 h12 )_tr * i2
       IF (.not.MA_PUSH_GET(mt_dbl,dimb,'noname',l_b,k_b)) CALL ERRQUIT('
      &ccsdt_y_tr3_12_2',5,MA_ERR)
       IF ((h10b .le. p7b) .and. (p7b .lt. p1b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2
-     & - noab - 1 + nvab * (p7b_2 - noab - 1 + nvab * (h10b_2 - 1 + noab
-     & * (h6b_2 - 1 + noab * (h5b_2 - 1 + noab * (h4b_2 - 1)))))))
-      CALL TCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h4b-1)
-     &,int_mb(k_range+h5b-1),int_mb(k_range+h6b-1),int_mb(k_range+h10b-1
-     &),int_mb(k_range+p7b-1),int_mb(k_range+p1b-1),4,6,3,2,1,5,-1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p1b_2-
+     &noab-1+nvab*(h10b_2-1+noab*(p7b_2-noab-1+nvab*(h6b_2-1+noab*(h5b_2
+     &-1+noab*(h4b_2-1)))))))
+      CALLTCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h4b-1),
+     &int_mb(k_range+h5b-1),int_mb(k_range+h6b-1),int_mb(k_range+p7b-1),
+     &int_mb(k_range+h10b-1),int_mb(k_range+p1b-1),5,6,3,2,1,4,-1.0d0)
       END IF
       IF ((h10b .le. p1b) .and. (p1b .le. p7b)) THEN
-      CALL GET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p7b_2
-     & - noab - 1 + nvab * (p1b_2 - noab - 1 + nvab * (h10b_2 - 1 + noab
-     & * (h6b_2 - 1 + noab * (h5b_2 - 1 + noab * (h4b_2 - 1)))))))
-      CALL TCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h4b-1)
-     &,int_mb(k_range+h5b-1),int_mb(k_range+h6b-1),int_mb(k_range+h10b-1
-     &),int_mb(k_range+p1b-1),int_mb(k_range+p7b-1),4,5,3,2,1,6,1.0d0)
+      CALLGET_HASH_BLOCK(d_b,dbl_mb(k_b),dimb,int_mb(k_b_offset),(p7b_2-
+     &noab-1+nvab*(h10b_2-1+noab*(p1b_2-noab-1+nvab*(h6b_2-1+noab*(h5b_2
+     &-1+noab*(h4b_2-1)))))))
+      CALLTCE_SORT_6(dbl_mb(k_b),dbl_mb(k_b_sort),int_mb(k_range+h4b-1),
+     &int_mb(k_range+h5b-1),int_mb(k_range+h6b-1),int_mb(k_range+p1b-1),
+     &int_mb(k_range+h10b-1),int_mb(k_range+p7b-1),5,4,3,2,1,6,1.0d0)
       END IF
       IF (.not.MA_POP_STACK(l_b)) CALL ERRQUIT('ccsdt_y_tr3_12_2',6,MA_E
      &RR)

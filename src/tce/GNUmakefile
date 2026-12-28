@@ -101,7 +101,7 @@ USES_BLAS = tce_mbpt2.F tce_residual_t1.F tce_residual_t2.F \
             tce_ao2e_new.F tce_dgeev.F tce_mo2e_disk.F tce_mo2e_new.F \
             tce_mo2e_zones_4a_disk_4s_new_patch_m3.F tce_mo2e_zones_4a_disk_ga_N5.F \
             tce_mo2e_zones_4a_disk_ga_chop_N5.F tce_mod1_new.F new_ga4ind_N5.F new4ind_N5_osu.F \
-            tce_read_t.F
+            tce_read_t.F ccsdt_qr_lam.F
 
 SUBDIRS = include diis diis2 gradients \
           ccsd ccsd_lambda eomccsd \
@@ -128,8 +128,9 @@ CCSDT=1
 ifdef CCSDTLR
     CCSDT=1
     CCSDLR=1
-    SUBDIRS += ccsdt_alpha_offdiag ccsdt_alpha_new ccsdt_yr ccsdt_beta
+    SUBDIRS += ccsdt_alpha_offdiag ccsdt_alpha_new ccsdt_yr ccsdt_beta ccsdt_eta
     LIB_DEFINES += -DCCSDTLR
+    OBJ_OPTIMIZE += ccsdt_qr_beta.o ccsdt_qr_lam.o ccsdt_qr_y1x.o ccsdt_qr_y2x.o ccsdt_qr_voffset.o
 endif
 
 ifdef CCSDT

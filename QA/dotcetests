@@ -13,9 +13,20 @@ fi
 ./runtests.mpi.unix procs $np tce_ozone_2eorb
 ./runtests.mpi.unix procs $np tce_h2o_dipole
 ./runtests.mpi.unix procs $np tce_h2o_eomcc
-exit
 ./runtests.mpi.unix procs $np tce_polar_ccsd_small
 ./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_small
+./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_shg
+./runtests.mpi.unix procs $np tce_hyperpolar_ccsd_eope
+./runtests.mpi.unix procs $np tce_okg_CHplus_beta_ccsd
+./runtests.mpi.unix procs $np tce_okg_HF_beta_ccsd
+# CCSDT quadratic response needs a build with CCSDTLR=1 CCSDTQ=1
+if [[ ! -z "$CCSDTLR" ]]; then
+  ./runtests.mpi.unix procs $np tce_hyperpolar_ccsdt_shg
+  ./runtests.mpi.unix procs $np tce_hyperpolar_ccsdt_eope
+  ./runtests.mpi.unix procs $np tce_okg_CHplus_beta_ccsdt
+  ./runtests.mpi.unix procs $np tce_okg_HF_beta_ccsdt
+  ./runtests.mpi.unix procs $np tce_dalton_H3_beta_ccsdt
+fi
 ./runtests.mpi.unix procs $np tce_rohf_uccsd
 ./runtests.mpi.unix procs $np tce_active_ccsdt
 ./runtests.mpi.unix procs $np tce_lr_ccsd_t
