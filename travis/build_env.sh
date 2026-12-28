@@ -201,6 +201,19 @@ if [[ "$os" == "Linux" ]]; then
 	    export TERM=dumb
 	    wget -O- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor | $MYSUDO tee /usr/share/keyrings/oneapi-archive-keyring.gpg > /dev/null
 	    echo "deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main" | $MYSUDO tee /etc/apt/sources.list.d/oneAPI.list
+	    $MYSUDO apt-get update || true
+	    $MYSUDO bash -c '
+BASE="/var/lib/apt/lists/apt.repos.intel.com_oneapi_dists_all_main_binary-amd64_Packages"
+CLEAN="import sys, re; sys.stdout.buffer.write(re.sub(rb\"\n{3,}\", b\"\n\n\", sys.stdin.buffer.read()).strip() + b\"\n\")"
+
+if [ -f "${BASE}.lz4" ]; then
+    lz4 -dc "${BASE}.lz4" | python3 -c "$CLEAN" | lz4 -zf - "${BASE}.lz4"
+elif [ -f "$BASE" ]; then
+    python3 -c "$CLEAN" < "$BASE" > "${BASE}.tmp" && mv "${BASE}.tmp" "$BASE"
+fi
+apt-cache gencaches
+'
+	    $MYSUDO apt-cache gencaches
 	    $MYSUDO apt-get update
 
 	    if [[ "$MPI_IMPL" == "intel" ]]; then
