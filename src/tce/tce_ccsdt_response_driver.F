@@ -126,7 +126,7 @@ c
         call tce_residual_tr1(d_rr1,k_tr1_offset,rr1)
         call tce_residual_tr2(d_rr2,k_tr2_offset,rr2)
         call tce_residual_tr3(d_rr3,k_tr3_offset,rr3)
-        residual = max(rr1,rr2)
+        residual = max(rr1,rr2,rr3)
         cpu=cpu+util_cpusec()
         wall=wall+util_wallsec()
         if (nodezero) write(LuOut,9420) iter,residual,cpu,wall
