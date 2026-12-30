@@ -136,6 +136,8 @@ c
      R     rodft=.false.
       if(rodft) call errquit(
      R     ' tddft not compatible with RODFT ',0,CAPMIS_ERR)
+c     stop now if targetsym is not an irrep of the point group
+      call tddft_check_targetsym(rtdb)
       call tddft_dftinit(rtdb,oskel,oadapt)
       if (.not.dft_energy(rtdb)) then
         tddft_energy=.false.
