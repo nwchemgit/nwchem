@@ -3749,7 +3749,10 @@ endif
 
 ifeq ($(MODULES_HAS_XTB),Y)
     ifndef USE_TBLITE
-        $(error the xtb module requires setting the env variable USE_TBLITE)
+#       make nwchem_config only records the modules: check USE_TBLITE at build time
+        ifeq (,$(findstring nwchem_config, $(MAKECMDGOALS)))
+            $(error the xtb module requires setting the env variable USE_TBLITE)
+        endif
     endif
 endif
 
