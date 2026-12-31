@@ -3737,13 +3737,22 @@ ifeq ("$(wildcard $(NWCHEM_TOP)/src/config/NWCHEM_CONFIG)","")
     ifeq (xtb, $(findstring xtb, $(NWCHEM_MODULES)))
         MODULES_HAS_XTB=Y
     endif
+else ifeq (nwchem_config, $(findstring nwchem_config, $(MAKECMDGOALS)))
+#   NWCHEM_CONFIG is about to be regenerated from NWCHEM_MODULES:
+#   do not read the old file (https://github.com/nwchemgit/nwchem/issues/1007)
+    ifeq (xtb, $(findstring xtb, $(NWCHEM_MODULES)))
+        MODULES_HAS_XTB=Y
+    endif
 else
      MODULES_HAS_XTB := $(shell head -2 $(NWCHEM_TOP)/src/config/NWCHEM_CONFIG| awk '/xtb/ {print "Y"}')
 endif
 
 ifeq ($(MODULES_HAS_XTB),Y)
     ifndef USE_TBLITE
-        $(error the xtb module requires setting the env variable USE_TBLITE)
+#       make nwchem_config only records the modules: check USE_TBLITE at build time
+        ifeq (,$(findstring nwchem_config, $(MAKECMDGOALS)))
+            $(error the xtb module requires setting the env variable USE_TBLITE)
+        endif
     endif
 endif
 
