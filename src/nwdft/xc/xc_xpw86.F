@@ -90,10 +90,11 @@ CDEC$ NOSWP
             if (ldew) func(n) = func(n) + sx * fac
 
 c     GC: dex/drho
-            Amat(n,1) = Amat(n,1) + F43*sx/rh * oneminus
+            Amat(n,1) = Amat(n,1) + F43*sx/rh * oneminus * fac
             if(drho.gt.tol_rho) then
 c     GC: 2*dex/d(grho2)
                Cmat(n,D1_GAA) = Cmat(n,D1_GAA) + sx/fs*dfds*s/drho2
+     &              * fac
             endif
 
 c     xxxx missing
@@ -135,9 +136,11 @@ c           alpha
             dfds = (2*a*s + 4*b*s3 + 6*c*s5)/(15.d0*fs**14)
 c     GC: dex/drho
             Amat(n,1) = Amat(n,1) + F43*sx/rh * (1d0-dfds/fs*s)
+     &              * fac
 c     GC: 2*dex/d(grho2)
             if(drho2.gt.tol_rho) then
                Cmat(n,D1_GAA) = Cmat(n,D1_GAA) + sx/fs*dfds*s/drho2
+     &              * fac
             endif
 
 c     xxxx missing
@@ -171,9 +174,11 @@ c           beta
             dfds = (2*a*s + 4*b*s3 + 6*c*s5)/(15.d0*fs**14)
 c     GC: dex/drho
             Amat(n,2) = Amat(n,2) + F43*sx/rh * (1d0-dfds/fs*s)
+     &              * fac
 c     GC: 2*dex/d(grho2)
             if(drho2.gt.tol_rho) then
                Cmat(n,D1_GBB) = Cmat(n,D1_GBB) + sx/fs*dfds*s/drho2
+     &              * fac
             endif
 
 c     xxxx missing
